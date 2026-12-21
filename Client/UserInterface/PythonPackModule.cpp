@@ -71,7 +71,32 @@ PyObject * packGet(PyObject * poSelf, PyObject * poArgs)
 			const void * pData = NULL;
 
 			if (CEterPackManager::Instance().Get(file,strFileName,&pData))
-				return Py_BuildValue("s#",pData, file.Size());
+				// PORT: "s#" MEANS "DECODE AS UTF-8" IN PYTHON 3.
+				//
+				// In Python 2 `str` was a byte sequence and this line simply
+				// returned them. In Python 3 `str` is text, so `Py_BuildValue`
+				// has to know IN WHAT ENCODING these bytes are - and it assumes
+				// UTF-8, because that is the default answer.
+				//
+				// And this is not UTF-8 data. The game language files are in the CODE
+				// PAGE given in `locale.cfg` (here 1252). Symptom:
+				//
+				//     UnicodeDecodeError: utf-8 codec cannot decode byte 0x91
+				//
+				// 0x91 is the left apostrophe in CP1252 - a byte that in UTF-8 has no
+				// right to stand alone.
+				//
+				// So it decodes with THE page the client itself set at start,
+				// and does not guess. `errors="replace"` instead of an error, because a single
+				// unexpected byte in a language file is to give one question
+				// mark, not to overturn the loading of the whole language.
+				{
+				char szEncoding[16];
+				snprintf(szEncoding, sizeof(szEncoding), "cp%u",
+						 LocaleService_GetCodePage());
+				return PyUnicode_Decode(static_cast<const char*>(pData),
+									  file.Size(), szEncoding, "replace");
+				}
 		}
 	}
 
