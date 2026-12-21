@@ -49,7 +49,18 @@ m_dwLastIdleTime(0)
 	SetEterExceptionHandler();
 #endif
 
-	CTimer::Instance().UseCustomTime();
+	// PORT: REAL TIME instead of a fixed step.
+	// The original computed game time with a fixed step of 16/17 ms PER LOOP TURN
+	// (`UseCustomTime`), and spun the loop thousands of times a second and added
+	// "frame skipping" (s_bFrameSkip) when a turn was late relative to that
+	// step. Here one turn = one `requestAnimationFrame` frame:
+	// at 60 Hz a turn takes 16.67 ms > the 16.5 ms step, so the game is
+	// FOREVER late and skips drawing EVERY frame (measured:
+	// black screen, loop at 60 FPS, `potok D3D8 0 wywolan`); at ~117 Hz
+	// game time ran ~1.95x faster. Real time (the default
+	// in CTimer) removes both; frame skipping makes no sense when the pace
+	// is set by the browser - turned off.
+	m_isFrameSkipDisable = true;
 	m_dwWidth = 800;
 	m_dwHeight = 600;
 
