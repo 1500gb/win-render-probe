@@ -863,7 +863,12 @@ bool CPythonApplication::Process()
 
 	int rest = s_uiNextFrameTime - ELTimer_GetMSec();
 
-	if (rest > 0 && !bCurrentLateUpdate )
+	// PORT: no sleeping in the loop. `rest` was to hold
+	// 60 turns/s with a fixed time step; with real time the pace
+	// is set by the browser, and after a long frame (loading 1.4 s)
+	// `s_uiNextFrameTime` ran ahead and `Sleep(1400)` went every frame
+	// (measured: 0.7 FPS, "the game stutters tragically").
+	if (false && rest > 0 && !bCurrentLateUpdate )
 	{
 		s_uiLoad -= rest;	// �� �ð��� �ε忡�� ����..
 		Sleep(rest);
