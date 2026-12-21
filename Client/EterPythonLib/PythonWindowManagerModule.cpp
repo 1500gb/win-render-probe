@@ -3,6 +3,49 @@
 #include "PythonSlotWindow.h"
 #include "PythonGridSlotWindow.h"
 
+// PORT: A WINDOW HANDLE IS A NUMBER WITH A GENERATION, NOT A POINTER.
+// The original gave Python a raw pointer as an int, and `ui.Window.__del__`
+// calls `wndMgr.Destroy(hWnd)` also for an already destroyed window -> a second
+// `delete` of the same block (measured: abort() in free from ~CWindow on
+// a map change, monkey dungeon 3). A set of live pointers alone is not enough:
+// after window A is freed the allocator gives that address to window B and a dangling handle A
+// would destroy B (reviewer). Handle = (slot number << 8) | generation;
+// the generation grows on every reuse of a slot, so an old handle
+// never hits a new window. 0 stays as `no window`.
+#include <vector>
+namespace {
+struct TWindowSlot { UI::CWindow* pWindow; unsigned uGeneration; };
+std::vector<TWindowSlot> g_aSlots(1);  // [0] unused - handle 0 = none
+std::vector<int> g_aFree;
+unsigned g_uRejected = 0;
+}
+int M2W_WindowHandle(UI::CWindow* pWindow)
+{
+	int i;
+	if (!g_aFree.empty()) { i = g_aFree.back(); g_aFree.pop_back(); }
+	else { i = (int)g_aSlots.size(); g_aSlots.push_back(TWindowSlot()); g_aSlots[i].uGeneration = 0; }
+	g_aSlots[i].pWindow = pWindow;
+	g_aSlots[i].uGeneration = (g_aSlots[i].uGeneration + 1) & 0xFF;
+	if (g_aSlots[i].uGeneration == 0) g_aSlots[i].uGeneration = 1;
+	return (i << 8) | (int)g_aSlots[i].uGeneration;
+}
+static UI::CWindow* M2W_WindowFromHandle(int iHandle)
+{
+	const int i = iHandle >> 8; const unsigned uGen = (unsigned)(iHandle & 0xFF);
+	if (i <= 0 || i >= (int)g_aSlots.size() || !g_aSlots[i].pWindow || g_aSlots[i].uGeneration != uGen)
+		return NULL;
+	return g_aSlots[i].pWindow;
+}
+/// Frees the slot of the handle when a window is destroyed. Returns false when the handle
+/// is already invalid (a double Destroy or a dangling handle) - without an exception,
+/// because that is the normal path of `__del__` after an explicit destruction.
+static bool M2W_ReleaseHandle(int iHandle)
+{
+	const int i = iHandle >> 8;
+	if (!M2W_WindowFromHandle(iHandle)) { ++g_uRejected; if (g_uRejected <= 5 || (g_uRejected % 1000) == 0) printf("m2w windows: Destroy of an invalid handle %d (rejected %u)\n", iHandle, g_uRejected); return false; }
+	g_aSlots[i].pWindow = NULL; g_aFree.push_back(i);
+	return true;
+}
 bool PyTuple_GetWindow(PyObject* poArgs, int pos, UI::CWindow ** ppRetWindow)
 {
 	int iHandle;
@@ -11,8 +54,8 @@ bool PyTuple_GetWindow(PyObject* poArgs, int pos, UI::CWindow ** ppRetWindow)
 	if (!iHandle)
 		return false;
 
-	*ppRetWindow = (UI::CWindow*)iHandle;
-	return true;
+	*ppRetWindow = M2W_WindowFromHandle(iHandle);
+	return *ppRetWindow != NULL;
 }
 
 PyObject * wndMgrGetAspect(PyObject * poSelf, PyObject * poArgs)
