@@ -62,6 +62,7 @@ void CMapOutdoor::RenderTerrain()
 		__RenderTerrain_RenderSoftwareTransformPatch();
 	else
 		__RenderTerrain_RenderHardwareTransformPatch();
+	#undef M2W_TERRAIN_BAIL
 }
 
 void CMapOutdoor::__RenderTerrain_RecurseRenderQuadTree(CTerrainQuadtreeNode *Node, bool bCullCheckNeed)
