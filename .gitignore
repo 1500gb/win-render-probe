@@ -1,0 +1,34 @@
+# ---- build outputs, IDE state, binaries: never in this repo ----
+*.suo
+*.user
+*.sdf
+*.ipch
+*.sbr
+*.tlog
+*.obj
+*.pdb
+*.idb
+*.ncb
+*.ilk
+*.exp
+*.bsc
+*.pch
+*.lib
+*.log
+*.res
+*.aps
+*.plg
+Debug/
+Release/
+Distribute/
+ipch/
+bin/
+*.exe
+*.dll
+
+# ---- game data is not source ----
+*.eix
+*.epk
+*.rar
+*.zip
+*.7z

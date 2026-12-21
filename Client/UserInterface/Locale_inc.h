@@ -1,0 +1,93 @@
+#pragma once
+/*** Default Ymir Macros ***/
+#define LOCALE_SERVICE_EUROPE
+#define ENABLE_COSTUME_SYSTEM
+#define ENABLE_ENERGY_SYSTEM
+#define ENABLE_DRAGON_SOUL_SYSTEM
+#define ENABLE_NEW_EQUIPMENT_SYSTEM
+/*** Default Ymir Macros End ***/
+
+/*** Soruce Client Default Macros ***/
+#define ENABLE_PACK_GET_CHECK
+#define ENABLE_CANSEEHIDDENTHING_FOR_GM
+#define ENABLE_PROTOSTRUCT_AUTODETECT
+#define ENABLE_TEXT_LEVEL_REFRESH
+#define ENABLE_SKILL_DEAD_REFRESH
+#define ENABLE_MINIMAP_WHITEMARK_NEW
+/*** Soruce Client Default Macros End ***/
+
+/*** Client Default Macros ***/
+#define ENABLE_LEVEL_IN_TRADE
+#define ENABLE_SLOT_WINDOW_EX
+#define ENABLE_USE_COSTUME_ATTR
+#define ENABLE_ENVIRONMENT_EFFECT_OPTION
+#define ENABLE_FOG_FIX
+#define ENABLE_DETAILS_UI
+#define ENABLE_RACE_HEIGHT
+#define ENABLE_LVL120_ARMOR_EFFECT
+#define ENABLE_SKIP_MOVIE
+/*** Client Default Macros End ***/
+
+/*** Event System ***/
+#define ENABLE_MINIGAME_RUMI_EVENT
+#define ENABLE_MINI_GAME
+#define ENABLE_FISH_EVENT
+/*** Event System End ***/
+
+/*** Update Webzen ***/
+#define ENABLE_HIDE_WEAPON_WUSE_EMOTION
+#define ENABLE_TAB_NEXT_TARGET
+#define ENABLE_BOSSES_NO_MOVIE
+#define ENABLE_STONE_BONUS // Strong against (Metin stones)
+/*** Update Webzen End ***/
+
+/*** Default Webzen Macros ***/
+#define ENABLE_SOULBIND_SYSTEM
+#define ENABLE_PLAYER_PER_ACCOUNT5
+#define ENABLE_WOLFMAN_CHARACTER
+#define WJ_SHOW_MOB_INFO
+#ifdef WJ_SHOW_MOB_INFO
+#define ENABLE_SHOW_MOBAIFLAG
+#define ENABLE_SHOW_MOBLEVEL
+#endif
+#define ENABLE_HIGHLIGHT_SYSTEM
+#define WJ_ENABLE_TRADABLE_ICON
+#define ENABLE_ATTR_TRANSFER_SYSTEM
+#define ENABLE_NEWPET_SYSTEM
+#define ENABLE_MAGIC_REDUCTION_SYSTEM
+#define ENABLE_ENCHANTED_FOREST
+#define ENABLE_DICE_SYSTEM
+#define ENABLE_78TH_SKILL
+#define ENABLE_AGGREGATE_MONSTER_EFFECT
+#define ENABLE_CHEQUE_SYSTEM
+#if defined(ENABLE_OFFLINE_SHOP) && defined(ENABLE_CHEQUE_SYSTEM)
+#	define ENABLE_OFFLINE_SHOP_USE_CHEQUE
+#endif
+#define ENABLE_EXTEND_INVEN_SYSTEM
+#define ENABLE_AUTO_HUNT_SYSTEM
+#define ENABLE_MELEY_LAIR_DUNGEON
+#ifdef ENABLE_MELEY_LAIR_DUNGEON
+	#define MELEY_LAIR_DUNGEON_STATUE 6118
+#endif
+#define ENABLE_CHANGELOOK_SYSTEM
+#define ENABLE_MOVE_CHANNEL
+#define ENABLE_COMBAT_ZONE
+#define ENABLE_COMBAT_ZONE_HIDE_INFO_USER // Disable if you want for people can see names of players, align, level in map, target, minimap name etc.
+#define ENABLE_SOUL_SYSTEM
+#define ENABLE_GEM_SYSTEM
+#define ENABLE_PENDANT
+#define ENABLE_ELEMENT_ADD
+#define ENABLE_12ZI
+#define ENABLE_NEW_GYEONGGONG_SKILL
+#define ENABLE_DEFENSE_SHIP
+#define ENABLE_NEW_EMOTIONS
+#define ENABLE_DS_GRADE_MYTH
+#define ENABLE_DS_CHANGE_ATTR
+/*** Default Webzen Macros End ***/
+
+/*** Webzen Macros From GameLib ***/
+#define ENABLE_ACCE_COSTUME_SYSTEM
+#define ENABLE_MOUNT_COSTUME_SYSTEM
+#define ENABLE_QUIVER_SYSTEM
+#define ENABLE_WEAPON_COSTUME_SYSTEM
+/*** Webzen Macros From GameLib End ***/
