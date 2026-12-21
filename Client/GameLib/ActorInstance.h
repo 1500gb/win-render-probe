@@ -127,6 +127,7 @@ class CActorInstance : public IActorInstance, public IFlyTargetableObject
 
 			DWORD			dwcurFrame;
 			DWORD			dwFrameCount;
+			DWORD			dwM2wProcessed;   // PORT: event frames computed from time, not from loop turns
 
 			float			fStartTime;
 			float			fEndTime;
