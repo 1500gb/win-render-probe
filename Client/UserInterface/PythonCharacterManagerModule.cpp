@@ -206,7 +206,27 @@ PyObject * chrmgrSetMotionRandomWeight(PyObject* poSelf, PyObject* poArgs)
 		return Py_BuildException("RaceData has not selected!");
 
 	if (!pRaceData->SetMotionRandomWeight(iMode, iMotion, iSubMotion, iPercentage))
-		Py_BuildException("Failed to SetMotionRandomWeight");
+		// PORT: A MISSING `return`. The third time the same shape.
+		//
+		// `Py_BuildException` SETS an exception and returns NULL - but here
+		// its result was thrown away, and the function went on to
+		// `return Py_BuildNone()`. So Python got A RESULT
+		// AND AN EXCEPTION AT ONCE.
+		//
+		// Python 2 tolerated it, Python 3 checks strictly:
+		//
+		//     SystemError: <built-in function SetMotionRandomWeight>
+		//                  returned a result with an exception set
+		//
+		// and the real message ("Failed to SetMotionRandomWeight")
+		// was lost. It is the same family as `Py_BuildException` returning
+		// `Py_None` and `PyTuple_GetInteger` reporting success
+		// with an exception set.
+		//
+		// Symptom: `LoadGameData` aborted entirely
+		// at step 50, and the loading window showed
+		// "The file is damaged. Please install new."
+		return Py_BuildException("Failed to SetMotionRandomWeight");
 
 	return Py_BuildNone();
 }
