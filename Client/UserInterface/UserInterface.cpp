@@ -873,7 +873,7 @@ void __PrintTimeStamp()
 {
 #ifdef	_DEBUG
 	if (__IS_TEST_SERVER_MODE__)
-		LogBoxf("METIN2 BINARY TEST DEBUG VERSION %s  ( MS C++ %d Compiled )", __TIMESTAMP__, _MSC_VER);
+		LogBoxf("METIN2 BINARY TEST DEBUG VERSION %s  ( clang %d Compiled )", __TIMESTAMP__, __clang_major__);
 	else
 		LogBoxf("METIN2 BINARY DEBUG VERSION %s ( MS C++ %d Compiled )", __TIMESTAMP__, _MSC_VER);
 
