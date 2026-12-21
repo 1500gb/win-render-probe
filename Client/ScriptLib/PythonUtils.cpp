@@ -1,5 +1,6 @@
 #include "StdAfx.h"
 #include "PythonUtils.h"
+void M2W_PrintPythonError();  // PORT, compat/python2_bridge.cpp
 #define PyLong_AsLong PyLong_AsLongLong
 #define PyLong_AsUnsignedLong PyLong_AsUnsignedLongLong
 IPythonExceptionSender * g_pkExceptionSender = NULL;
