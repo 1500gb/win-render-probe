@@ -297,7 +297,7 @@ CGraphicFontTexture::TCharacterInfomation* CGraphicFontTexture::UpdateCharacterI
 	rNewCharInfo.bottom = float(m_y+size.cy) * rhheight;
 	rNewCharInfo.advance = (float) lAdvance;
 
-	m_x += size.cx;
+	m_x += size.cx + M2W_GUTTER;
 
 	if (m_step < size.cy)
 		m_step = size.cy;
