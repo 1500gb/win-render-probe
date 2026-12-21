@@ -247,9 +247,17 @@ void CPythonBackground::Initialize()
 	CMapManager::Initialize();
 }
 
+extern "C" int M2W_HasPropertyIndex();
+
 void CPythonBackground::__CreateProperty()
 {
-	if (CEterPackManager::SEARCH_FILE_FIRST == CEterPackManager::Instance().GetSearchMode() &&
+	// PORT: file mode WITHOUT listing the directory - when there is
+	// a CRC -> file index, properties register lazily in Get(CRC).
+	if (M2W_HasPropertyIndex())
+	{
+		m_PropertyManager.Initialize(NULL);
+	}
+	else if (CEterPackManager::SEARCH_FILE_FIRST == CEterPackManager::Instance().GetSearchMode() &&
 		_access("property", 0) == 0)
 	{
 		m_PropertyManager.Initialize(NULL);
