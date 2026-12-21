@@ -162,7 +162,13 @@ bool CGraphicThing::OnLoad(int iSize, const void * c_pvBuf)
 	m_pgrnFile = GrannyReadEntireFileFromMemory(iSize, (void *) c_pvBuf);
 
 	if (!m_pgrnFile)
+	{
+		// PORT: the .gr2 reader reports a refusal, but does not know the file
+		// name - only the resource knows it. Without this one cannot tie
+		// "rejected" to a specific model or animation.
+		printf("m2w granny: REJECTED file [%s] (%d B)\n", GetFileName(), iSize);
 		return false;
+	}
 
     m_pgrnFileInfo = GrannyGetFileInfo(m_pgrnFile);
 
