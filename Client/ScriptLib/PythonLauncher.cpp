@@ -58,6 +58,18 @@ int TraceFunc(PyObject * obj, PyFrameObject * f, int what, PyObject *arg)
 	const char * funcname;
 	char szTraceBuffer[128];
 
+	// PORT: `PyFrameObject` is OPAQUE in Python 3 - it no longer has
+	// the fields `f_code`, `f_lineno` or `f_lasti`. The guard
+	// `CM2wPythonFrame` from `python2_bridge.h` takes the code object ONCE
+	// and releases it in the destructor.
+	//
+	// THIS IS THE WHOLE CONTENT OF THIS PATCH: `PyFrame_GetCode` returns a NEW
+	// reference, not a borrowed one. Rewriting `f->f_code` one to
+	// one would compile and work - and would leak a code
+	// object on EVERY traced event, i.e. in tracing mode on
+	// every line of a game script.
+	const CM2wPythonFrame kFrame(f);
+
 	switch (what)
 	{
 		case PyTrace_CALL:
