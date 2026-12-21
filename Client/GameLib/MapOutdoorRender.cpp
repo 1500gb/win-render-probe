@@ -303,9 +303,20 @@ void CMapOutdoor::OnRender()
 
 	SetBlendOperation();
 	RenderArea();
-	RenderTree();
+	// PORT: experiment `?forest=4` - trees AFTER the terrain. Decides
+	// whether trees get lost in the depth test with the terrain (a different way of computing depth).
+	{
+		extern int M2W_ForestMode();
+		if (M2W_ForestMode() != 4)
+			RenderTree();
+	}
 	if (!m_bEnableTerrainOnlyForHeight)
 		RenderTerrain();
+	{
+		extern int M2W_ForestMode();
+		if (M2W_ForestMode() == 4)
+			RenderTree();
+	}
 	RenderBlendArea();
 #endif
 }
