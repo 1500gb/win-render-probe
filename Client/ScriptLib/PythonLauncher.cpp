@@ -76,10 +76,11 @@ int TraceFunc(PyObject * obj, PyFrameObject * f, int what, PyObject *arg)
 			if (g_nCurTraceN >= 512)
 				return 0;
 
-			if (Py_OptimizeFlag)
-				f->f_lineno = PyCode_Addr2Line(f->f_code, f->f_lasti);
-
-			funcname = PyString_AsString(f->f_code->co_name);
+			// The computation `PyCode_Addr2Line(f->f_code, f->f_lasti)` under
+			// `Py_OptimizeFlag` is gone: `PyFrame_GetLineNumber` does exactly the
+			// same and does it always, so the condition was only a way of
+			// saving that computation.
+			funcname = kFrame.FunctionName();
 
 			_snprintf(szTraceBuffer, sizeof(szTraceBuffer), "Call: File \"%s\", line %d, in %s",
 					  PyString_AsString(f->f_code->co_filename),
