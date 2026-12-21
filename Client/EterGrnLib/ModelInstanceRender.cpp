@@ -222,7 +222,22 @@ void CGrannyModelInstance::RenderMeshNodeListWithOneTexture(CGrannyMesh::EType e
 
 			CGrannyMaterial& rkMtrl=m_kMtrlPal.GetMaterialRef(pTriGroupNode->mtrlIndex);
 			rkMtrl.ApplyRenderState();
-			STATEMANAGER.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, vtxCount, pTriGroupNode->idxPos, pTriGroupNode->triCount);
+			// PORT: ROUTE B.
+			//
+			// Everything needed to draw this mesh the game
+			// has already set on the device: the vertex stream,
+			// the indices, the texture and three matrices. Our own pipeline takes
+			// it from there and draws with our own shader program,
+			// instead of assembling a fixed-function pipeline of eight texture
+			// stages - in which nothing shouts, just a black pixel
+			// comes out.
+			//
+			// When the state does not suit our route (a vertex layout
+			// other than PNT), it draws the old way. Better a worse picture
+			// than none.
+			if (!M2W_DrawModelCustom(pTriGroupNode->idxPos,
+			                            pTriGroupNode->triCount))
+				STATEMANAGER.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, vtxCount, pTriGroupNode->idxPos, pTriGroupNode->triCount);
 			rkMtrl.RestoreRenderState();
 
 			pTriGroupNode = pTriGroupNode->pNextTriGroupNode;
