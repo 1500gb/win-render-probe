@@ -302,7 +302,7 @@ void CNetworkStream::Process()
 	delay.tv_sec = 0;
 	delay.tv_usec = 0;
 
-	if (select(0, &fdsRecv, &fdsSend, NULL, &delay) == SOCKET_ERROR)
+	if (select(m_sock + 1, &fdsRecv, &fdsSend, NULL, &delay) == SOCKET_ERROR)
 		return;
 
 	if (!m_isOnline)
