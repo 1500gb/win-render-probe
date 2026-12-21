@@ -152,7 +152,14 @@ bool CPythonLauncher::Create(const char* c_szProgramName)
 
 	m_poDic = PyModule_GetDict(m_poModule);
 
-    PyObject * builtins = PyImport_ImportModule("__builtin__");
+    // PORT: in Python 2 the built-in module was called `__builtin__`, in Python 3
+	// it is called `builtins`. This is NOT cosmetic: `PyImport_ImportModule`
+	// with the wrong name returns `NULL` and sets an exception, and the next line
+	// (`PyModule_AddIntConstant`) gets that `NULL` and falls over on it.
+	//
+	// The symptom would be misleading: a crash in `PyModule_AddIntConstant`, i.e. ONE
+	// line AFTER the real cause.
+	PyObject * builtins = PyImport_ImportModule("builtins");
 	PyModule_AddIntConstant(builtins, "TRUE", 1);
 	PyModule_AddIntConstant(builtins, "FALSE", 0);
     PyDict_SetItemString(m_poDic, "__builtins__", builtins);
