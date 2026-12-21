@@ -65,7 +65,8 @@ typedef struct
 
 /* Converts a floating point number to an integer by truncation, using
    the FISTP instruction */
-#define PR_FLOAT_TO_INTASM __asm	\
+#define PR_FLOAT_TO_INTASM PR_ICNV = (long)nearbyintf(PR_FCNV)
+#define PR_FLOAT_TO_INTASM_ORIGINAL_X87 __asm	\
 {									\
 	__asm fld PR_FCNV				\
 	__asm fistp PR_ICNV				\
