@@ -153,6 +153,12 @@ class CPythonApplication : public CMSApplication, public CInputKeyboard, public 
 		}
 
 		void Loop();
+		/// PORT: one turn of the old main loop.
+		/// Static, because `emscripten_set_main_loop` takes a plain
+		/// function pointer - there is no room for `this` there.
+		/// The class is a singleton, so `Instance()` returns the
+		/// same object that held the state before the change.
+		static void __LoopTurn();
 		void Destroy();
 		void Clear();
 		void Exit();
