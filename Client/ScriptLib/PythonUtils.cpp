@@ -321,7 +321,7 @@ bool __PyCallClassMemberFunc_ByCString(PyObject* poClass, const char* c_szFunc, 
 		if (g_pkExceptionSender)
 			g_pkExceptionSender->Clear();
 
-		PyErr_Print();
+		M2W_PrintPythonError();  // PORT: SystemExit -> PostQuitMessage, not Py_Exit
 
 		if (g_pkExceptionSender)
 			g_pkExceptionSender->Send();
