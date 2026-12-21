@@ -190,7 +190,16 @@ bool CPythonLauncher::RunCompiledFile(const char* c_szFileName)
 		return false;
 	}
 
-	_PyMarshal_ReadLongFromFile(fp);
+	// PORT: the `.pyc` header grew. In Python 2 the code object was preceded
+	// by TWO words (magic number and source modification time); since
+	// Python 3.7 there are FOUR - a bit field and the source size were added.
+	// Reading the old number of words would start taking the code object apart
+	// eight bytes too early, and marshal would only say
+	// "bad marshal data" - a message nobody would connect
+	// with the header.
+	for (int iWord = 1; iWord < M2W_PYC_HEADER_WORDS; ++iWord)
+		_PyMarshal_ReadLongFromFile(fp);
+
 	v = _PyMarshal_ReadLastObjectFromFile(fp);
 
 	fclose(fp);
