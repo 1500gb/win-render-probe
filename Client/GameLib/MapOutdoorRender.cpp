@@ -16,19 +16,31 @@ CMapOutdoor::TTerrainNumVector CMapOutdoor::FSortPatchDrawStructWithTerrainNum::
 
 void CMapOutdoor::RenderTerrain()
 {
+	// PORT: A REPORT OF WHERE TERRAIN DRAWING STOPS.
+	//
+	// Each of these returns means something else and leads to different
+	// work. Without a report "the terrain is black" is an impression,
+	// not a measurement - and exactly that mistake cost
+	// a dozen rounds of work.
+	static bool s_abReported[8] = { false };
+	#define M2W_TERRAIN_BAIL(nr, reason) \
+		do { if (!s_abReported[nr]) { s_abReported[nr] = true; \
+			printf("m2w terrain: not drawing - %s\n", reason); } \
+			return; } while (0)
+
 	if (!IsVisiblePart(PART_TERRAIN))
-		return;
+		M2W_TERRAIN_BAIL(0, "the TERRAIN part is turned off");
 
 	if (!m_bSettingTerrainVisible)
-		return;
+		M2W_TERRAIN_BAIL(1, "setting: terrain invisible");
 
 	// Inserted by levites
 	if (!m_pTerrainPatchProxyList)
-		return;
+		M2W_TERRAIN_BAIL(2, "no terrain patch list");
 
 	CCamera * pCamera = CCameraManager::Instance().GetCurrentCamera();
 	if (!pCamera)
-		return;
+		M2W_TERRAIN_BAIL(3, "no camera");
 
 	BuildViewFrustum(ms_matView * ms_matProj);
 
