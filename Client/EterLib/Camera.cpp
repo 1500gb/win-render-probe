@@ -95,12 +95,19 @@ void CCamera::Wheel(int nLen)
 	m_v3AngularVelocity.y = (float)(nLen) * m_fResistance;
 }
 
+extern "C" void M2W_CameraDrag(int bOn);  // PORT, compat/events_web.cpp
+
 void CCamera::BeginDrag(int nMouseX, int nMouseY)
 {
 	if (IsLock())
 		return;
 
 	m_bDrag = true;
+	// PORT: the page locks the pointer for a camera drag - and only for
+	// one: a right press on an inventory slot is not a turn. Here, not
+	// at `SetCursorVisible`, because the callers hide the cursor only in
+	// the hardware cursor mode (PythonPlayerInputMouse.cpp).
+	M2W_CameraDrag(1);
 	m_lMousePosX = nMouseX;
 	m_lMousePosY = nMouseY;
 	m_fPitchSum = 0.0f;
