@@ -212,7 +212,11 @@ bool CPythonLauncher::RunCompiledFile(const char* c_szFileName)
 	}
 
 	co = (PyCodeObject *) v;
-	v = PyEval_EvalCode(co, m_poDic, m_poDic);
+	// PORT: in Python 3 `PyEval_EvalCode` takes `PyObject*`, not
+	// `PyCodeObject*` - that is the only change, the meaning stays.
+	// The cast is safe: `PyCodeObject` starts with
+	// `PyObject_HEAD`, so it is a Python object in every respect.
+	v = PyEval_EvalCode((PyObject *) co, m_poDic, m_poDic);
 /*	if (v && flags)
 		flags->cf_flags |= (co->co_flags & PyCF_MASK);*/
 	Py_DECREF(co);
