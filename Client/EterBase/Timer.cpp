@@ -112,6 +112,12 @@ void CTimer::Advance()
 			m_dwCurrentTime = currentTime;
 
 		m_dwElapsedTime = currentTime - m_dwCurrentTime;
+		// PORT: one frame in the browser can last seconds
+		// (a synchronous chunk download, a hidden tab) - the original with a
+		// fixed 16 ms step never saw such a delta. We cap it
+		// at 100 ms, so that animations and clocks do not jump.
+		if (m_dwElapsedTime > 100)
+			m_dwElapsedTime = 100;
 		m_dwCurrentTime = currentTime;
 	}
 }
