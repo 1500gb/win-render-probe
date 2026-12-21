@@ -291,7 +291,7 @@ void CSpeedTreeForestDirectX8::Render(unsigned long ulRenderBitVector)
 			pMainTree->SetupLeafForTreeType();
 
 			for (UINT i = 0; i < uiCount; ++i)
-				if (ppInstances[i]->isShow())
+				if (ppInstances[i]->isShow() || M2W_ForestNoClip())
 					ppInstances[i]->RenderLeaves();
 		}
 
