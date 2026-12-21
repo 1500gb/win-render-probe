@@ -129,6 +129,10 @@ bool CGraphicDevice::ResizeBackBuffer(UINT uWidth, UINT uHeight)
 			}
 
 			STATEMANAGER.SetDefaultState();
+			// PORT: the screen size of the graphics layer also follows the buffer
+			// (SetOrtho2D in ScreenFilter, proportions) - set once in the original.
+			ms_iWidth = (int)uWidth;
+			ms_iHeight = (int)uHeight;
 		}
 	}
 
