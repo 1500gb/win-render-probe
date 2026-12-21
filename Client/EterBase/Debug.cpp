@@ -265,6 +265,16 @@ void TraceErrorWithoutEnter(const char* c_szFormat, ...)
 	_vsnprintf(szBuf, sizeof(szBuf), c_szFormat, args);
 	va_end(args);
 
+	// PORT - the same sanitization as in TraceError (see the justification
+	// there): every byte >= 0x80 becomes '?', because the emscripten
+	// stderr->JS console bridge decodes the buffer as UTF-8 and one broken
+	// %s argument would otherwise kill the whole game.
+	for (char* pSanit = szBuf; *pSanit; ++pSanit)
+	{
+		if ((unsigned char)*pSanit >= 0x80)
+			*pSanit = '?';
+	}
+
 	time_t ct = time(0);
 	struct tm ctm = *localtime(&ct);
 
