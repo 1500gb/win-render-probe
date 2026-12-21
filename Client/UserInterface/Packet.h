@@ -2529,7 +2529,10 @@ typedef struct SPacketGCShopSign
 typedef struct SPacketGCTime
 {
     BYTE        bHeader;
-    time_t      time;
+    // PORT: like TPlayerSkill - the original has a 4 B time_t
+    // (_USE_32BIT_TIME_T). Measured: with 8 B the client read 9 instead of 5 B
+    // and got the time -829223660397594794 (4 bytes of the next packet).
+    DWORD       time;
 } TPacketGCTime;
 
 enum
