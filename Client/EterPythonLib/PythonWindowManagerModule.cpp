@@ -327,9 +327,13 @@ PyObject * wndMgrRegisterNumberLine(PyObject * poSelf, PyObject * poArgs)
 
 PyObject * wndMgrDestroy(PyObject * poSelf, PyObject * poArgs)
 {
-	UI::CWindow * pWin;
-	if (!PyTuple_GetWindow(poArgs, 0, &pWin))
-		return Py_BuildException();
+	// PORT: invalid handle = already destroyed, silently (see PyTuple_GetWindow).
+	int iHandle;
+	if (!PyTuple_GetInteger(poArgs, 0, &iHandle) || !iHandle)
+		return Py_BuildNone();
+	UI::CWindow * pWin = M2W_WindowFromHandle(iHandle);
+	if (!M2W_ReleaseHandle(iHandle) || !pWin)
+		return Py_BuildNone();
 
 	UI::CWindowManager::Instance().DestroyWindow(pWin);
 	return Py_BuildNone();
