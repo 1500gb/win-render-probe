@@ -1,4 +1,9 @@
 #include "StdAfx.h"
+
+// PORT: ROUTE B - spatial content bypasses the fixed-function
+// pipeline. See `compat/custom_draw.h`.
+extern bool M2W_DrawModelCustom(unsigned int uFirstIndex,
+                                   unsigned int uTriangles);
 #include "../eterlib/StateManager.h"
 #include "ModelInstance.h"
 #include "Model.h"
