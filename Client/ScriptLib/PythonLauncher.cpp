@@ -105,9 +105,10 @@ int TraceFunc(PyObject * obj, PyFrameObject * f, int what, PyObject *arg)
 			PyTuple_GetObject(arg, 1, &exc_value);
 			PyTuple_GetObject(arg, 2, &exc_traceback);
 
-			int len;
-			const char * exc_str;
-			PyObject_AsCharBuffer(exc_type, &exc_str, &len);
+			// PORT: `PyObject_AsCharBuffer` is gone in Python 3 - and there is
+			// nothing to replace, because its result (`exc_str`) WAS NOT USED EVEN
+			// ONCE. The message below is built from the frame alone. It was
+			// dead code already in TMP4.
 
 			_snprintf(szTraceBuffer, sizeof(szTraceBuffer), "Exception: File \"%s\", line %d, in %s",
 					  PyString_AS_STRING(f->f_code->co_filename),
