@@ -39,6 +39,9 @@
 #include "../eterlib/Camera.h"
 
 #include "SpeedTreeForestDirectX8.h"
+
+// PORT: switch ?forest=1 - see compat/speedtree_web.cpp.
+extern "C" int M2W_ForestNoClip();
 #include "SpeedTreeConfig.h"
 #include "VertexShaders.h"
 
