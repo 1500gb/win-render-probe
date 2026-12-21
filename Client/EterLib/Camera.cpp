@@ -128,6 +128,7 @@ bool CCamera::EndDrag()
 		return false;
 
 	m_bDrag = false;
+	M2W_CameraDrag(0);  // PORT: the drag ended - the page lets the lock go
 
 	float fSum=sqrt(m_fPitchSum*m_fPitchSum+m_fRollSum*m_fRollSum);
 
