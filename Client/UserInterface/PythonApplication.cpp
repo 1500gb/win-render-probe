@@ -123,12 +123,16 @@ void CPythonApplication::SetMinFog(float fMinFog)
 	MIN_FOG = fMinFog;
 }
 
-void CPythonApplication::SetFrameSkip(bool isEnable)
+void CPythonApplication::SetFrameSkip(bool /*isEnable*/)
 {
-	if (isEnable)
-		m_isFrameSkipDisable=false;
-	else
-		m_isFrameSkipDisable=true;
+	// PORT: `game.py` turns frame skipping on at
+	// entering the world (`app.SetFrameSkip(1)`). With real time
+	// `s_uiNextFrameTime` == the moment of `Advance()`, and `dwCurrentTime` is read
+	// AFTER the update - the frame is ALWAYS "late" by its own work
+	// time and EVERY one is skipped (measured: login draws, the world
+	// black, `potok D3D8 0 wywolan`). The pace is set by the browser,
+	// skipping has nothing to catch up on - turned off for good.
+	m_isFrameSkipDisable=true;
 }
 
 void CPythonApplication::NotifyHack(const char* c_szFormat, ...)
