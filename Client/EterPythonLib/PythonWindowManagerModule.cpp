@@ -96,7 +96,7 @@ PyObject * wndMgrRegister(PyObject * poSelf, PyObject * poArgs)
 	if (!pWindow)
 		return Py_BuildException();
 
-	return Py_BuildValue("i", pWindow);
+	return Py_BuildValue("i", M2W_WindowHandle(pWindow));  // PORT
 }
 
 // SlotWindow
