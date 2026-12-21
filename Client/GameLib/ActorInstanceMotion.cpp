@@ -149,6 +149,7 @@ void CActorInstance::ReservingMotionProcess()
 	m_kCurMotNode.fEndTime = fEndTime;
 	m_kCurMotNode.dwMotionKey = dwRealMotionKey;
 	m_kCurMotNode.dwcurFrame = 0;
+	m_kCurMotNode.dwM2wProcessed = 0;
 	m_kCurMotNode.dwFrameCount = fDurationTime / (1.0f / g_fGameFPS);
 }
 
