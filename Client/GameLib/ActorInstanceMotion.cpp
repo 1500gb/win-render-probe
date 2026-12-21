@@ -25,10 +25,46 @@ void CActorInstance::__MotionEventProcess(BOOL isPC)
 	}
 	else
 	{
-		MotionEventProcess();
-		SoundEventProcess(!isPC);
-
-		++m_kCurMotNode.dwcurFrame;
+		// PORT: the original did HERE one event frame
+		// PER LOOP TURN (assumption: 60 turns/s). In the browser a turn = a monitor
+		// frame: at 120 Hz steps and movement effects went 2x too fast, at
+		// 30 Hz 2x too slow. We compute event frames from TIME (like the attack branch),
+		// exactly 60 per second of animation; after a stutter we do not catch up
+		// more than 30 frames (0.5 s), so as not to fire a burst of sounds.
+		if (M2W_EventsFromLoop())
+		{
+			// ?events=loop - the old path (one event frame per turn), for A/B
+			MotionEventProcess();
+			SoundEventProcess(!isPC);
+			++m_kCurMotNode.dwcurFrame;
+			return;
+		}
+		// EVENT frames are in ANIMATION time - a motion
+		// plays with `fSpeedRatio` (skills: casting speed), and
+		// an event `dwFrame` from .msa is an animation frame. A counter without the multiplier
+		// gave the Aura/Berserk effect with a delay (the user, A/B ?events=loop).
+		// The attack branch above does exactly the same (`GetAttackingElapsedTime`).
+		const float fElapsed = GetLocalTime() - m_kCurMotNode.fStartTime;
+		const float fRatio = (m_kCurMotNode.fSpeedRatio > 0.0f) ? m_kCurMotNode.fSpeedRatio : 1.0f;
+		DWORD dwTarget = (fElapsed > 0.0f) ? DWORD(fElapsed * fRatio * g_fGameFPS) : 0;
+		if (dwTarget > m_kCurMotNode.dwM2wProcessed + 30)
+			m_kCurMotNode.dwM2wProcessed = dwTarget - 30;
+		if (dwTarget < m_kCurMotNode.dwM2wProcessed)
+			m_kCurMotNode.dwM2wProcessed = dwTarget;   // local time moved back (motion loop)
+		// animation length in animation frames (dwFrameCount is in time frames)
+		const DWORD dwLength = (MOTION_TYPE_LOOP == m_kCurMotNode.iMotionType && m_kCurMotNode.dwFrameCount > 0)
+			? DWORD(m_kCurMotNode.dwFrameCount * fRatio + 0.5f) : 0;
+		while (m_kCurMotNode.dwM2wProcessed < dwTarget)
+		{
+			// events get the ANIMATION frame through `dwcurFrame` (that is how
+			// MotionEventProcess/SoundEventProcess read it), after which the time frame returns
+			m_kCurMotNode.dwcurFrame = dwLength ? (m_kCurMotNode.dwM2wProcessed % dwLength) : m_kCurMotNode.dwM2wProcessed;
+			MotionEventProcess();
+			SoundEventProcess(!isPC);
+			++m_kCurMotNode.dwM2wProcessed;
+		}
+		// the TIME frame (60/s) - that is what CurrentMotionProcess expects (end of a ONCE motion)
+		m_kCurMotNode.dwcurFrame = (fElapsed > 0.0f) ? DWORD(fElapsed * g_fGameFPS) : 0;
 	}
 }
 
