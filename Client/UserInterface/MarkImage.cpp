@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "MarkImage.h"
 
-#if !defined(_MSC_VER)
+#if defined(__M2_SERVER_BUILD__)
 #include <IL/il.h>
 #include "crc32.h"
 #include "lzo_manager.h"
