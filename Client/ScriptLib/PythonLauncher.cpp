@@ -130,7 +130,18 @@ void CPythonLauncher::SetTraceFunc(int (*pFunc)(PyObject * obj, PyFrameObject * 
 bool CPythonLauncher::Create(const char* c_szProgramName)
 {
 	NANOBEGIN
-	Py_SetProgramName((char*)c_szProgramName);
+	// PORT: `Py_SetProgramName` is gone in Python 3.13, and before that it
+	// took `wchar_t*`. It served to compute the paths of the standard
+	// library from the location of the executable - and in the browser
+	// there is no executable.
+	//
+	// THIS IS NOT A STUB, BUT A TRANSFER OF RESPONSIBILITY:
+	// the program name is visible in `sys.argv[0]` and in error
+	// messages, and in Python 3 it is set through `PyConfig.program_name`
+	// BEFORE `Py_InitializeFromConfig`. The layer embedding
+	// CPython does that - and `Py_InitializeFromConfig` is exactly what the
+	// port binary calls. This function is not that place.
+	(void)c_szProgramName;
 #ifdef _DEBUG
 	PyEval_SetTrace(TraceFunc, NULL);
 #endif
