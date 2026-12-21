@@ -203,9 +203,15 @@ bool CPythonSystem::IsNoSoundCard()
 	return m_Config.bNoSoundCard;
 }
 
+extern "C" int M2W_UseSoftwareCursor(int bFromConfig);  // PORT, compat/platform_none.cpp
 bool CPythonSystem::IsSoftwareCursor()
 {
-	return m_Config.is_software_cursor;
+	// PORT: `?cursor=software|hardware` in the page URL wins
+	// over metin2.cfg. Software cursor = a page has no hardware cursor for
+	// the game - the browser
+	// cursor hidden for good, the game draws it, so the browser moving
+	// the cursor during Pointer Lock has nothing to show.
+	return M2W_UseSoftwareCursor(m_Config.is_software_cursor ? 1 : 0) != 0;
 }
 
 float CPythonSystem::GetMusicVolume()
