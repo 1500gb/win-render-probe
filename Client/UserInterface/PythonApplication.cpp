@@ -1,4 +1,17 @@
 #include "StdAfx.h"
+
+// PORT: the main loop gives control to the browser.
+#include <emscripten/emscripten.h>
+
+// PORT: a try at our own drawing - see the end of the loop turn.
+extern void M2W_ModelProbe();
+
+// PORT: time accounting of one frame - see compat/frame_stats.h.
+extern void M2W_MeasureFrame();
+extern void M2W_BeginFrame();
+
+// PORT: frame limiter - see compat/win32_compat.cpp.
+extern bool M2W_LoopStillSleeping();
 #include "../eterBase/Error.h"
 #include "../eterlib/Camera.h"
 #include "../eterlib/AttributeInstance.h"
