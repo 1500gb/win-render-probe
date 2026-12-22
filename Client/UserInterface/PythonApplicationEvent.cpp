@@ -31,6 +31,17 @@ void CPythonApplication::OnUIRender()
 
 void CPythonApplication::OnSizeChange(int width, int height)
 {
+	// PORT: EMPTY in the original - a Windows window did not change size on the
+	// fly. In the browser it does (panel, full screen). The buffer and the
+	// viewport follow the window through ResizeBackBuffer/Reset; here we tell
+	// the interface the new screen size (window layers, GetScreenWidth/Height
+	// for windows created later).
+	if (width > 0 && height > 0)
+	{
+		UI::CWindowManager& rkWndMgr = UI::CWindowManager::Instance();
+		rkWndMgr.SetResolution(width, height);
+		rkWndMgr.SetScreenSize(width, height);
+	}
 }
 
 void CPythonApplication::OnMouseMiddleButtonDown(int x, int y)
