@@ -575,9 +575,14 @@ bool CPythonApplication::Process()
 
 		if ( dt >= 500 )
 		{
-			s_uiNextFrameTime += nAdjustTime;
-			printf("FrameSkip Adjusting... %d\n",nAdjustTime);
-			CTimer::Instance().Adjust(nAdjustTime);
+			// PORT: WITHOUT moving the clock and WITHOUT `s_uiNextFrameTime`
+			// running ahead: `+= nAdjustTime` without `Adjust` gave `rest` = 1.4 s
+			// and `Sleep(1386)` every frame (0.7 FPS). Instead, alignment with
+			// the clock - and no `Adjust`, which with REAL time gave a NEGATIVE
+			// delta on the next `Advance()` (the DWORD wraps to ~49 days, model
+			// time runs off into millions of seconds: a character like a ghost,
+			// without textures). With real time there is nothing to catch up.
+			s_uiNextFrameTime = dwCurrentTime;
 		}
 
 		s_bFrameSkip = true;
