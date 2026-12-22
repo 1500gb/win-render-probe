@@ -111,9 +111,9 @@ int TraceFunc(PyObject * obj, PyFrameObject * f, int what, PyObject *arg)
 			// dead code already in TMP4.
 
 			_snprintf(szTraceBuffer, sizeof(szTraceBuffer), "Exception: File \"%s\", line %d, in %s",
-					  PyString_AS_STRING(f->f_code->co_filename),
-					  f->f_lineno,
-					  PyString_AS_STRING(f->f_code->co_name));
+					  kFrame.FileName(),
+					  kFrame.LineNumber(),
+					  kFrame.FunctionName());
 
 			g_stTraceBuffer[g_nCurTraceN++]=szTraceBuffer;
 
