@@ -32,24 +32,48 @@ void Traceback()
 		str.append("\n");
 	}
 
-	PyObject * exc;
-	PyObject * v;
-	PyObject * tb;
-	const char * errStr;
+	// PORT: THIS IS THE FUNCTION THAT WAS SUPPOSED TO SHOW ERRORS, and it showed
+	// an empty string: it checked `PyString_Check(v)`, which in Python 3 never
+	// passes because the value of an exception is always an exception object.
+	// Now both paths run: `PyErr_Print` puts the FULL call trace in syserr.txt
+	// (through TraceErrorFile) and `PyObject_Str` gives the short message for
+	// the window - the first says WHERE, the second WHAT.
+	PyObject * exc = NULL;
+	PyObject * v = NULL;
+	PyObject * tb = NULL;
 
 	PyErr_Fetch(&exc, &v, &tb);
 
-	if (PyString_Check(v))
-	{
-		errStr = PyString_AS_STRING(v);
-		str.append("Error: ");
-		str.append(errStr);
+	// Without this `v` is sometimes an argument tuple instead of an exception
+	// object - `PyErr_Fetch` returns the raw state, not one ready to be shown.
+	PyErr_NormalizeException(&exc, &v, &tb);
 
-		Tracef("%s\n", errStr);
+	if (v)
+	{
+		PyObject * pkText = PyObject_Str(v);
+		if (pkText)
+		{
+			const char * c_szText = PyUnicode_AsUTF8(pkText);
+			if (c_szText)
+			{
+				str.append("Error: ");
+				str.append(c_szText);
+				Tracef("%s\n", c_szText);
+			}
+			Py_DECREF(pkText);
+		}
 	}
-	Py_DECREF(exc);
-	Py_DECREF(v);
-	Py_DECREF(tb);
+
+	// `PyErr_Restore` takes ownership of the three references, so they must not
+	// be released after it - the original released them unconditionally, and in
+	// Python 3 `PyErr_Fetch` without an error returns three zeros, so that
+	// Py_DECREF crashed the program.
+	if (exc)
+	{
+		PyErr_Restore(exc, v, tb);
+		PyErr_Print();
+	}
+
 	LogBoxf("Traceback:\n\n%s\n", str.c_str());
 }
 
