@@ -1010,23 +1010,135 @@ bool CPythonApplication::CreateDevice(int width, int height, int Windowed, int b
 	}
 }
 
+/// PORT: true once the browser spins the main loop - before that there
+/// is no game to hand messages to (`M2W_PumpMessagesNow`).
+static bool s_bM2WLoopRunning = false;
+
 void CPythonApplication::Loop()
 {
-	while (1)
-	{
-		if (IsMessage())
-		{
-			if (!MessageProcess())
-				break;
-		}
-		else
-		{
-			if (!Process())
-				break;
+	// PORT: THE MAIN LOOP HANDED OVER TO THE BROWSER.
+	//
+	// The original spun here until the window closed. In the browser
+	// there is ONE thread and ONE event loop - until we give it
+	// back, not a single frame is drawn and not a single
+	// button works. The tab simply freezes.
+	//
+	// WHY THIS IS SUCH A SMALL CHANGE: one turn of this loop is
+	// already exactly ONE FRAME. Nothing has to be split up or
+	// rearranged - it is enough to give control back after every turn.
+	// Hence `emscripten_set_main_loop`, not Asyncify: Asyncify
+	// would double the binary and slow everything down, to buy
+	// a capability this code does not need.
+	//
+	// The second argument (0) means "as many frames per second as the browser
+	// wants" - i.e. `requestAnimationFrame`. A number of our own
+	// would be worse: it would not draw in step with the screen refresh.
+	//
+	// The third (1) means "do not return from this function". Without it `Loop`
+	// would return, `WinMain` would go on to clean up and free
+	// everything the loop is about to use.
+	std::printf("m2w loop: handing control to the browser\n");
+	s_bM2WLoopRunning = true;
+	emscripten_set_main_loop(CPythonApplication::__LoopTurn, 0, 1);
+}
 
-			m_dwLastIdleTime=ELTimer_GetMSec();
+/// One turn of the old loop. The content rewritten ONE TO ONE
+/// from the original - only `while (1)` is gone, because from now on the
+/// browser spins it.
+///
+/// `break` from the original corresponds here to `emscripten_cancel_main_loop`:
+/// both mean "the end, we leave the loop".
+void CPythonApplication::__LoopTurn()
+{
+	// PORT: FRAME LIMITER. `Sleep(rest)` at the end of
+	// `Process()` records a deadline; before it a turn is empty.
+	// Without this the game (own time 16-17 ms per turn) runs as many times
+	// too fast as the screen refreshes faster than 60 Hz.
+	if (M2W_LoopStillSleeping())
+		return;
+
+	// TURN COUNTER - see the note at `Loop()`.
+	//
+	// The first three turns and then every six-hundredth. Three, because
+	// the most important is the answer to the question "did it start
+	// at all"; every six-hundredth, because ten seconds of silence is to
+	// mean "stuck", not "nobody is looking".
+	// PORT: start of the frame - from here WORK is counted, not
+	// wall-clock time. See compat/frame_stats.h.
+	M2W_BeginFrame();
+
+	static unsigned long s_uTurns = 0;
+	++s_uTurns;
+	if (s_uTurns <= 3 || s_uTurns % 600 == 0)
+		std::printf("m2w loop: turn %lu\n", s_uTurns);
+
+	CPythonApplication& rkApp = CPythonApplication::Instance();
+
+	// PORT: ALL messages, THEN the frame. The original did
+	// in one turn EITHER one message, OR a frame - but it spun this
+	// loop thousands of times a second, so the messages went through at once.
+	// Here one turn = one requestAnimationFrame frame, so every
+	// message ATE a whole frame: a held key (auto-repeat
+	// ~30/s) = every second frame without drawing - reported as "stutter while
+	// holding any key". The limit protects against an endless loop,
+	// should messages arrive faster than they can be taken off.
+	for (int iMessages = 0; iMessages < 64 && rkApp.IsMessage(); ++iMessages)
+	{
+		if (!rkApp.MessageProcess())
+		{
+			emscripten_cancel_main_loop();
+			return;
 		}
 	}
+
+	if (!rkApp.Process())
+	{
+		emscripten_cancel_main_loop();
+		return;
+	}
+
+	rkApp.m_dwLastIdleTime = ELTimer_GetMSec();
+
+	// PORT: A TRY AT OUR OWN DRAWING, at the end of the frame.
+	//
+	// It draws HERE, because this is the only place where the frame is already
+	// finished: everything the game was to draw is drawn,
+	// and the browser has not shown it yet. Earlier, the model
+	// would be painted over by the interface background.
+	//
+	// It is switched on by the marker `?modelprobe=1` in the page URL
+	// and serves one question: does the whole chain - the .gr2 reader,
+	// pose, skin, our own shader program - work WITHOUT A SERVER.
+	M2W_ModelProbe();
+
+	// PORT: end of the frame - here the time accounting closes.
+	M2W_MeasureFrame();
+}
+
+/// PORT: hands the queued window messages to the game NOW, from inside a
+/// browser input handler (runtime.js, right and middle press). The game
+/// decides while handling the press whether it turns the camera
+/// (`CCamera::BeginDrag` -> m2w.cameraDrag), and Firefox grants a pointer lock
+/// only while a user input handler runs - in the next frame it is too
+/// late. Between two frames, like the original loop taking a message
+/// between two `Process()` calls. Returns the number of messages taken.
+extern "C" EMSCRIPTEN_KEEPALIVE int M2W_PumpMessagesNow()
+{
+	if (!s_bM2WLoopRunning)
+		return 0;
+
+	CPythonApplication& rkApp = CPythonApplication::Instance();
+	int iMessages = 0;
+	for (; iMessages < 64 && rkApp.IsMessage(); ++iMessages)
+	{
+		if (!rkApp.MessageProcess())
+		{
+			s_bM2WLoopRunning = false;
+			emscripten_cancel_main_loop();
+			break;
+		}
+	}
+	return iMessages;
 }
 
 // SUPPORT_NEW_KOREA_SERVER
