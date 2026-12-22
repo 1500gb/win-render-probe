@@ -234,8 +234,10 @@ bool CPythonLauncher::RunCompiledFile(const char* c_szFileName)
 	}
 
 	Py_DECREF(v);
-	if (Py_FlushLine())
-		PyErr_Clear();
+	// PORT: `Py_FlushLine` is gone in Python 3. It flushed `sys.stdout` after the
+	// Python 2 `print` statement, which buffered the whole line. In Python 3
+	// `print` is a function and decides about flushing itself, so there is
+	// nothing to call - that is the truth about this version of the language.
 
 	NANOEND
 	return true;
