@@ -83,8 +83,8 @@ int TraceFunc(PyObject * obj, PyFrameObject * f, int what, PyObject *arg)
 			funcname = kFrame.FunctionName();
 
 			_snprintf(szTraceBuffer, sizeof(szTraceBuffer), "Call: File \"%s\", line %d, in %s",
-					  PyString_AsString(f->f_code->co_filename),
-					  f->f_lineno,
+					  kFrame.FileName(),
+					  kFrame.LineNumber(),
 					  funcname);
 
 			g_stTraceBuffer[g_nCurTraceN++]=szTraceBuffer;
