@@ -4,11 +4,12 @@ Every runner run logs in as the same account and character (agent1 / AgentOne), 
 kick each other off. Every workflow that logs in therefore uses ONE shared concurrency group,
 `client-test`, whatever the tester: a second dispatch queues, it does not fail. Expect ~15 minutes per
 run ahead of you, and check for a concurrent login before blaming a failed login on the client or the
-pack. Evidence stays separate - each run publishes to its own branch, `results-<tester>`.
+pack. Evidence stays separate - each run publishes to its own branch, `results-<tester>` (or
+`results-<run id>` when no tester is named).
 
 # GAMEPLAY - the Owsap 6.4.2 test server: how it is played, and how to test it
 
-A practical playbook for the user's own game server. Written so that a person, or an agent, can sit
+A practical playbook for the user's own game server. Revision 3, 30 December 2026. Written so that a person, or an agent, can sit
 down and play it and test it without re-deriving anything.
 
 Ground rules for reading this file:
@@ -149,7 +150,8 @@ screenshot without it.
 
 ### 2.4 What a run reports (grounded: client-test.ps1)
 
-`report.txt` plus PNGs on the `results` branch: archive check, extracted layout, pack listing, display
+`report.txt` plus PNGs on a **per-tester branch** (`results-<tester>`, or `results-<run id>` when no
+tester is given): archive check, extracted layout, pack listing, display
 modes, the `serverinfo.py` rewrite, whether the auth port answered, the client's own TCP sockets (does
 it dial our address and on which port?), a frame-rate estimate from pixel-change sampling, PresentMon
 FPS, and the tails of the client's `syserr`/`syslog`. **When something looks wrong in game, read the
@@ -178,8 +180,13 @@ Cross-check worth knowing: AgentOne's saved home position (476006, 957218) sits 
 that character is empire 1.
 
 TODO: the creation flow itself from `introcreate.py`, `introempire.py`, `introselect.py` and
-`new_introselect.py` (class list, name rules, starting kit), and what the client shows on the very
-first login.
+`new_introselect.py` (name rules, starting kit), and what the client shows on the very first login.
+
+Grounded so far (`new_introcreate.py`): five jobs - **0 warrior, 1 assassin, 2 sura, 3 shaman,
+4 wolfman** - and the create window's class list is built from those locale names. One cross-reference
+worth knowing: `main_quest_lv1` only fires when `pc.get_job() ~= 4`, so a **wolfman does not get the
+level-1 letter** and its first hour starts differently. That is a deliberate branch, not a bug - do not
+report it as one.
 
 ### 2.6 The first hour, grounded in the quests
 
@@ -414,6 +421,16 @@ slots on the character window. Quickslots take items, skills and emotions from t
 
 TODO: the exact page size and total slots (the constants live in client headers that are not in this
 archive), stack limits, drag/split/drop behaviour, and what the character window shows for each stat.
+
+Equipment slots, grounded from the wear cells the source actually uses (`char_item.cpp` and friends):
+**weapon, body, head, foots, wrist, neck, ear, shield, arrow, glove, belt, pendant, unique1, unique2**,
+plus the costume set: **costume weapon, costume body, costume hair, costume acce, costume aura, costume
+mount**. `WEAR_MAX_NUM` is the total. Equipping is by cell, not by name - an item finds its cell through
+`FindEquipCell`, which is why a weapon goes to `WEAR_WEAPON` and an arrow to `WEAR_ARROW`.
+
+Behaviour worth testing around equipment, all of it visible in the code: a costume mount cell exists, so
+riding and costumes interact; a polymorphed character refuses most wear cells except the arrow; and
+riding blocks a specific range of body items (vnums 11901-11904).
 
 Known and useful:
 - Item ids on this instance sit in per-core ranges (`ITEM_ID_RANGE` in each channel config:
@@ -689,7 +706,39 @@ Rules that keep results honest:
   needed to test something, ask first.
 - A test that only proves "the client started" is not a test of the feature.
 
-### 15.1 Test catalogue (the checklist to fill in)
+### 15.1 The first-hour run (scripted, ready to dispatch)
+
+The point of this run is the seam between systems, not any single feature: a fresh character's first ten
+minutes. It needs a **fresh level-1 character in its start town** (Shinsoo A1 is the default for empire
+1), not a character that has been staged elsewhere.
+
+Run it in two dispatches, because the first one tells you whether the second is worth doing.
+
+**Run A - does the opening arrive** (`mode=login`)
+
+| Step | What to capture | Pass looks like |
+|---|---|---|
+| 1 | screenshot right after login | character stands in a town, HUD and chat line drawn, no syserr tail |
+| 2 | open the mailbox or check the letter icon | a letter from `main_quest_lv1` is waiting |
+| 3 | open the letter, follow the target marker | the target points at NPC 20354 |
+| 4 | walk to 20354 and click | a dialog with the teacher opens |
+
+**Run B - the loop closes** (`mode=login|<nothing>` plus keys)
+
+Steps 5-8 need movement and clicks, so they need the key-sequence mode described in 3. Until that
+exists, do them by hand on a recording run: kill 9 wild dogs (mob 101), return to the teacher, take the
+reward, and check that **item 27001 x 15** is in the bag and the quest window advanced.
+
+What counts as a failure worth reporting: a letter that never arrives, an NPC that does not respond to a
+click, a kill counter that does not move, a reward that does not enter the bag, or a character that
+starts somewhere other than its empire's town. Each of those is a first-hour bug and the most expensive
+kind to ship.
+
+Note the GM shortcut the quest itself offers (13.1 / 2.6): the teacher will skip the grind for a GM
+character. Use it only for the later chain links, never for this run - the kill counter is one of the
+things being tested.
+
+### 15.2 Test catalogue (the checklist to fill in)
 
 | Area | What to prove | Section | Status |
 |---|---|---|---|
