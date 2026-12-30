@@ -16,7 +16,8 @@ param(
   [string]$RootEpkSha = "",
   [string]$ChatCommands = "",
   [int]$CharacterSlot = 0,
-  [string]$Lang = ""
+  [string]$Lang = "",
+  [int]$Film = 0
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -63,6 +64,7 @@ if ($Mode -like '*|*') {
 }
 if ($Mode -match '^(.*)/lang=([A-Za-z]{2})$') { $Lang = $Matches[2]; $Mode = $Matches[1] }
 if ($Mode -match '^lang[:=]([A-Za-z]{2})$') { $Lang = $Matches[1]; $Mode = 'lang' }
+if ($Mode -match '^(.*)/film=1$') { $Film = 1; $Mode = $Matches[1] }
 if ($Lang) { L ("ui language requested: " + $Lang) }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
@@ -530,19 +532,6 @@ L ("main window handle=" + $hwnd)
 Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | ForEach-Object { L ("window title='" + $_.MainWindowTitle + "' responding=" + $_.Responding) }
 Start-Sleep -Seconds 6
 Shot "01-after-launch"
-if ($Lang -ne "") {
-  Start-Sleep -Seconds 4
-  Shot "01b-login-lang-dialog"
-  # the client boots into the server-select dialog. Its OK button is where the Turkish
-  # build has it only while the UI is Turkish: the Arabic layout mirrors the dialog and
-  # puts it on the left, so a 517,519 click hits nothing and the dialog stays open.
-  L "closing the server-select dialog with the mirrored (Arabic) OK button at 293,520"
-  ClickAt 293 520
-  Start-Sleep -Seconds 4
-  Shot "01c-login-lang"
-  Start-Sleep -Seconds 2
-  Shot "01d-login-lang"
-}
 # the client's own error log: a pack pair from another build shows up here, not in any exit code
 $syserr = Get-ChildItem -Recurse -File $workdir -Filter 'syserr*' -ErrorAction SilentlyContinue | Select-Object -First 3
 if ($syserr) {
@@ -607,6 +596,22 @@ function ClickAt([int]$x, [int]$y) {
   [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
   Start-Sleep -Milliseconds 250
 }
+if ($Lang -ne "") {
+  # Runs here, not right after launch: ClickAt and the mouse helpers are defined above
+  # this point and PowerShell needs them before they are called.
+  Start-Sleep -Seconds 3
+  Shot "01b-login-lang-dialog"
+  # the client boots into the server-select dialog. Its OK button sits at 517,519 only
+  # while the UI is Turkish: the Arabic layout mirrors the dialog and puts it on the
+  # left, so the Turkish click hits nothing and the dialog stays open forever.
+  L "closing the server-select dialog with the mirrored (Arabic) OK button at 293,520"
+  ClickAt 293 520
+  Start-Sleep -Seconds 4
+  Shot "01c-login-lang"
+  Start-Sleep -Seconds 2
+  Shot "01d-login-lang"
+}
+
 Step "login"
 if ($Mode -eq 'login' -and $AccountId -ne "") {
   Add-Type -AssemblyName System.Windows.Forms
@@ -779,6 +784,44 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     Shot "14-after-commands"
     Start-Sleep -Seconds 5
     Shot "15-after-commands-later"
+  }
+
+  if ($Film -eq 1) {
+    # Real motion, not stills: hold the walk and capture on a cadence, swing the camera,
+    # then attack repeatedly and capture the swing. Each frame is a full desktop grab, so
+    # the cadence below is roughly 2-3 frames a second - enough to cut a few seconds.
+    Step "film"
+    $proc.Refresh()
+    if ($proc.HasExited) { L "film: client exited before filming" } else {
+      [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+      Start-Sleep -Milliseconds 800
+      Shot "film-00-start"
+      L "film: walking forward with the left button held"
+      [Win]::SetCursorPos(400, 300) | Out-Null
+      Start-Sleep -Milliseconds 250
+      [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+      for ($i = 1; $i -le 8; $i++) { Start-Sleep -Milliseconds 200; Shot ("film-01-walk-" + ("{0:d2}" -f $i)) }
+      [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+      Start-Sleep -Milliseconds 400
+      L "film: swinging the camera with the right button held"
+      [Win]::SetCursorPos(400, 340) | Out-Null
+      Start-Sleep -Milliseconds 250
+      [Win]::mouse_event(0x0008, 0, 0, 0, [IntPtr]::Zero)
+      for ($i = 1; $i -le 6; $i++) { Start-Sleep -Milliseconds 220; Shot ("film-02-turn-" + ("{0:d2}" -f $i)) }
+      [Win]::mouse_event(0x0010, 0, 0, 0, [IntPtr]::Zero)
+      Start-Sleep -Milliseconds 400
+      L "film: attacking with space, capturing each swing"
+      for ($i = 1; $i -le 6; $i++) {
+        [Kbd]::Key(0x20)
+        Start-Sleep -Milliseconds 150
+        Shot ("film-03-hit-" + ("{0:d2}" -f $i) + "-a")
+        Start-Sleep -Milliseconds 300
+        Shot ("film-03-hit-" + ("{0:d2}" -f $i) + "-b")
+      }
+      L "film: done"
+      Start-Sleep -Milliseconds 500
+      Shot "film-09-end"
+    }
   }
 } else { L ("login skipped: mode=" + $Mode + " account='" + $AccountId + "'") }
 
