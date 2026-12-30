@@ -1,0 +1,67 @@
+name: social test
+
+# Social and systems test driver: same client bring-up as "client test", then a
+# scripted PLAN (key presses, clicks, typed chat, screenshots) so party, guild,
+# whisper, friends, mail and quests can be driven through the real UI. Plans
+# live in scripts/plans/<name>.txt so a test is a committed file, not a long
+# workflow input. Own concurrency group so it does not queue behind the other
+# testers.
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "Plan name under scripts/plans (without .txt)"
+        required: true
+        default: "social-smoke"
+      client_url:
+        description: "Direct URL of the client archive (.7z) or its download page"
+        required: true
+        default: "https://dosya.co/o02ushy7cu6x/owsap-6-4-2.7z.html"
+      mode:
+        description: "recon or login"
+        required: false
+        default: "login"
+      sample_seconds:
+        required: false
+        default: "20"
+      results_branch:
+        description: "Branch the report and screenshots are published to"
+        required: false
+        default: "results-social"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: client-test-social
+  cancel-in-progress: false
+
+jobs:
+  social:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: social test
+        shell: pwsh
+        env:
+          CFG: ${{ secrets.CFG }}
+          IN_URL: ${{ inputs.client_url }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_SECONDS: ${{ inputs.sample_seconds }}
+          IN_PLAN: ${{ inputs.plan }}
+          IN_BRANCH: ${{ inputs.results_branch }}
+        run: |
+          if (-not $env:CFG) { throw "secret CFG is not set" }
+          $c = $env:CFG | ConvertFrom-Json
+          ./scripts/social-test.ps1 -ClientUrl $env:IN_URL -Mode $env:IN_MODE -Plan $env:IN_PLAN -ResultsBranch $env:IN_BRANCH -ServerIp $c.ip -LoginPort $c.login_port -GamePort $c.game_port -AccountId $c.account -AccountPw $c.password -RootPairUrl $c.root_url -RootEixSha $c.eix_sha -RootEpkSha $c.epk_sha -SampleSeconds ([int]$env:IN_SECONDS)
+      - name: keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: social-evidence
+          path: |
+            ${{ runner.temp }}/report.txt
+            ${{ runner.temp }}/shots
+          if-no-files-found: warn
