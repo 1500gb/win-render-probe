@@ -26,6 +26,17 @@ New-Item -ItemType File -Force -Path $rep | Out-Null
 function L($s) { $s = [string]$s; Write-Host $s; Add-Content -Path $rep -Value $s -Encoding utf8 }
 function Step($s) { L ""; L ("=== " + $s + " ===") }
 function Mask($s) { return ([string]$s -replace '\b(?:\d{1,3}\.){3}\d{1,3}\b', '<addr>') }
+function Shot($name) {
+  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+  $p = Join-Path $shotDir ($name + ".png")
+  $bmp.Save($p, [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $bmp.Dispose()
+  L ("screenshot " + $p + " " + (Get-Item $p).Length)
+}
+
 
 if (-not $CfgJson -and $env:CFG) { $CfgJson = $env:CFG }
 if (-not $CharacterSlot -and $env:CHARACTER) { $CharacterSlot = [int]$env:CHARACTER }
@@ -154,7 +165,66 @@ if ($Mode -eq 'pack') {
     if (Test-Path $errF) { Get-Content $errF -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { L ("  pml-err: " + $_) } }
   }
   Shot "pack-after-probe"
-  L "pack mode: stopping after the probe"
+
+  Step "pack: rebuild root"
+  $work = "C:\packwork"
+  if (Test-Path $work) { Remove-Item -Recurse -Force $work }
+  New-Item -ItemType Directory -Force -Path $work | Out-Null
+  Copy-Item $pml.FullName $work -Force
+  $pmlJson = Get-ChildItem -File $pml.DirectoryName -Filter 'PackMakerLite.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($pmlJson) { Copy-Item $pmlJson.FullName $work -Force; L ("pml json=" + $pmlJson.FullName) } else { L "no PackMakerLite.json beside PackMakerLite.exe" }
+  $pmlExe = Join-Path $work 'PackMakerLite.exe'
+  if ($epk) {
+    Copy-Item (Join-Path $epk.DirectoryName 'root.eix') $work -Force
+    Copy-Item $epk.FullName $work -Force
+  }
+  L ("work dir files=" + ((Get-ChildItem -File $work | ForEach-Object { $_.Name }) -join ","))
+  $un = (& $pmlExe --parallel --nolog -u root 2>&1 | Out-String)
+  L ("unpack rc=" + $LASTEXITCODE)
+  ($un -split "`n" | Select-Object -Last 10) | ForEach-Object { L ("  unpack| " + $_) }
+  $siPath = Join-Path $work 'root\serverinfo.py'
+  if (-not (Test-Path $siPath)) {
+    $found = Get-ChildItem -Recurse -File $work -Filter 'serverinfo.py' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($found) { $siPath = $found.FullName }
+  }
+  if (Test-Path $siPath) {
+    L ("packed serverinfo.py=" + $siPath + " size=" + (Get-Item $siPath).Length)
+    Get-Content $siPath | ForEach-Object { L ("  si| " + (Mask $_)) }
+    $orig = Get-Content $siPath -Raw
+    $new = [regex]::Replace($orig, '\b(?:\d{1,3}\.){3}\d{1,3}\b', $ServerIp)
+    if ($new -ne $orig) { Set-Content -Path $siPath -Value $new -Encoding ascii -NoNewline; L "rewrote every IPv4 literal in the packed serverinfo.py" } else { L "no IPv4 literal found in the packed serverinfo.py" }
+  } else { L "packed serverinfo.py not found after unpack" }
+  $pk = (& $pmlExe --parallel --nolog -p root 2>&1 | Out-String)
+  L ("pack rc=" + $LASTEXITCODE)
+  ($pk -split "`n" | Select-Object -Last 10) | ForEach-Object { L ("  pack| " + $_) }
+  $newEix = Join-Path $work 'root.eix'
+  $newEpk = Join-Path $work 'root.epk'
+  if ((Test-Path $newEix) -and (Test-Path $newEpk)) {
+    L ("rebuilt pair: root.eix=" + (Get-Item $newEix).Length + " root.epk=" + (Get-Item $newEpk).Length)
+    L ("rebuilt sha eix=" + (Get-FileHash $newEix -Algorithm SHA256).Hash.Substring(0,16) + " epk=" + (Get-FileHash $newEpk -Algorithm SHA256).Hash.Substring(0,16))
+    if ($epk) {
+      Copy-Item $newEix (Join-Path $epk.DirectoryName 'root.eix') -Force
+      Copy-Item $newEpk $epk.FullName -Force
+      L "installed the rebuilt pair into the client pack"
+    }
+  } else { L "rebuild produced no root.eix/root.epk" }
+
+  Step "pack: launch the rebuilt client"
+  $exe2 = Get-ChildItem -Recurse -File $clientRoot -Include 'Metin2Release.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($exe2) {
+    L ("launching " + $exe2.FullName)
+    $p2 = Start-Process -FilePath $exe2.FullName -WorkingDirectory $exe2.DirectoryName -PassThru
+    Start-Sleep -Seconds 12
+    Shot "pack-launch-12s"
+    $p2.Refresh()
+    if ($p2.HasExited) { L ("rebuilt client exited code=" + $p2.ExitCode) } else { L ("rebuilt client running, window title='" + $p2.MainWindowTitle + "'") }
+    Start-Sleep -Seconds 8
+    Shot "pack-launch-20s"
+    $se2 = Get-ChildItem -Recurse -File $exe2.DirectoryName -Filter 'syserr*' -ErrorAction SilentlyContinue | Select-Object -First 2
+    foreach ($f in $se2) { L ("syserr: " + $f.FullName); Get-Content $f.FullName -ErrorAction SilentlyContinue | Select-Object -Last 15 | ForEach-Object { L ("  syserr| " + $_) } }
+  } else { L "Metin2Release.exe not found for the launch test" }
+
+  L "pack mode: done"
   exit 0
 }
 
@@ -220,16 +290,6 @@ if ([Disp]::EnumDisplaySettings($null, -1, [ref]$target) -ne 0) {
 } else { L "could not read current display mode" }
 Start-Sleep -Seconds 2
 
-function Shot($name) {
-  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
-  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-  $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
-  $p = Join-Path $shotDir ($name + ".png")
-  $bmp.Save($p, [System.Drawing.Imaging.ImageFormat]::Png)
-  $g.Dispose(); $bmp.Dispose()
-  L ("screenshot " + $p + " " + (Get-Item $p).Length)
-}
 
 Step "server address file"
 $si = Get-ChildItem -Recurse -File $clientRoot -Filter 'serverinfo.py' -ErrorAction SilentlyContinue | Select-Object -First 1
