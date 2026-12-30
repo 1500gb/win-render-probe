@@ -796,11 +796,13 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
       Start-Sleep -Milliseconds 800
       Shot "film-00-start"
-      L "film: walking forward with the left button held"
+      $walkCount = 8; $walkGap = 200; $hitCount = 6
+      if ($Film -ge 2) { $walkCount = 40; $walkGap = 320; $hitCount = 10 }
+      L ("film: walking forward with the left button held (" + $walkCount + " frames)")
       [Win]::SetCursorPos(400, 300) | Out-Null
       Start-Sleep -Milliseconds 250
       [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
-      for ($i = 1; $i -le 8; $i++) { Start-Sleep -Milliseconds 200; Shot ("film-01-walk-" + ("{0:d2}" -f $i)) }
+      for ($i = 1; $i -le $walkCount; $i++) { Start-Sleep -Milliseconds $walkGap; Shot ("film-01-walk-" + ("{0:d2}" -f $i)) }
       [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
       Start-Sleep -Milliseconds 400
       L "film: swinging the camera with the right button held"
@@ -810,13 +812,22 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       for ($i = 1; $i -le 6; $i++) { Start-Sleep -Milliseconds 220; Shot ("film-02-turn-" + ("{0:d2}" -f $i)) }
       [Win]::mouse_event(0x0010, 0, 0, 0, [IntPtr]::Zero)
       Start-Sleep -Milliseconds 400
-      L "film: attacking with space, capturing each swing"
-      for ($i = 1; $i -le 6; $i++) {
+      L ("film: attacking with space (" + $hitCount + " swings)")
+      for ($i = 1; $i -le $hitCount; $i++) {
         [Kbd]::Key(0x20)
         Start-Sleep -Milliseconds 150
         Shot ("film-03-hit-" + ("{0:d2}" -f $i) + "-a")
         Start-Sleep -Milliseconds 300
         Shot ("film-03-hit-" + ("{0:d2}" -f $i) + "-b")
+      }
+      if ($Film -ge 2) {
+        L "film: second walk leg, uphill"
+        [Win]::SetCursorPos(400, 220) | Out-Null
+        Start-Sleep -Milliseconds 250
+        [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+        for ($i = 1; $i -le 25; $i++) { Start-Sleep -Milliseconds 320; Shot ("film-04-walk2-" + ("{0:d2}" -f $i)) }
+        [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+        for ($i = 1; $i -le 5; $i++) { [Kbd]::Key(0x20); Start-Sleep -Milliseconds 250; Shot ("film-05-hit2-" + ("{0:d2}" -f $i)) }
       }
       L "film: done"
       Start-Sleep -Milliseconds 500
