@@ -1,0 +1,56 @@
+# social-smoke: in-world UI reconnaissance and chat-surface probe.
+# Purpose: map what the client actually shows (HUD, windows, keybinds) and what
+# the server answers on the chat line, before driving party/guild/mail tests.
+wait 3
+shot 10-world-a
+wait 2
+shot 11-world-b
+
+# --- chat surface ---
+chat hi
+wait 2
+shot 12-chat-plain
+chat Nobody hello
+wait 2
+shot 13-whisper-unknown
+chat /who
+wait 2
+shot 14-who
+
+# --- window recon: open each system window, shoot it, close it ---
+key I
+wait 2
+shot 20-key-I
+key ESC
+wait 1
+key C
+wait 2
+shot 21-key-C
+key ESC
+wait 1
+key P
+wait 2
+shot 22-key-P
+key ESC
+wait 1
+key G
+wait 2
+shot 23-key-G
+key ESC
+wait 1
+key F
+wait 2
+shot 24-key-F
+key ESC
+wait 1
+key Q
+wait 2
+shot 25-key-Q
+key ESC
+wait 1
+key M
+wait 2
+shot 26-key-M
+key ESC
+wait 2
+shot 27-after-recon
