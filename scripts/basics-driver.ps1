@@ -556,7 +556,7 @@ function Wheel([int]$delta) {
   # as its two's-complement form, otherwise PowerShell throws on the cast.
   $d = [uint32]0
   if ($delta -lt 0) { $d = [uint32]([int64]4294967296 + [int64]$delta) } else { $d = [uint32]$delta }
-  [Win]::mouse_event(0x0800, 0, 0, $d, [IntPtr]::Zero)
+  [Win]::mouse_event(0x0800, 0, 0, [uint32]($d -band 0xFFFFFFFF), [IntPtr]::Zero)
   Start-Sleep -Milliseconds 250
 }
 
@@ -732,6 +732,12 @@ foreach ($a in ($Steps -split ';')) {
   try { [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null } catch {}
   Start-Sleep -Milliseconds 300
   $tag = ("s{0:d2}" -f $stepIdx)
+  # Keys only reach the client when it has the foreground. Focus by clicking the TITLE BAR:
+  # a click in the world would walk the character, and Esc raises the system menu, so
+  # neither of those is used here.
+  if ($a -like 'key:*' -or $a -like 'hold:*' -or $a -like 'cmd:*') {
+    try { ClickAt 300 15; Start-Sleep -Milliseconds 200 } catch { L ("focus click threw: " + $_.Exception.Message) }
+  }
   try {
     if ($a -like 'cmd:*') {
       $c = $a.Substring(4).Trim()
