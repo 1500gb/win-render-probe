@@ -428,6 +428,17 @@ try {
 } catch { L ("network check failed: " + $_.Exception.Message) }
 
 Step "launch"
+# what the client will actually load: the pair on disk, with sizes and shas. A stale
+# pair then shows up as one line here instead of three screenshots of a desktop.
+$packEix = Get-ChildItem -Recurse -File $clientRoot -Filter 'root.eix' -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($packEix) {
+  $packEpk = Get-ChildItem -File $packEix.DirectoryName -Filter 'root.epk' -ErrorAction SilentlyContinue | Select-Object -First 1
+  $eixSha = (Get-FileHash $packEix.FullName -Algorithm SHA256).Hash.Substring(0,16)
+  $epkSha = "-"
+  $epkLen = 0
+  if ($packEpk) { $epkSha = (Get-FileHash $packEpk.FullName -Algorithm SHA256).Hash.Substring(0,16); $epkLen = $packEpk.Length }
+  L ("installed pair at launch: root.eix=" + $packEix.Length + " sha=" + $eixSha + " root.epk=" + $epkLen + " sha=" + $epkSha)
+} else { L "installed pair at launch: no root.eix found" }
 Shot "00-desktop-before"
 $proc = Start-Process -FilePath $exe.FullName -WorkingDirectory $workdir -PassThru
 L ("started pid=" + $proc.Id)
