@@ -481,13 +481,29 @@ public class Kbd {
   [DllImport("user32.dll")] public static extern short VkKeyScanA(byte ch);
   [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint mapType);
   public static void Type(string s) {
+    // VkKeyScanA returns the shift state in the high byte. Ignoring it turns '_' into
+    // '-' and every capital into a lower case letter, which is why /restart_town used
+    // to arrive as /restart-town and the server answered "no such command".
     foreach (char c in s) {
       short vk = VkKeyScanA((byte)c);
-      uint scan = MapVirtualKey((uint)(vk & 0xff), 0);
+      byte vkCode = (byte)(vk & 0xff);
+      bool shift = (((vk >> 8) & 1) == 1);
+      uint scan = MapVirtualKey(vkCode, 0);
+      if (shift) {
+        INPUT[] sd = new INPUT[1];
+        sd[0].type = 1; sd[0].ki.wVk = 0x10; sd[0].ki.dwFlags = 0;
+        SendInput(1, sd, Marshal.SizeOf(typeof(INPUT)));
+        System.Threading.Thread.Sleep(12);
+      }
       INPUT[] a = new INPUT[2];
       a[0].type = 1; a[0].ki.wScan = (ushort)scan; a[0].ki.dwFlags = 0x0008;
       a[1].type = 1; a[1].ki.wScan = (ushort)scan; a[1].ki.dwFlags = 0x0008 | 0x0002;
       SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
+      if (shift) {
+        INPUT[] su = new INPUT[1];
+        su[0].type = 1; su[0].ki.wVk = 0x10; su[0].ki.dwFlags = 0x0002;
+        SendInput(1, su, Marshal.SizeOf(typeof(INPUT)));
+      }
       System.Threading.Thread.Sleep(60);
     }
   }
@@ -717,9 +733,13 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
         [Kbd]::Type($arg.Trim())
         Start-Sleep -Milliseconds 500
         [Kbd]::Key(0x0D)
+        Start-Sleep -Milliseconds 300
+        [Kbd]::Key(0x1B)   # close the chat line so the next key press is not typed into it
         L ($tag + " chat command: " + $arg.Trim())
         $shotDelay = 1800
       } elseif ($kind -eq 'key') {
+        [Kbd]::Key(0x1B)   # make sure the chat line is not holding focus
+        Start-Sleep -Milliseconds 200
         $vk = [Convert]::ToInt32($arg, 16)
         [Kbd]::Key([uint16]$vk)
         L ($tag + " key 0x" + $vk.ToString("X2"))
