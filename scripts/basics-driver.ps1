@@ -483,27 +483,11 @@ public class Kbd {
   public static void Type(string s) {
     foreach (char c in s) {
       short vk = VkKeyScanA((byte)c);
-      int v = vk & 0xff;
-      bool shift = (((vk >> 8) & 0x01) != 0);
-      uint scan = MapVirtualKey((uint)v, 0);
-      // Characters that need Shift (underscore, capitals, colon) lost the modifier and
-      // arrived as their unshifted key - "/mob_ld" reached the server as "/mob-ld". Hold
-      // Shift around any character whose VkKeyScan says it needs it.
-      if (shift) {
-        INPUT[] sd = new INPUT[1];
-        sd[0].type = 1; sd[0].ki.wVk = 0x10;
-        SendInput(1, sd, Marshal.SizeOf(typeof(INPUT)));
-        System.Threading.Thread.Sleep(25);
-      }
+      uint scan = MapVirtualKey((uint)(vk & 0xff), 0);
       INPUT[] a = new INPUT[2];
       a[0].type = 1; a[0].ki.wScan = (ushort)scan; a[0].ki.dwFlags = 0x0008;
       a[1].type = 1; a[1].ki.wScan = (ushort)scan; a[1].ki.dwFlags = 0x0008 | 0x0002;
       SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
-      if (shift) {
-        INPUT[] su = new INPUT[1];
-        su[0].type = 1; su[0].ki.wVk = 0x10; su[0].ki.dwFlags = 0x0002;
-        SendInput(1, su, Marshal.SizeOf(typeof(INPUT)));
-      }
       System.Threading.Thread.Sleep(60);
     }
   }
@@ -572,7 +556,7 @@ function Wheel([int]$delta) {
   # as its two's-complement form, otherwise PowerShell throws on the cast.
   $d = [uint32]0
   if ($delta -lt 0) { $d = [uint32]([int64]4294967296 + [int64]$delta) } else { $d = [uint32]$delta }
-  [Win]::mouse_event(0x0800, 0, 0, [uint32]($d -band 0xFFFFFFFF), [IntPtr]::Zero)
+  [Win]::mouse_event(0x0800, 0, 0, $d, [IntPtr]::Zero)
   Start-Sleep -Milliseconds 250
 }
 
@@ -729,6 +713,15 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
 
 
 Step "ui steps"
+# The runner's console window sits over part of the desktop and lands in every
+# screenshot. Minimise anything that is not the game before the first capture.
+try {
+  Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Id -ne $proc.Id } | ForEach-Object {
+    try { [Win]::ShowWindow($_.MainWindowHandle, 6) | Out-Null; L ("minimised window: " + $_.ProcessName + " | " + $_.MainWindowTitle) } catch {}
+  }
+} catch { L ("minimise pass failed: " + $_.Exception.Message) }
+Start-Sleep -Milliseconds 800
+
 # Step list, semicolon separated. Every step shoots frames around itself, so the
 # log and the screenshots say what each input actually did.
 #   cmd:/level 40          type a chat command (Enter, type, Enter)
@@ -748,12 +741,6 @@ foreach ($a in ($Steps -split ';')) {
   try { [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null } catch {}
   Start-Sleep -Milliseconds 300
   $tag = ("s{0:d2}" -f $stepIdx)
-  # Keys only reach the client when it has the foreground. Focus by clicking the TITLE BAR:
-  # a click in the world would walk the character, and Esc raises the system menu, so
-  # neither of those is used here.
-  if ($a -like 'key:*' -or $a -like 'hold:*' -or $a -like 'cmd:*') {
-    try { ClickAt 300 15; Start-Sleep -Milliseconds 200 } catch { L ("focus click threw: " + $_.Exception.Message) }
-  }
   try {
     if ($a -like 'cmd:*') {
       $c = $a.Substring(4).Trim()
