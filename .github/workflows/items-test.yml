@@ -31,7 +31,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: items-test
+  # one character (agent1) means every login run must queue, in every workflow:
+  group: client-test
   cancel-in-progress: false
 
 jobs:
