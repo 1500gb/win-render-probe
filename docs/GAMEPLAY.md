@@ -1,10 +1,10 @@
 ## RUNNER RULE - one character, one run at a time
 
 Every runner run logs in as the same account and character (agent1 / AgentOne), and two runs at once
-kick each other off. So every workflow that logs in uses ONE shared concurrency group, `client-test`,
-whatever the tester: a second dispatch queues, it does not fail. Expect to wait ~15 minutes per run
-ahead of you, and check for a concurrent login before blaming a failed login on the client or the pack.
-Evidence still stays separate - each run publishes to its own branch, `results-<tester>`.
+kick each other off. Every workflow that logs in therefore uses ONE shared concurrency group,
+`client-test`, whatever the tester: a second dispatch queues, it does not fail. Expect ~15 minutes per
+run ahead of you, and check for a concurrent login before blaming a failed login on the client or the
+pack. Evidence stays separate - each run publishes to its own branch, `results-<tester>`.
 
 # GAMEPLAY - the Owsap 6.4.2 test server: how it is played, and how to test it
 
@@ -12,6 +12,12 @@ A practical playbook for the user's own game server. Written so that a person, o
 down and play it and test it without re-deriving anything.
 
 Ground rules for reading this file:
+- **Which source tree is live.** The live tree is `/tmp/owsap/full/owsap-6-4-2/Srcs` (the same tree as
+  `/tmp/owsap-build`): the running game binary is md5-identical to that build tree's. There is a second
+  tree on the box, `/home/marty-5.9/src-ikarus-20261227`, which never produced this binary - it carries
+  strings the binary does not have and enables features (IkaShop renewal) the binary does not contain.
+  **Treat that second tree as a decoy and never cite it.** Every source claim in this document was read
+  from the live tree or from the live quest build, never from the decoy.
 - **Grounded** statements cite the file they came from. The source of truth is the test box:
   `/tmp/owsap/full/owsap-6-4-2/` (server source `Srcs/Server/`, unpacked client Python
   `full_client/pack/root/`), the live quest build `/tmp/owsap-test/questbuild/quest/source/`, and the
@@ -133,7 +139,13 @@ Enter, then a screenshot 3 s and 6 s after each line. That is the entire test AP
 
 Server-select OK at (517,519) -> id field (405,249) -> type account -> password field (405,284) ->
 type password -> connect (369,309). The run then screenshots `03-before-login` through `08-last`.
-These coordinates are resolution-dependent: change the display mode and every click moves.
+
+**The game is a window, not the screen** (observed on the recon run; the client's own `metin2.cfg` has
+`WIDTH 800`, `HEIGHT 600`, `WINDOWED 1`, plus FOV, fog, shadow and volume defaults). A screenshot is
+therefore a 1280x720 desktop with an 800x600 game window in the top-left, and a click derived from a
+screenshot needs about **+27 px in y** for the title bar. The coordinates in this section are screen
+coordinates and already include that offset - do not add it twice, and do not derive a new one from a
+screenshot without it.
 
 ### 2.4 What a run reports (grounded: client-test.ps1)
 
@@ -143,34 +155,116 @@ it dial our address and on which port?), a frame-rate estimate from pixel-change
 FPS, and the tails of the client's `syserr`/`syslog`. **When something looks wrong in game, read the
 syserr tail first** - the client writes its own errors there.
 
+Failure signatures worth recognising (observed on runs, not guessed):
+
+| What you see | What it means |
+|---|---|
+| Process starts, exits with code 0 within seconds, no window; syserr says `LZObject: key incorrect` then `RunMain Error` | The **pack pair does not match the client build**. Not a login failure and not a game bug - install the pair built with this client. |
+| Client stays up, no window title, no TCP connection after clicking connect | Login input did not land (focus, coordinates, or a dialog in the way) - read the screenshots before blaming the server. |
+| TCP connection to our address and port, then nothing | Server side: auth accepted but the game channel refused (map not allowed, character state, port closed). |
+
 ### 2.5 Character creation and first login
 
-TODO: the exact creation flow from `introcreate.py`, `introempire.py`, `introselect.py` and
-`new_introselect.py` (class list, empire choice, name rules, starting equipment), and what the client
-shows on the very first login.
+Grounded (`start_position.cpp`): three empires, each with its own start map and town position.
+
+| Empire | Name | Start map | Start position (db units) |
+|---|---|---|---|
+| 1 | Shinsoo | `MAP_A1` | (475000, 966100) |
+| 2 | Chunjo | `MAP_B1` | (60000, 156000) |
+| 3 | Jinno | `MAP_C1` | (963400, 278200) |
+
+Arena return positions are also per empire: (347600, 882700), (138600, 236600), (857200, 251800).
+Cross-check worth knowing: AgentOne's saved home position (476006, 957218) sits in Shinsoo's A1 town, so
+that character is empire 1.
+
+TODO: the creation flow itself from `introcreate.py`, `introempire.py`, `introselect.py` and
+`new_introselect.py` (class list, name rules, starting kit), and what the client shows on the very
+first login.
+
+### 2.6 The first hour, grounded in the quests
+
+A new character's opening is scripted, and it is the cheapest end-to-end test in the game because it
+exercises letters, the quest window, NPC targeting, combat and rewards in one go.
+
+1. **Level 1** - `main_quest_lv1`: on login, a **letter** arrives. Opening it points at NPC **20354**
+   (the teacher). Clicking him completes lv1 and starts `main_quest_lv2`.
+2. **Level 2** - `main_quest_lv2`: another letter, same teacher. He asks for **9 kills of mob 101**
+   (the Wild Dog: level 1, 126 HP, 15 exp, 20-24 damage, from `mob_proto.txt`). The counter updates in
+   the quest window on each kill; at 9 he sends the player back to the teacher for the reward,
+   **item 27001 x 15**.
+   - The quest itself carries a **GM shortcut**: talk to the teacher while under 9 kills and, if the
+     character is a GM, he offers a choice that jumps straight to the next state. Use it when the
+     point of the test is the chain, not the grind - and say that you used it.
+3. **Levels 3, 6, 7, 9, 10, 12, 14, 15, 16, 27, 30** - the chain continues by level, one quest file each
+   (`main_quest_lv3` .. `main_quest_lv30`).
+
+So the first run worth doing on a fresh character is: log in, open the letter, click NPC 20354, kill 9
+wild dogs, come back, take the reward. Anything that fails there - a letter that never arrives, an NPC
+that does not respond, a counter that does not move - is a first-hour bug and the most expensive kind.
 
 ---
 
 ## 3. Controls
 
-The client's own help window (`uiscript/helpwindow.py`) lists the actions it teaches, in order:
-move, camera by right button, camera by middle button, show all names, open whisper, open minimap,
-change PK mode, pick up item, screen capture, guild window, messenger window, help, key settings,
-click another player, minimap quest, emoticon, quest scroll, chat, help key. The taskbar labels it
-points at are: fury, HP, SP, exp, quickslot, system button, character buttons, server, minimap, attack,
-auto-attack, camera, skill.
+The binding table is in the client, in `uigameoption_keychange.py`. It has two parallel lists of 69
+actions: `__BuildLocaleKeyInfo()` (the action names) and `__BuildKeySettingInfo()` (the default key for
+each, as DirectInput codes). The player's own overrides are saved per character to
+`UserData/keysave/<character name>` as `index<TAB>keycode` lines, with a client-wide fallback in
+`keyinfo.cfg`. The in-game **key change window** (`uiscript/gameoptionwindow_keychange.py`) is the same
+table with a UI, and the **help window** (`uiscript/helpwindow.py`, opened with its own key) teaches a
+subset of it. Both windows are the cheapest way to photograph the live bindings on a run.
 
-**The key for each action is not in the Python at all.** The key-to-window map is compiled into the
-client binary: the modules only reference modifiers and in-window navigation. So keys can only be
-documented by observation.
+Default bindings, in table order (grounded: `uigameoption_keychange.py`):
 
-TODO (observation): for each row above, the actual key, and the on-screen evidence it worked. Until
-then, no key in this document is a fact. The help window itself (opened with its own help key) is the
-cheapest place to read the bindings off the screen in one screenshot.
+| # | Action | Default key |
+|---|---|---|
+| 1-4 | move up / down / left / right | `W` `S` `A` `D` |
+| 5-8 | move up / down / left / right (second set) | arrows |
+| 9 | screenshot | `SysRq` |
+| 10 | auto-run (toggle) | `NumLock` |
+| 11 | attack | `Space` |
+| 12 | next target | `Tab` |
+| 13-14 | rooting | `~` / `Z` |
+| 15-18 | ride / ride own horse / dismiss / feed | `Ctrl+G` `Ctrl+H` `Ctrl+B` `Ctrl+F` |
+| 19 | character window | `C` |
+| 20 | skill window | `V` |
+| 21 | quest window | `N` |
+| 22 | inventory | `I` |
+| 23 | dragon-soul window | `O` |
+| 24 | minimap | `M` |
+| 25 | chat log window | `L` |
+| 26 | quest scroll on/off | `Ctrl+Q` |
+| 27 | guild window | `Alt+G` |
+| 28 | messenger (friends/whisper) | `Alt+M` |
+| 29 | help | `H` |
+| 30 | action / emote menu | `B` |
+| 31-32 | minimap bigger / smaller | `+` / `-` |
+| 33 | name bars | `X` |
+| 34 | in-game event | `Ctrl+E` |
+| 35-40 | camera rotate + / -, zoom + / -, pitch + / - | `E` `Q` `F` `R` `G` `T` |
+| 41-46 | the same six on the numpad | `6` `4` `PgDn` `PgUp` `2` `8` |
+| 47-54 | quickslots 1-8 | `1` `2` `3` `4` `F1` `F2` `F3` `F4` |
+| 55-58 | quickslot page 2-5 | `Shift+1` .. `Shift+4` |
+| 59-67 | emotes 1-9 | `Ctrl+1` .. `Ctrl+9` |
+| 68-69 | dragon-soul select | `Ctrl+C` / `Ctrl+V` |
 
-TODO (harness): a run mode that sends a sequence of key presses, so key discovery and movement can be
-scripted. The runner's `Kbd::Key(vk)` already sends single virtual keys; it is only the `mode` parser
-that cannot express a key sequence today.
+Notes that follow from the table:
+- **There is no pick-up key.** The help window advertises "pick up item", but the binding table has no
+  entry for it, so pick-up is a mouse action on the drop. TODO (live): confirm that clicking the drop
+  picks it up, and whether a modifier changes it.
+- The mouse is part of the controls: right button rotates the camera, middle button controls it
+  (help window), and the left button is the primary action (move, attack, talk, use).
+- Chat is separate from this table: Enter opens the chat line (`uichat.py`), and the chat mode cycles
+  through normal / party / guild / shout with the `#`, `%`, `!` prefixes (see 4.1).
+- These are **defaults**. A character that has used the key-change window has its own set in
+  `UserData/keysave/<name>`, so a run should photograph the key-change window rather than assume.
+
+TODO (live): photograph the key-change window and the help window, and confirm the four that matter
+most for testing - move, attack, next target, pick up.
+
+TODO (harness): a run mode that sends a sequence of key presses, so movement and keybinds can be
+scripted. `Kbd::Key(vk)` already sends single virtual keys in the runner script; only the `mode`
+parser cannot express a sequence today.
 
 ---
 
@@ -191,6 +285,20 @@ character for each mode:
 The first character is stripped before sending, so `#hello` reaches the party as `hello`. Chat has a
 spam guard: 10 messages in quick succession from a non-GM get a 60-second chat block
 (`input_main.cpp`), and shout can be disabled server-wide (`g_bDisableShout`).
+
+### 4.1b There is no whisper prefix (grounded: interfacemodule.py, game.py, uichat.py)
+
+A whisper is not typed into the chat line with a prefix. It opens its own **whisper dialog**
+(`OpenWhisperDialog`), reached three ways:
+- the **whisper button** in the messenger window (`interfacemodule.py`, `wndMessenger`),
+- the **target board** - the window for the player you have selected (`game.py` -> `targetBoard`),
+- the **whisper button on the chat line** itself, which opens the dialog with no target
+  (`SetSendWhisperEvent` -> `OpenWhisperDialogWithoutTarget`).
+
+So a line that starts with a name, `Name hello`, is **public normal talk**, not a whisper. Any test that
+types a name into the chat line and calls it a whisper is testing nothing. The whisper path to test is:
+open the messenger window (`Alt+M`), pick the other character, press its whisper button, type, send.
+The chat line also has a whisper button for the same thing without a target.
 
 ### 4.2 The important one: slash commands are GM-only on this build (grounded: input_main.cpp)
 
@@ -237,6 +345,13 @@ These are the ones a normal player can reach, if the chat guard in 4.2 were not 
 Most of these are **client-driven**: the game's own windows send them with an entity id or a slot
 number as the argument, not a name. Two examples that matter for testing:
 
+> **Read this before trusting a command list.** `cmd_info[]` has 253 entries in source, but many are
+> inside `#if defined(__FEATURE__)` blocks (for example `open_shop` sits behind `__SHOPEX_RENEWAL__`,
+> `left_seat` behind `__LEFT_SEAT__`). The build may not have compiled every one of them. The only
+> proof a command exists is typing it: a wrong name answers "no such command", a compiled one answers
+> with its usage or its effect. Treat every list in this document as "entries the source contains",
+> not "commands this server has".
+
 - `/party_request <vid>` takes a **VID** (the numeric entity id of the target), and only works when the
   caller is not already in a party (`cmd_general.cpp`). You cannot invite by name from chat; the party
   invite has to come from the UI (or the vid has to be known).
@@ -275,13 +390,30 @@ Testing rules that follow from this: use `/level` and `/item` to reach a situati
 and **say in the test log which GM commands you used**. Coordinates in commands are metres; coordinates
 in the database are the same number times 100.
 
+### 5.5 `/escape`, the unstuck command (grounded: cmd_general.cpp)
+
+`/escape` is the player's way out of bad geometry. If the character is standing inside a blocked tile,
+it relocates them within **300 units** of the current spot; the distance and the **10-second cooldown**
+can be changed by the event flags `escape_distance` and `escape_cooltime`. If the map has no sectree at
+all, it warps the character to their empire's start position instead. Dead or polymorphed characters
+cannot use it, and GM characters skip the cooldown.
+
+That is a good small test in its own right: walk into a wall or a corner until the character sticks,
+press it, and see whether the position actually changes.
+
 ---
 
 ## 6. Character sheet, inventory, equipment
 
-TODO: bag size and pages, stack sizes, drag/split/drop, equipment slots, quickslot assignment, item
-tooltips, and what the character window shows. Sources: `uiinventory.py`, `uicharacter.py`,
-`char_item.cpp`, and `item_proto.txt`.
+Grounded (`uiinventory.py`, `uicharacter.py`): the bag is paged - the client loops over
+`player.INVENTORY_PAGE_COUNT` pages (the comment names pages 0-3), with an extended-inventory stage that
+adds further pages behind a start index. Separate inventories exist for the belt and for dragon souls
+(`item.BELT_INVENTORY_SLOT_COUNT`, `DRAGON_SOUL_INVENTORY_MAX_NUM`), and costume slots are their own
+slots on the character window. Quickslots take items, skills and emotions from their own windows
+(`player.SLOT_TYPE_SKILL`, `SLOT_TYPE_EMOTION`).
+
+TODO: the exact page size and total slots (the constants live in client headers that are not in this
+archive), stack limits, drag/split/drop behaviour, and what the character window shows for each stat.
 
 Known and useful:
 - Item ids on this instance sit in per-core ranges (`ITEM_ID_RANGE` in each channel config:
@@ -289,8 +421,20 @@ Known and useful:
   2000000000-2100000000).
 - The mobile mailbox item is vnum **72340** (`unique_item.h`), and using it opens the mailbox.
 - The Dawnmist dungeon ticket is vnum **30613**, "Stone of the Dryads" (the dungeon quest).
+- The warehouse is NPC **9005**; unlocking storage level 1 costs **500 gold** (see 8).
 
 ---
+
+### 6.1 Skills and stat allocation
+
+Grounded (`char.cpp`, `cmd_general.cpp`, `cmd_info[]`):
+- Skill points arrive on level steps: one at level 5 and a sub-skill point at level 9, once the
+  character has a skill group; the wolfman gets its skill group at level 5.
+- `/skillup` spends a skill point on a skill the character has a book for; `/gskillup` does the same for
+  a guild skill. `/stat <name>` and `/stat- <name>` move stat points, and there is a stat-reset path
+  (`/stat_reset` is a low-wizard command; the NPC `skill_reset2.quest` is the player-facing reset).
+- TODO: the four stat names and what each does, the skill book list, and the per-skill cooldown and
+  damage numbers (they live in `skill_proto`/`skill_power.cpp`).
 
 ## 7. Items, drops, pick-up
 
@@ -304,14 +448,65 @@ Grounded: pick-up is a client packet carrying the target's vid (`CInputMain::Ite
 
 ## 8. Shops and NPCs
 
-TODO (live + source): which NPCs sell what, the shop window, buy and sell flow, price display, and what
-happens when gold is short.
+Grounded (`quest/source/npc/npc_shop.quest`, `shop_manager.cpp`): a shop opens when the player clicks the
+NPC or picks its chat line; the quest then calls `npc.open_shop(<shop id>)` and the client window appears.
 
-Grounded: shops are loaded by NPC vnum (`shop_manager.cpp` builds a shop per table row with
-`dwVnum`, `dwNPCVnum`, items) and are opened by the NPC's own trigger or by a quest calling
-`npc.open_shop`. A shop price of 0 means "use the item's own buy price x count"
-(`shop_manager.cpp`). There is also `/open_shop` for GMs and a private-shop path (`/build`,
-`/close_shop`).
+| NPC vnum | Shop id | What it sells |
+|---|---|---|
+| 9001 | 1 | weapons |
+| 9002 | 4 | armour |
+| 9003 | 3 | general goods |
+| 9004 | 8 | fireworks |
+| 9007 | 5 | weapons (second shop) |
+| 9008 | 6 | armour (second shop) |
+| 20042 | 9 | peddler |
+
+The shop ids the quest defines are: 1 weapon, 2 fish (commented out), 3 general, 4 armour, 5 weapon2,
+6 armour2, 7 gold bar (commented out), 8 firework, 9 peddler, 10 pick (commented out), 11 stable
+(commented out), 12 dragon-soul (commented out). A shop row with price 0 means "use the item's own buy
+price x count" (`shop_manager.cpp`). There is also `/open_shop <shop vnum>` for GMs - in source it is
+`GM_LOW_WIZARD` and guarded by `__SHOPEX_RENEWAL__` (`cmd.cpp:727`, `cmd_gm.cpp:6249`), so whether this
+build has it is a one-line live check - and a private-shop path (`/build`, `/close_shop`).
+
+**Storage (warehouse)**: NPC **9005** (`quest/source/npc/warehouse.quest`). First use costs **500 gold**
+to unlock storage level 1 (`game.set_safebox_level(1)`); after that the chat line calls
+`game.open_safebox()`. The same NPC has a second chat line that opens the item mall (`game.open_mall()`),
+free for the first three uses.
+
+TODO (live): the buy and sell flow inside the window, price display, and what happens when gold is short.
+
+Price rules, grounded (`shop.cpp`, `item.cpp`):
+- A shop slot's price is the item proto's `ShopBuyPrice` **times the count**; when the proto's price is 0
+  the code divides the count by it instead, which is the stacking-item case. Sell price works the same
+  way from `ShopSellPrice`.
+- Buying checks gold first, then cheque, then inventory space - a full bag is refused after the price
+  check, and the log line names the item's size. Buying fires a quest event (`BuyItem`) with the NPC's
+  vnum and the item, so quests can react to purchases.
+- Player-run shops exist too (`pcshop`): buying from another character's shop is the same `CShop::Buy`
+  path with the seller's pid on the row.
+
+**Selling, exactly as the code does it** (`shop_manager.cpp:319-360`):
+
+1. An item with the `ITEM_ANTIFLAG_SELL` anti-flag cannot be sold at all; neither can an equipped item,
+   a locked item, or (with the soul-bind system on) a sealed one.
+2. `price = GetShopSellPrice()`. For items flagged `ITEM_FLAG_COUNT_PER_1GOLD` the proto price is a
+   "how many per 1 gold" value, so the code inverts it (`count / price`); otherwise price is multiplied
+   by the count.
+3. `price /= 5`, then a **3% tax** is taken (`iVal = 3`), and the player is told about the tax in chat.
+   The tax applies on the test server too.
+4. If the payout would push gold past the cap the sale is refused with its own message.
+5. The sale is logged with the item vnum and the paid price.
+
+That formula makes one live test worth doing early: **sell a known item and check the gold delta against
+its proto sell price / 5 - 3%**. A vendor that pays nothing is an economy bug worth catching before
+players find it, and the only way to know is to watch the gold number.
+
+The data behind that test, from `item_proto.txt` (12,110 rows): **125 rows have a buy price and no sell
+price, 72 rows have a sell price and no buy price, and 5,016 rows have neither.** Four sell-only rows to
+try: 50002 Gold Ring (sell 50,000), 50006 Gold Treasure Chest (5,000), 50008 Gold Key (1,000),
+30202 Tanaka's Ear (2,500). None of the four carries a sell anti-flag, so the code path above says they
+should pay; if they do not, the bug is real and the screenshot is the evidence.
+
 
 ---
 
@@ -358,14 +553,18 @@ Grounded (`quest/source/guild/`, `guild.cpp`):
 
 ## 12. Mail
 
-Grounded (`MailBox.cpp`, `unique_item.h`, `questlua_game.cpp`):
-- The mailbox is opened by using the **mobile mailbox item, vnum 72340**, or by a quest calling
-  `game.open_mailbox`. It is a real mailbox: open, list, read, take items, delete, delete-all.
-- Mail carries a title, a message, an item vnum and count, and optionally yang and won - that is the
-  GM mail path (`SendGMMail`), which is the cheapest way to test receiving mail with an item attached.
+Grounded (`MailBox.cpp`, `unique_item.h`, `questlua_game.cpp`, `quest/source/systems/mailbox.quest`):
+- The mailbox NPC is vnum **30308**: talking to it opens the box (`game.open_mailbox()`), and using the
+  **mobile mailbox item, vnum 72340**, opens it from anywhere (`char_item.cpp`).
+- As a GM, the same NPC offers a **"<GM> Send Mail"** dialog that asks for recipient, title, message,
+  and optionally an item vnum and count, gold and cheque, and then sends it. That is the cheapest way
+  to test receiving mail with an attachment: send it from the GM dialog, log in as the other character,
+  open 30308, and take the item.
+- The box supports open, list, read, take one item, take all, delete, delete all, and an unread count
+  (`MailBox.cpp`).
 - The db core backs the mailbox up every hour (`MAILBOX_BACKUP_SEC: 3600`).
 
-TODO (live): sending mail player-to-player, and whether a letter can be sent without an NPC.
+TODO (live): sending mail player-to-player from the mailbox window itself.
 
 ---
 
@@ -381,7 +580,21 @@ Grounded (`questbuild/quest/source/`, `quest.cpp`, `questlua_*.cpp`):
   `when button or info`, `when letter`, plus timer events.
 - The player's quest window is `uiquest.py`; the dialog window is `questDialog.py`.
 
-TODO (live): the first quest chain a new character gets, and how the quest window shows progress.
+TODO (live): how the quest window shows progress, and the reward flow.
+
+### 13.1 The first chain, grounded
+
+`main_quest/main_quest_lv1.quest` is the new-player hook: it fires on **login or levelup while the
+character is level 1** (and is not job 4), sends a **letter** to the mailbox, and when the player opens
+the letter it points them at NPC **20354** (the teacher). Clicking that NPC clears the letter, completes
+lv1, sets `find_squareguard` to `find`, and starts `main_quest_lv2`.
+
+The chain continues by level: `main_quest_lv2`, `lv3`, `lv6`, `lv7`, `lv9`, `lv10`, `lv12`, `lv14`,
+`lv15`, `lv16`, `lv27`, `lv30`. So a brand-new character's first ten minutes are: log in, open the
+letter, walk to NPC 20354, click it, follow the next letter.
+
+That is the exact sequence to test first - it exercises letters, the quest window, NPC targeting and
+the level gate in one run.
 
 ---
 
@@ -418,15 +631,32 @@ The dialog walks the party through: not in a party -> "you can only enter in a g
 members" (the locale string is stale, the real number is 2); then Yes/No; then it names every member
 who is too low level, has no ticket, or is mounted, before it creates the instance.
 
-### 14.2 The other dungeons (files present, requirements not yet read)
+### 14.2 The other dungeons (defines read, entry dialogs not yet walked)
 
-`anglar_dungeon`, `blue_dragon_lair`, `dawnmist_dungeon_access`, `defense_wave`,
-`devilscatacomb_zone`, `deviltower_zone`, `dragon_lair`, `eastplain_mystery_dungeon`, `flame_dungeon`,
-`guild_dragon_lair`, `guild_pve_dungeon`, `labyrinth_dungeon`, `maze_dungeon`, `mt_th_dungeon`,
-`snow_dungeon`, `spider_dungeon_3floor_boss`, plus `boss_awaken/` and `boss_crack/`.
+Every row below comes from the `define` block at the top of the named quest file. Level, ticket and party
+columns are only filled where the file states them - a blank means the quest works it out another way
+and it has not been read yet.
 
-TODO: for each, the entrance NPC, map, level, party size, ticket and cooldown, in the same table shape
-as 14.1.
+| Dungeon | Entry map | Instance map | Entrance NPC | Min level | Ticket / item | Notes |
+|---|---|---|---|---|---|---|
+| Blue Dragon Lair | 73 | 208 | 30121 | - | charge item (vnum in quest) | party required, boss 2493 |
+| Flame | 62 | 351 | 20394 | - | - | dungeon NPC 20385, block door 20387, final boss 6091, `ENTER_LIMIT_TIME 30` |
+| Snow | 61 | 352 | 20395 | - | - | dungeon NPC 20397, entry pos (4322,1655), `ENTER_LIMIT_TIME 14400` (4 h) |
+| Mt Thunder | - | 354 | 20408 | 95 | - | portal 20415 |
+| Labyrinth | - | 363 | - | 110 | - | enter pos (3197,18045), statue NPCs 20470-20474 |
+| Guild PvE | - | 372 | 20650 (medal keeper) | 70 | royal key 56013 | 1 h run, 3 min rejoin, portals 6513/6514 |
+| Devil's Catacomb | - | - | - | 75 | - | party jump to floor 2 |
+| Devil Tower | - | - | - | 40 | - | - |
+| Defense Wave | 301 | 358 | - | - | - | exit 359, fisher 9009, warrior statue 20433, ship mast 20434, wheel 20436, `ENTER_LIMIT_TIME 1200` |
+| Maze | - | - | 20836 | - | ticket group 10034 | portals 20837/20838/20839 by stage |
+| Anglar | - | - | 10204 (portal) | - | ticket group 10036 | mysterious altar 20850 |
+| Eastplain mystery | - | - | 6547 (portal) | - | ticket group 10036 | mysterious echo 20858 |
+| Spider 3F boss | - | - | - | - | 30025 + 30056-30059 + 30326 | 20 min lair, 5 min enter wait, 3 min king wait, 1 h access |
+| Dragon Lair / Guild Dragon Lair | 62 | - | - | - | - | guild variant is the guild-run version |
+| Dawnmist access | 353 | - | - | - | - | `dawnmist_dungeon_access.quest` is the surrounding access chain |
+
+TODO: for each row, walk the entry dialog the way 14.1 was walked, and fill level, party size, ticket and
+cooldown. The dungeon quests are the authority; the client's own dungeon list is not.
 
 ### 14.3 Getting a character into a dungeon for a test
 
@@ -495,3 +725,49 @@ Rules that keep results honest:
 - One client per run today. Anything that needs two players at once (party, trade, mail to a second
   character) needs either two concurrent runs or a second session - establish which works before
   designing those tests.
+
+---
+
+## 17. Appendix: reading this source yourself
+
+Paths on the test box:
+
+| What | Where |
+|---|---|
+| Server source | `/tmp/owsap/full/owsap-6-4-2/Srcs/Server/game/src/` (340 files) and `.../db/src/` |
+| Unpacked client Python | `/tmp/owsap/full/owsap-6-4-2/full_client/pack/root/` (367 .py, plus `uiscript/` with 251 window scripts) |
+| Live quest source | `/tmp/owsap-test/questbuild/quest/source/` (grouped: main_quest, game_quest, daily_quest, event_quest, dungeon, guild, item, npc, map, collect, horse, skill, systems, gm, user) |
+| Running instance configs | `/tmp/owsap-test/run/{db,game,game2,game99}/config.txt` |
+| Item names / protos | `/tmp/owsap-test/run/db/`: `item_names.txt` (12,111 rows), `item_proto.txt`, `mob_names.txt` (2,989 rows), `mob_proto.txt` |
+
+The proto files are **tab-separated with a header row**, and their `Name` column is the
+locale-independent name; the English name is the `LOCALE_NAME` column of `item_names.txt` /
+`mob_names.txt` joined on `VNUM`. Read them that way, not by the Name column.
+
+Which file answers which question:
+
+| Question | File |
+|---|---|
+| Is this command allowed, at what GM level, in what position | `cmd.cpp` (`cmd_info[]`), `cmd.h` |
+| How a typed line becomes a command | `cmd.cpp` (`interpret_command`, `first_cmd`), `input_main.cpp` (`CInputMain::Chat`) |
+| A specific command's arguments | `cmd_gm.cpp` (GM), `cmd_general.cpp` (player/client-driven) |
+| Chat channels, party/guild/shout prefixes | `full_client/pack/root/uichat.py` |
+| Stats, level up, stat points, death | `char.cpp`, `char_battle.cpp`, `constants.cpp` (exp tables, exp loss) |
+| Items: use, equip, drop, pick up, stack | `char_item.cpp`, `item.cpp`, `item_manager*.cpp` |
+| Skills and their power | `char_skill.cpp`, `skill.cpp`, `skill_power.cpp` |
+| Shops | `shop.cpp`, `shop_manager.cpp`, `quest/source/npc/npc_shop.quest` |
+| Player trade | `exchange.cpp`, `input_main.cpp` (EXCHANGE_* subheaders) |
+| Party | `party.cpp`, `party.h`, `cmd_general.cpp` (party_request*) |
+| Guild | `guild.cpp`, `guild_manager.cpp`, `quest/source/guild/*.quest` |
+| Mail | `MailBox.cpp`, `quest/source/systems/mailbox.quest` |
+| Quests and their Lua API | `quest.cpp`, `questlua_*.cpp`, and the quest source itself |
+| Dungeons | `quest/source/dungeon/*.quest` (the `define` block at the top of each file is the whole spec) |
+| Map index to name | the quest files' comments (`-- metin2_map_...`); the server itself only carries indices |
+| Client keys | nowhere in the source - the binding table is compiled into the client binary |
+
+Two conventions that save time:
+- A quest's `define` block at the top is the spec: map indices, entrance NPC, level, ticket, party limit,
+  cooldown. Read it before reading the states.
+- `c_locale(N)` is a client string id, not text. The text lives in the client's locale pack, which is
+  not in the source tree, so a dialog reads as numbers until you see it in game. Say so instead of
+  inventing the wording.
