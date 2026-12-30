@@ -552,7 +552,11 @@ function KeyHold([int]$vk, [int]$ms) {
   Start-Sleep -Milliseconds 150
 }
 function Wheel([int]$delta) {
-  [Win]::mouse_event(0x0800, 0, 0, [uint32]($delta -band 0xFFFFFFFF), [IntPtr]::Zero)
+  # mouse_event's delta parameter is a UInt32; a negative value must be passed
+  # as its two's-complement form, otherwise PowerShell throws on the cast.
+  $d = [uint32]0
+  if ($delta -lt 0) { $d = [uint32]([int64]4294967296 + [int64]$delta) } else { $d = [uint32]$delta }
+  [Win]::mouse_event(0x0800, 0, 0, $d, [IntPtr]::Zero)
   Start-Sleep -Milliseconds 250
 }
 
@@ -728,17 +732,6 @@ foreach ($a in ($Steps -split ';')) {
   try { [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null } catch {}
   Start-Sleep -Milliseconds 300
   $tag = ("s{0:d2}" -f $stepIdx)
-  # Mouse input reaches the client whatever has focus (it lands on the window under the
-  # cursor) but keyboard input only reaches the focused window, and an open chat line
-  # swallows letters. So before any keyboard step: click once inside the game area to
-  # take the foreground, then Esc to leave the chat input line.
-  if ($a -like 'key:*' -or $a -like 'hold:*' -or $a -like 'cmd:*') {
-    try {
-      ClickAt 403 354
-      [Kbd]::Key(0x1B)
-      Start-Sleep -Milliseconds 250
-    } catch { L ("focus fix threw: " + $_.Exception.Message) }
-  }
   try {
     if ($a -like 'cmd:*') {
       $c = $a.Substring(4).Trim()
