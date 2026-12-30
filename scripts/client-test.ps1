@@ -14,7 +14,8 @@ param(
   [string]$RootEpkUrl = "",
   [string]$RootEixSha = "",
   [string]$RootEpkSha = "",
-  [string]$ChatCommands = ""
+  [string]$ChatCommands = "",
+  [int]$CharacterSlot = 0
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -27,6 +28,7 @@ function Step($s) { L ""; L ("=== " + $s + " ===") }
 function Mask($s) { return ([string]$s -replace '\b(?:\d{1,3}\.){3}\d{1,3}\b', '<addr>') }
 
 if (-not $CfgJson -and $env:CFG) { $CfgJson = $env:CFG }
+if (-not $CharacterSlot -and $env:CHARACTER) { $CharacterSlot = [int]$env:CHARACTER }
 if ($CfgJson) {
   $c = $CfgJson | ConvertFrom-Json
   if ($c.ip) { $ServerIp = $c.ip }
@@ -468,6 +470,15 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Shot "05b-connecting-6s"
   Start-Sleep -Seconds 4
   Shot "05c-connecting-10s"
+  # character select: slot 1 is what Enter already picks. Other slots need the
+  # select screen's own coordinates, which are only known once a run has reached it
+  # and a frame has been measured - never guessed.
+  $slotXY = @{ 2 = @(0,0); 3 = @(0,0); 4 = @(0,0) }
+  if ($CharacterSlot -gt 1) {
+    $xy = $slotXY[$CharacterSlot]
+    if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
+    else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
+  }
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
