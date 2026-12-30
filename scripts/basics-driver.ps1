@@ -552,7 +552,7 @@ function KeyHold([int]$vk, [int]$ms) {
   Start-Sleep -Milliseconds 150
 }
 function Wheel([int]$delta) {
-  [Win]::mouse_event(0x0800, 0, 0, $delta, [IntPtr]::Zero)
+  [Win]::mouse_event(0x0800, 0, 0, [uint32]($delta -band 0xFFFFFFFF), [IntPtr]::Zero)
   Start-Sleep -Milliseconds 250
 }
 
