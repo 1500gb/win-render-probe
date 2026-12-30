@@ -26,6 +26,7 @@ function L($s) { $s = [string]$s; Write-Host $s; Add-Content -Path $rep -Value $
 function Step($s) { L ""; L ("=== " + $s + " ===") }
 function Mask($s) { return ([string]$s -replace '\b(?:\d{1,3}\.){3}\d{1,3}\b', '<addr>') }
 
+if (-not $CfgJson -and $env:CFG) { $CfgJson = $env:CFG }
 if ($CfgJson) {
   $c = $CfgJson | ConvertFrom-Json
   if ($c.ip) { $ServerIp = $c.ip }
