@@ -1,8 +1,9 @@
 name: combat test
 
 # Combat and progression test harness for the OWSAP test server.
-# Own workflow, own concurrency group and own results branch (combat-results),
-# so it never queues behind or overwrites the other testers' client-test runs.
+# Same concurrency group as client.yml, so a combat run never overlaps a client
+# test run (they all log in as the same character), and its own results branch
+# (combat-results) so evidence never overwrites another tester's.
 # Every address, port, account and the pack-pair URL come from the same
 # repository secret (CFG) the client test uses; nothing here carries them.
 # The logic lives in scripts/combat-test.ps1, a copy of client-test.ps1 whose
@@ -30,7 +31,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: combat-test
+  # one shared group with client.yml: every run logs in as the same character,
+  # so runs must never overlap.
+  group: client-test
   cancel-in-progress: false
 
 jobs:
@@ -46,10 +49,10 @@ jobs:
           IN_URL: ${{ inputs.client_url }}
           IN_STEPS: ${{ inputs.steps }}
           IN_SECONDS: ${{ inputs.sample_seconds }}
+          RESULTS_BRANCH: combat-results
         run: |
           if (-not $env:CFG) { throw "secret CFG is not set" }
-          $c = $env:CFG | ConvertFrom-Json
-          ./scripts/combat-test.ps1 -ClientUrl $env:IN_URL -Mode login -ServerIp $c.ip -LoginPort $c.login_port -GamePort $c.game_port -AccountId $c.account -AccountPw $c.password -RootPairUrl $c.root_url -RootEixSha $c.eix_sha -RootEpkSha $c.epk_sha -Steps $env:IN_STEPS -SampleSeconds ([int]$env:IN_SECONDS)
+          ./scripts/combat-test.ps1 -ClientUrl $env:IN_URL -Mode login -CfgJson $env:CFG -Steps $env:IN_STEPS -SampleSeconds ([int]$env:IN_SECONDS)
       - name: keep the evidence
         if: always()
         uses: actions/upload-artifact@v4
