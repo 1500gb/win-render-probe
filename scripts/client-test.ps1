@@ -805,10 +805,9 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       if ($proc.HasExited) { L ("client exited before chat command " + $cmd); break }
       [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
       Start-Sleep -Milliseconds 300
-      # keys only reach the client when it has the foreground, and an open chat line eats
-      # them: click inside the game area and clear the line first.
+      # keys only reach the client when it has the foreground: click the title bar, never
+      # the world (a ground click walks the character) and never Esc (it opens the menu).
       ClickAt 300 15
-      [Kbd]::Key(0x1B)
       Start-Sleep -Milliseconds 250
       [Kbd]::Key(0x0D)
       Start-Sleep -Milliseconds 600
@@ -864,7 +863,6 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       Start-Sleep -Milliseconds 400
       L ("film: attacking with space (" + $hitCount + " swings)")
       ClickAt 300 15
-      [Kbd]::Key(0x1B)
       Start-Sleep -Milliseconds 250
       for ($i = 1; $i -le $hitCount; $i++) {
         [Kbd]::Key(0x20)
