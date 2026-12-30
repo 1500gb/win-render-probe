@@ -13,7 +13,8 @@ param(
   [string]$RootEixUrl = "",
   [string]$RootEpkUrl = "",
   [string]$RootEixSha = "",
-  [string]$RootEpkSha = ""
+  [string]$RootEpkSha = "",
+  [string]$ChatCommands = ""
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -38,6 +39,13 @@ if ($CfgJson) {
   if ($c.eix_sha) { $RootEixSha = $c.eix_sha }
   if ($c.epk_sha) { $RootEpkSha = $c.epk_sha }
 }
+
+if ($Mode -like '*|*') {
+  $parts = $Mode -split '\|'
+  $Mode = $parts[0]
+  if ($parts.Count -gt 1) { $ChatCommands = ($parts[1..($parts.Count - 1)] -join ';') }
+}
+if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
 $clientRoot = "C:\client"
 
@@ -490,6 +498,33 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Shot "10-world-b"
   Start-Sleep -Milliseconds 400
   Shot "11-world-c"
+
+  # chat commands: Enter opens the chat line, type, Enter sends
+  if ($ChatCommands) {
+    $n = 0
+    foreach ($cmd in ($ChatCommands -split ';')) {
+      if (-not $cmd.Trim()) { continue }
+      $n++
+      $proc.Refresh()
+      if ($proc.HasExited) { L ("client exited before chat command " + $cmd); break }
+      [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+      Start-Sleep -Milliseconds 300
+      [Kbd]::Key(0x0D)
+      Start-Sleep -Milliseconds 600
+      [Kbd]::Type($cmd.Trim())
+      Start-Sleep -Milliseconds 500
+      [Kbd]::Key(0x0D)
+      L ("sent chat command: " + $cmd.Trim())
+      Start-Sleep -Seconds 3
+      Shot ("12-cmd-" + $n)
+      Start-Sleep -Seconds 3
+      Shot ("13-cmd-" + $n + "-later")
+    }
+    Start-Sleep -Seconds 4
+    Shot "14-after-commands"
+    Start-Sleep -Seconds 5
+    Shot "15-after-commands-later"
+  }
 } else { L ("login skipped: mode=" + $Mode + " account='" + $AccountId + "'") }
 
 Step "presentmon sample"
