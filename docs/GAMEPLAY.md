@@ -1,11 +1,10 @@
 ## RUNNER RULE - one character, one run at a time
 
-Every runner run logs in as the same account and character (agent1 / AgentOne), and two runs at once
-kick each other off. Every workflow that logs in therefore uses ONE shared concurrency group,
-`client-test`, whatever the tester: a second dispatch queues, it does not fail. Expect ~15 minutes per
-run ahead of you, and check for a concurrent login before blaming a failed login on the client or the
-pack. Evidence stays separate - each run publishes to its own branch, `results-<tester>` (or
-`results-<run id>` when no tester is named).
+Every runner run logs in as the same account and character, and two runs at once kick each other off.
+GitHub also evicts a queued run when another run starts in the same concurrency group, so queueing is
+actively harmful: every workflow that logs in uses ONE shared group, `client-test`, and exactly one run
+is dispatched at a time, when the group is idle. Evidence stays separate - each run publishes to
+`results-<tester>` (or `results-<run id>`).
 
 # GAMEPLAY - the Owsap 6.4.2 test server: how it is played, and how to test it
 
@@ -113,9 +112,14 @@ the log.
 
 What a run does, in order: pull the 2 GB client archive (dosya.co link, 2,027,069,716 bytes, checked
 against its size and 7z magic), extract to `C:\client`, rewrite every IPv4 literal in `serverinfo.py`,
-install the pack pair the keeper publishes (with SHA256 checks), pick the client exe, write
-`serverinfo.txt`, test that the auth port answers, launch, log in, run whatever the `mode` input says,
-sample frame rate, then publish.
+rebuild the client's own root pack (unpack with PackMakerLite, point its serverinfo at the test server,
+repack, install - **this runs for `mode=login` as well as `mode=pack`**, so a login run cannot install a
+stale pair), pick the client exe, write `serverinfo.txt`, test that the auth port answers, launch, log
+in, run whatever the `mode` input says, sample frame rate, then publish.
+
+A run whose driver was copied before commit 48f2c3b will still install the old pair and die at startup
+even though the shared script is fixed. When a tester says "the client resets at login", check the
+driver's base commit before believing it.
 
 Limits that shape every test: **6 hours per job**, no GPU (software rasterisation), **no sound
 device**, and the box is gone when the job ends. A run is a recording window, not a server.
@@ -136,17 +140,23 @@ Enter, then a screenshot 3 s and 6 s after each line. That is the entire test AP
   Keep commands ASCII.
 - The script raises the client window before each line, so commands land in the game, not on the desktop.
 
-### 2.3 Login is a fixed click sequence (grounded: client-test.ps1, at 1280x720)
+### 2.3 Login: one click, then the keyboard (grounded: client-test.ps1 at 48f2c3b)
 
-Server-select OK at (517,519) -> id field (405,249) -> type account -> password field (405,284) ->
-type password -> connect (369,309). The run then screenshots `03-before-login` through `08-last`.
+1. Click the server-select OK button at **(517,519)**, wait 6 s.
+2. Click the **ID field at (405,249)** and type the account.
+3. Press **Enter** - in `loginwindow.py` the ID field's Return moves focus to the password field.
+4. Type the password, screenshot `04-typed-credentials`.
+5. Press **Enter** again - the password field's Return fires Login.
 
-**The game is a window, not the screen** (observed on the recon run; the client's own `metin2.cfg` has
-`WIDTH 800`, `HEIGHT 600`, `WINDOWED 1`, plus FOV, fog, shadow and volume defaults). A screenshot is
-therefore a 1280x720 desktop with an 800x600 game window in the top-left, and a click derived from a
-screenshot needs about **+27 px in y** for the title bar. The coordinates in this section are screen
-coordinates and already include that offset - do not add it twice, and do not derive a new one from a
-screenshot without it.
+There is **no click on the connect button**. The earlier four-click version (id, password, connect)
+failed with the client's own "ID not entered" dialog, because a blind click could press connect with an
+empty field. Keyboard-only after the first click removes that class of failure. If a run reports
+"ID not entered", it is a stale driver, not a server problem.
+
+**The game is a window, not the screen** (the client's own `metin2.cfg` has `WIDTH 800`, `HEIGHT 600`,
+`WINDOWED 1`). A screenshot is therefore a 1280x720 desktop with an 800x600 game window in the top-left,
+and a click derived from a screenshot needs about **+27 px in y** for the title bar. The coordinates above
+are screen coordinates and already include that offset - do not add it twice.
 
 ### 2.4 What a run reports (grounded: client-test.ps1)
 
@@ -165,6 +175,30 @@ Failure signatures worth recognising (observed on runs, not guessed):
 | Client stays up, no window title, no TCP connection after clicking connect | Login input did not land (focus, coordinates, or a dialog in the way) - read the screenshots before blaming the server. |
 | TCP connection to our address and port, then nothing | Server side: auth accepted but the game channel refused (map not allowed, character state, port closed). |
 
+### 2.4b Errors the client ships with (read from the recon run's own log dump)
+
+The archive carries the developer's own `syserr` history, so several errors are **already in the client
+before we touch it**. Reporting them as new findings wastes everyone's time; they belong in a
+"pre-existing, still worth a line to the owner" list instead:
+
+| Count in the shipped logs | Line |
+|---|---|
+| 46 | `Cannot find item by 201140` |
+| 20 | `invalid mark idx 0` |
+| 12 | `CArea::LoadObject Property(1175413186) Load ERROR` |
+| 10 | `CArea::LoadObject Property(206416346) Load ERROR` |
+| 1 | `CEffectManager::RegisterEffect - LoadScript(D:\Ymir Work\effect\pet\pet_fenfire_02.mse) Error` |
+
+The rule for a test: if a syserr line appears in that table, it is not your bug - mention it once, as
+pre-existing. Anything **not** in the table is worth chasing.
+
+The client's own `metin2.cfg` as shipped: `WIDTH 800`, `HEIGHT 600`, `BPP 32`, `FREQUENCY 60`,
+`WINDOWED 1`, `FOV 36.89`, `SOFTWARE_CURSOR 0`, `GAMMA 3`, `PRE_LOADING_DELAY_TIME 20`,
+`MUSIC_VOLUME 0.16`, `VOICE_VOLUME 0.55`, `VIEW_DISTANCE_SET 1`, `FOG_ON 0`, `NIGHT_MODE_ON 0`,
+`SNOW_MODE_ON 1`, `SNOW_TEXTURE_MODE 1`, `SHADOW_TARGET_LEVEL 3`, `SHADOW_QUALITY_LEVEL 2`,
+`EFFECT_LEVEL 0`, `PRIVATE_SHOP_LEVEL 0`, `DROP_ITEM_LEVEL 0`. Note the windowed 800x600 and the FOV of
+36.89 - that is the view a screenshot shows, so "the camera is too close" is a setting, not a bug.
+
 ### 2.5 Character creation and first login
 
 Grounded (`start_position.cpp`): three empires, each with its own start map and town position.
@@ -181,6 +215,25 @@ that character is empire 1.
 
 TODO: the creation flow itself from `introcreate.py`, `introempire.py`, `introselect.py` and
 `new_introselect.py` (name rules, starting kit), and what the client shows on the very first login.
+
+### 2.5b What a brand-new character is given (grounded: game_quest/give_basic_weapon*.quest)
+
+Two quests both hook `when login` and both are in the live quest source, so what a new character receives
+depends on which one is active:
+
+- `give_basic_weapon.quest` (the old one): a per-job starter weapon - **10 warrior, 1000 assassin,
+  6000 wolfman, 7000 shaman** - plus **5x 27001** (red potions), and it equips the weapon automatically
+  (`pc.equip_slot(0)`). It also honours a server config, `start_with_full_set`: if that is greater than 0
+  the character gets a full set instead, plus Wind Shoes+ (72702), Sun Elixir L (39039) and Moon Elixir L
+  (39042). The value of that config is not in the source archive, so the run is what tells us which
+  branch is live.
+- `give_basic_weapon_new.quest` (the new one): gives **50187** to every job.
+
+**Possible source bug worth confirming on the run:** the new quest's condition is
+`if pc.count_item(item) == 0 and pc.get_weapon() ~= item then` - and `item` is never assigned anywhere in
+that file, so it is a nil global. In Lua that either errors in the binding or counts as zero. If the
+first-hour run shows a quest error in `syserr` at login, or no weapon at all, this is the line to look at
+first. Do not "fix" it before the run reproduces it.
 
 Grounded so far (`new_introcreate.py`): five jobs - **0 warrior, 1 assassin, 2 sura, 3 shaman,
 4 wolfman** - and the create window's class list is built from those locale names. One cross-reference
@@ -307,15 +360,23 @@ types a name into the chat line and calls it a whisper is testing nothing. The w
 open the messenger window (`Alt+M`), pick the other character, press its whisper button, type, send.
 The chat line also has a whisper button for the same thing without a target.
 
-### 4.2 The important one: slash commands are GM-only on this build (grounded: input_main.cpp)
+### 4.2 Slash commands are closed to players, by design (grounded: input_main.cpp:766-777)
 
 `CInputMain::Chat` treats any line starting with `/` as a command, but this build carries an explicit
 guard added on 2023-06-07: **a non-GM character sending `/...` as normal chat is refused** with the
 "no such command" message. Only GM characters reach the command interpreter through chat.
 
-So: on a normal account the entire slash-command surface is closed. On this test instance every
-character is GM (see 5.3), so every command works. That is the reason the user says "GM level is fine
-on this account" - and it is also a real gameplay fact worth knowing before it ships.
+**This is deliberate.** The owner's decision is that players do not get the command interpreter through
+normal chat, and that it is the safer design. Do not report it as a defect, and do not "fix" it.
+
+Two consequences that matter for testing:
+- On this test instance every character is GM (5.3), so every command works for us. That is a property of
+  the test server, not of the shipping game - never write a test result as if a player could type it.
+- Anything a player genuinely needs from those commands has to exist in the **UI**. Those paths are what
+  deserve testing: dying and respawning (the death dialog), getting unstuck (the system menu's escape
+  button, 5.5), quitting (the Esc menu), spending stat and skill points (character and skill windows),
+  inviting to a party (the party window), opening storage and the mailbox (their NPCs). Test the button,
+  not the command.
 
 ---
 
@@ -399,14 +460,17 @@ in the database are the same number times 100.
 
 ### 5.5 `/escape`, the unstuck command (grounded: cmd_general.cpp)
 
-`/escape` is the player's way out of bad geometry. If the character is standing inside a blocked tile,
-it relocates them within **300 units** of the current spot; the distance and the **10-second cooldown**
-can be changed by the event flags `escape_distance` and `escape_cooltime`. If the map has no sectree at
-all, it warps the character to their empire's start position instead. Dead or polymorphed characters
-cannot use it, and GM characters skip the cooldown.
+`/escape` is the unstuck command. If the character is standing inside a blocked tile, it relocates them
+within **300 units** of the current spot; the distance and the **10-second cooldown** can be changed by
+the event flags `escape_distance` and `escape_cooltime`. If the map has no sectree at all, it warps the
+character to their empire's start position instead. Dead or polymorphed characters cannot use it, and GM
+characters skip the cooldown.
 
-That is a good small test in its own right: walk into a wall or a corner until the character sticks,
-press it, and see whether the position actually changes.
+Because slash commands are closed to players (4.2), the player-facing version is the **escape button in
+the system menu**: `uisystem.py` builds it under `ENABLE_GAME_OPTION_ESCAPE`, with its own tooltip, wired
+to `__ClickEscapeButton`. That button is what to test - walk into a wall or a corner until the character
+sticks, press it, and check the position actually changes. Then do the same with `/escape` as a GM to
+prove the server side works, so a failure points at the right layer.
 
 ---
 
@@ -419,8 +483,13 @@ adds further pages behind a start index. Separate inventories exist for the belt
 slots on the character window. Quickslots take items, skills and emotions from their own windows
 (`player.SLOT_TYPE_SKILL`, `SLOT_TYPE_EMOTION`).
 
-TODO: the exact page size and total slots (the constants live in client headers that are not in this
-archive), stack limits, drag/split/drop behaviour, and what the character window shows for each stat.
+Bag geometry, grounded: `uiexchange.py:315` gives the page range as "0 ~ 44, 45 ~ 89", so a page is
+**45 slots**, and the inventory window loops over **4 pages** (`uiinventory.py`, comment "0, 1, 2, 3") -
+180 slots before the extended stage adds more. Items come in sizes 1x1, 2x2 and 3x3: from `item_proto.txt`,
+8,904 items are 1x1, 2,860 are 2x2, 336 are 3x3, and 10 have size 0. A 3x3 item is why a bag with 20 free
+slots can still refuse it.
+
+TODO: stack limits per item, drag/split/drop behaviour, and what the character window shows for each stat.
 
 Equipment slots, grounded from the wear cells the source actually uses (`char_item.cpp` and friends):
 **weapon, body, head, foots, wrist, neck, ear, shield, arrow, glove, belt, pendant, unique1, unique2**,
@@ -590,7 +659,13 @@ TODO (live): sending mail player-to-player from the mailbox window itself.
 Grounded (`questbuild/quest/source/`, `quest.cpp`, `questlua_*.cpp`):
 - Quests are Lua-like scripts grouped by area: `main_quest`, `game_quest`, `daily_quest`, `event_quest`,
   `dungeon`, `guild`, `item`, `npc`, `map`, `collect`, `horse`, `skill`, `systems`, `gm`, `user`.
-- A quest talks to the player through `say`, `say_title`, `say_reward`, `say_item_vnum` and `select`
+- **Where a letter shows up** (grounded: `interfacemodule.py`): `send_letter` puts a **button on the main
+interface**, not in the mailbox - the interface builds letter buttons with their own open/closed images
+and a click handler (`__OnClickQuestLetterButton`), and with the letter-category option on they are
+grouped. So a tester looking for the first quest letter should look at the interface, not the mailbox,
+and the quest window (`N`) shows the quest's own progress once it is running.
+
+A quest talks to the player through `say`, `say_title`, `say_reward`, `say_item_vnum` and `select`
   (Yes/No), and it can also send a **letter** into the mailbox (`send_letter`), which is how quest
   chains start without an NPC in front of you.
 - Quests hook game events by name: `when <npc>.chat`, `when <mob>.kill`, `when login`, `when logout`,
@@ -606,9 +681,20 @@ character is level 1** (and is not job 4), sends a **letter** to the mailbox, an
 the letter it points them at NPC **20354** (the teacher). Clicking that NPC clears the letter, completes
 lv1, sets `find_squareguard` to `find`, and starts `main_quest_lv2`.
 
-The chain continues by level: `main_quest_lv2`, `lv3`, `lv6`, `lv7`, `lv9`, `lv10`, `lv12`, `lv14`,
-`lv15`, `lv16`, `lv27`, `lv30`. So a brand-new character's first ten minutes are: log in, open the
-letter, walk to NPC 20354, click it, follow the next letter.
+The chain continues by level, one file per link. What each link gates on and touches, read from the files:
+
+| Quest | Gate | What it involves |
+|---|---|---|
+| lv1 | level 1, job not 4 | letter, then NPC 20354 |
+| lv2 | level 2 | NPC 20354, kill 9x mob 101, reward item 27001 x 15 |
+| lv3 | level 3 | NPC 20354, reward item 27004 x 20 |
+| lv6 | level 6 | reward lines reference item 30070 and the amounts 1300 / 1500 / 5000 |
+| lv7 | level 7 | NPCs 20016 and 9009 (the fisher) |
+| lv9, lv10 | level 9, level 10 | NPC conversations, no kills stated in the gate |
+| lv12, lv14, lv15, lv16, lv27, lv30 | one level gate each | not read yet |
+
+So a brand-new character's first ten minutes are: log in, open the letter, walk to NPC 20354, click it,
+follow the next letter.
 
 That is the exact sequence to test first - it exercises letters, the quest window, NPC targeting and
 the level gate in one run.
@@ -648,32 +734,35 @@ The dialog walks the party through: not in a party -> "you can only enter in a g
 members" (the locale string is stale, the real number is 2); then Yes/No; then it names every member
 who is too low level, has no ticket, or is mounted, before it creates the instance.
 
-### 14.2 The other dungeons (defines read, entry dialogs not yet walked)
+### 14.2 The other dungeons (entry requirements read from the quests)
 
-Every row below comes from the `define` block at the top of the named quest file. Level, ticket and party
-columns are only filled where the file states them - a blank means the quest works it out another way
-and it has not been read yet.
+Every row comes from the `define` block and the entry checks of the named quest file. A dash means the
+quest works that requirement out another way and it has not been read yet.
 
-| Dungeon | Entry map | Instance map | Entrance NPC | Min level | Ticket / item | Notes |
+| Dungeon | Entry map | Instance map | Entrance NPC | Level | Party / item | Limit |
 |---|---|---|---|---|---|---|
-| Blue Dragon Lair | 73 | 208 | 30121 | - | charge item (vnum in quest) | party required, boss 2493 |
-| Flame | 62 | 351 | 20394 | - | - | dungeon NPC 20385, block door 20387, final boss 6091, `ENTER_LIMIT_TIME 30` |
-| Snow | 61 | 352 | 20395 | - | - | dungeon NPC 20397, entry pos (4322,1655), `ENTER_LIMIT_TIME 14400` (4 h) |
+| Blue Dragon Lair | 73 | 208 | 30121 | - | party required; charge item consumed | - |
+| Flame | 62 | 351 | 20394 | 100 (one branch tests 104) | ticket group, one per member | re-entry 30 min |
+| Snow | 61 | 352 | 20395 | 100 | party, and it must contain **one assassin and one shaman**; nobody mounted | 4 h, rejoin 5 min |
 | Mt Thunder | - | 354 | 20408 | 95 | - | portal 20415 |
-| Labyrinth | - | 363 | - | 110 | - | enter pos (3197,18045), statue NPCs 20470-20474 |
-| Guild PvE | - | 372 | 20650 (medal keeper) | 70 | royal key 56013 | 1 h run, 3 min rejoin, portals 6513/6514 |
-| Devil's Catacomb | - | - | - | 75 | - | party jump to floor 2 |
+| Labyrinth | - | 363 | - | 110 | party; pocket-watch item | enter at (3197,18045) |
+| Guild PvE | - | 372 | 20650 | 70 | royal key 56013, one per member | 1 h, rejoin 3 min |
+| Devil's Catacomb | - | - | - | 75 | party | - |
 | Devil Tower | - | - | - | 40 | - | - |
-| Defense Wave | 301 | 358 | - | - | - | exit 359, fisher 9009, warrior statue 20433, ship mast 20434, wheel 20436, `ENTER_LIMIT_TIME 1200` |
-| Maze | - | - | 20836 | - | ticket group 10034 | portals 20837/20838/20839 by stage |
-| Anglar | - | - | 10204 (portal) | - | ticket group 10036 | mysterious altar 20850 |
-| Eastplain mystery | - | - | 6547 (portal) | - | ticket group 10036 | mysterious echo 20858 |
-| Spider 3F boss | - | - | - | - | 30025 + 30056-30059 + 30326 | 20 min lair, 5 min enter wait, 3 min king wait, 1 h access |
-| Dragon Lair / Guild Dragon Lair | 62 | - | - | - | - | guild variant is the guild-run version |
-| Dawnmist access | 353 | - | - | - | - | `dawnmist_dungeon_access.quest` is the surrounding access chain |
+| Defense Wave | 301 | 358 | - | - | - | 20 min; exit 359 |
+| Maze | - | - | 20836 | - | ticket group 10034 | three stages |
+| Anglar | - | - | 10204 (portal) | - | ticket group 10036 | altar 20850 |
+| Eastplain mystery | - | - | 6547 (portal) | - | ticket group 10036 | echo 20858 |
+| Spider 3F | - | - | - | - | 30025 + 30056-30059 + 30326 | 20 min lair, 60 min access |
+| Dragon Lair / Guild Dragon Lair | 62 | - | - | - | - | guild variant is the guild run |
 
-TODO: for each row, walk the entry dialog the way 14.1 was walked, and fill level, party size, ticket and
-cooldown. The dungeon quests are the authority; the client's own dungeon list is not.
+The Snow dungeon is worth a note because it is the one with a composition requirement rather than a
+level: it wants **an assassin and a shaman in the party**, checks that nobody is mounted, and then runs
+nine levels with keys that drop at 3% (30331, 30332, 30333), stones (8058, 20399) and bosses (6151 twice,
+then 6191). That is a designed multi-hour run, not a five-minute test.
+
+TODO: the entry dialogs for these have not been walked the way 14.1 was. What is written here is what
+the file states, not what the player sees.
 
 ### 14.3 Getting a character into a dungeon for a test
 
