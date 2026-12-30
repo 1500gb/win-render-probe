@@ -1040,6 +1040,17 @@ foreach ($a in ($Steps -split ';')) {
     Shot ($tag + "-a")
     Start-Sleep -Seconds 1
     Shot ($tag + "-b")
+  } elseif ($a -like 'type:*') {
+    # type:<text> types without the Enter that cmd: wraps around it, so a step list can
+    # fill a form field (character name on the create screen, a mail subject, a guild
+    # name) and leave the field open for the next step.
+    $t = $a.Substring(5)
+    [Kbd]::Type($t)
+    L ($tag + " typed: " + $t)
+    Start-Sleep -Milliseconds 500
+    Shot ($tag + "-a")
+    Start-Sleep -Seconds 1
+    Shot ($tag + "-b")
   } elseif ($a -like 'wait:*') {
     $ms = [int]$a.Substring(5)
     Start-Sleep -Milliseconds $ms
