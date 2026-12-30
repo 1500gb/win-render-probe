@@ -736,10 +736,17 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     L "respawn: clicking restart-in-town in case the character is dead"
     [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
     Start-Sleep -Milliseconds 400
-    ClickAt 160 140
-    Start-Sleep -Seconds 3
-    Shot "08b-respawn"
-    Start-Sleep -Seconds 2
+    # The resurrection dialog does not appear until the map has fully loaded, which is
+    # roughly 30s after login (run 52856202934 clicked once at +5s and missed it: the
+    # dialog was visible in 09-world-a, after the click). Click repeatedly across a
+    # 35s window instead: the first click that lands on the dialog revives the
+    # character, later clicks just walk it a few steps in town.
+    for ($i = 1; $i -le 7; $i++) {
+      ClickAt 160 140
+      Start-Sleep -Seconds 3
+      Shot ("08b-respawn-" + $i)
+      Start-Sleep -Seconds 2
+    }
     Shot "08c-respawn"
   }
 
