@@ -1,3 +1,17 @@
+## RUNNER RULE - one character, one run at a time (read this first)
+
+Every runner run logs in as the same account and the same character (agent1 / AgentOne). Two runs at
+once kick each other off, and a kicked client's screenshots are worthless. So:
+
+- The `client test` workflow has ONE shared concurrency group (`client-test`). A second dispatch queues
+  behind the running one - it does not fail, it waits. Expect to wait ~15 minutes per run ahead of you.
+- Do not try to get around the queue with a second workflow, a different `tester` value, or a second
+  account. There are no separate test accounts; the keeper is not creating any.
+- Evidence still stays separate: each run publishes to its own branch, `results-<tester>` (or the
+  `results_branch` input). Clone that branch to read a tester's report and screenshots.
+- If your run reports a login failure, check first whether another run was logging in at the same time
+  before you blame the client, the pack pair or the server.
+
 # GAMEPLAY - Owsap 6.4.2 test server: how the game is played, and how to test it
 
 Purpose: one document a person (or an agent) can follow to actually play this game and to test it,
