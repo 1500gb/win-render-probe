@@ -130,6 +130,32 @@ if (-not (Test-Path $clientRoot)) {
 $all = Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue
 L ("extracted files=" + $all.Count + " bytes=" + ($all | Measure-Object Length -Sum).Sum)
 
+if ($Mode -eq 'pack') {
+  Step "pack probe"
+  $pml = Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $pml) { L "PackMakerLite.exe not found in the archive"; Shot "pack-nopml"; exit 0 }
+  L ("pml=" + $pml.FullName + " size=" + $pml.Length)
+  $epk = Get-ChildItem -Recurse -File $clientRoot -Filter 'root.epk' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($epk) { L ("root.epk=" + $epk.FullName + " size=" + $epk.Length + " dir=" + $epk.DirectoryName) }
+  $outF = Join-Path $env:RUNNER_TEMP 'pml_out.txt'
+  $errF = Join-Path $env:RUNNER_TEMP 'pml_err.txt'
+  foreach ($argline in @('', '/?', '-h')) {
+    Remove-Item $outF, $errF -ErrorAction SilentlyContinue
+    $tag = "args[" + $argline + "]"
+    try {
+      $p = Start-Process -FilePath $pml.FullName -ArgumentList $argline -WorkingDirectory $pml.DirectoryName -PassThru -WindowStyle Hidden -RedirectStandardOutput $outF -RedirectStandardError $errF
+      Start-Sleep -Seconds 8
+      if ($p.HasExited) { L ("pml " + $tag + " exited code=" + $p.ExitCode) }
+      else { $p.Refresh(); L ("pml " + $tag + " still running title='" + $p.MainWindowTitle + "'"); Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+    } catch { L ("pml " + $tag + " launch failed: " + $_.Exception.Message) }
+    if (Test-Path $outF) { Get-Content $outF -ErrorAction SilentlyContinue | Select-Object -First 40 | ForEach-Object { L ("  pml-out: " + $_) } }
+    if (Test-Path $errF) { Get-Content $errF -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { L ("  pml-err: " + $_) } }
+  }
+  Shot "pack-after-probe"
+  L "pack mode: stopping after the probe"
+  exit 0
+}
+
 Step "inventory: layout"
 Get-ChildItem $clientRoot | ForEach-Object { L ($(if ($_.PSIsContainer) {"DIR  "} else {"FILE "}) + $_.Name + $(if ($_.PSIsContainer) {""} else {" " + $_.Length})) }
 $gameDir = Get-ChildItem -Recurse -Directory $clientRoot | Where-Object { $_.Name -match '^(full_client|game|Client)$' } | Select-Object -First 1
