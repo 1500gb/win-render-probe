@@ -78,6 +78,15 @@ if (-not $Lang -and $Steps -match '(?:^|;)\s*lang:([A-Za-z]{2})\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*lang:[A-Za-z]{2}\s*(?=;|$)', '').Trim(';')
   L ("ui language from steps: " + $Lang + " | steps now: " + $Steps.Substring(0,[Math]::Min(120,$Steps.Length)))
 }
+# A char:<n> token in the step list picks the character slot before launch, the same
+# way lang: picks the locale: the combat workflow passes no slot argument. Coordinates
+# come from the Arabic select frame in run 52863421452 (1024x768 desktop), which showed
+# slot 1 AgentTwo Lv.120 at 690,273 and slot 2 AgentOne Lv.1 at 690,316.
+if (-not $CharacterSlot -and $Steps -match '(?:^|;)\s*char:(\d)\s*(?:;|$)') {
+  $CharacterSlot = [int]$Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*char:\d\s*(?=;|$)', '').Trim(';')
+  L ("character slot from steps: " + $CharacterSlot)
+}
 if ($Lang) { L ("ui language requested: " + $Lang) }
 if ($Steps -and $Respawn -eq 0 -and $Mode -eq 'login') { $Respawn = 1; L "combat driver: respawn=1 forced, the character may be dead between runs" }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
@@ -762,8 +771,8 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # character select: slot 1 is what Enter already picks. Other slots need the
   # select screen's own coordinates, which are only known once a run has reached it
   # and a frame has been measured - never guessed.
-  $slotXY = @{ 2 = @(0,0); 3 = @(0,0); 4 = @(0,0) }
-  if ($CharacterSlot -gt 1) {
+  $slotXY = @{ 1 = @(690,273); 2 = @(690,316); 3 = @(690,360); 4 = @(690,403) }
+  if ($CharacterSlot -ge 1) {
     $xy = $slotXY[$CharacterSlot]
     if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
     else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
