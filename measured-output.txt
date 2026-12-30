@@ -1,0 +1,86 @@
+# Transcribed from the run logs of 1500gb/win-render-probe runs on 2026-12-29
+# (12:17, 12:20, 12:23, 12:27, 12:28 UTC). The repo was deleted afterwards, so this
+# is the observed text, not a machine-copied artifact. Nothing here is reconstructed
+# or tidied: lines appear exactly as the steps printed them.
+
+=== system ===
+Manufacturer : Microsoft Corporation
+Model        : Virtual Machine
+Caption : Microsoft Windows Server 2025 Datacenter
+Version : 10.0.26100
+Name           : Microsoft Hyper-V Video
+DriverVersion  : 10.0.26100.1150
+AdapterRAM     :
+SessionId: 2
+
+=== dxdiag ===
+System Manufacturer: Microsoft Corporation
+DirectX Version: DirectX 12
+Sound Tab 1: No sound card was found.  If one is expected, you should install a sound driver provided by the hardware manufacturer.
+Card name: Microsoft Hyper-V Video
+Manufacturer: Microsoft
+Chip type: Unknown
+Display Memory: 8189 MB
+Current Mode: 1024 x 768 (32 bit) (64Hz)
+DDI Version: 12
+Feature Levels: 12_1,12_0,11_1,11_0,10_1,10_0,9_3,9_2,9_1,1_0_CORE
+Driver Model: WDDM 1.3
+
+=== probe ===
+VS: C:\Program Files\Microsoft Visual Studio\18\Enterprise
+WINDOW: OK at 50,50 800x600
+D3D9_CREATE: OK adapters=1
+HAL_CAPS: hr=0x00000000 vs=16776707.0 ps=16776963.0 maxtex=16384
+DEVICE HAL_HWVP: hr=0x00000000 OK
+  present hr=0x00000000
+  frontbuffer pitch=4096 center_avg_rgb=0,200,0
+DEVICE HAL_SWVP: hr=0x00000000 OK
+  present hr=0x00000000
+  frontbuffer pitch=4096 center_avg_rgb=0,200,0
+DEVICE REF: hr=0x00000000 OK
+  present hr=0x00000000
+  frontbuffer pitch=4096 center_avg_rgb=0,200,0
+D3D11_WARP: hr=0x00000000 featurelevel=0xb000 OK
+
+# The HAL_CAPS line prints oddly (vs=16776707.0) because the probe formatted
+# D3DCAPS9.VertexShaderVersion with a shift instead of decoding it. 0xFFFF0300 means
+# shader model 3.0; the formatting is a bug in the probe, not a runner limitation.
+
+MODES:
+  mode 640x480 32bpp 64Hz
+  mode 800x600 32bpp 64Hz
+  mode 1024x768 32bpp 64Hz
+  mode 1152x864 32bpp 64Hz
+  mode 1280x720 32bpp 64Hz
+  mode 1280x800 32bpp 64Hz
+  mode 1280x1024 32bpp 64Hz
+  mode 1366x768 32bpp 64Hz
+  mode 1440x900 32bpp 64Hz
+  mode 1600x900 32bpp 64Hz
+  mode 1600x1200 32bpp 64Hz
+  mode 1680x1050 32bpp 64Hz
+  mode 1920x1080 32bpp 64Hz
+SETMODE 1920x1080: 0 OK
+  now 1920x1080 32bpp 64Hz
+SETMODE 1600x900: 0 OK
+  now 1600x900 32bpp 64Hz
+SETMODE 1280x720: 0 OK
+  now 1280x720 32bpp 64Hz
+SETMODE 1366x768: 0 OK
+  now 1366x768 32bpp 64Hz
+FILLRATE 1024x768: 60 clear+present in 0.057s = 1050.0 fps
+FILLRATE 1280x720: 60 clear+present in 0.056s = 1074.5 fps
+  draw hr=0x00000000
+LOAD 2000 tris @1280x720: 482.2 fps
+  draw hr=0x00000000
+LOAD 10000 tris @1280x720: 142.7 fps
+  draw hr=0x00000000
+LOAD 40000 tris @1280x720: 38.3 fps
+FILL 1x full-screen textured: 303.4 fps, 280 Mpix/s
+FILL 8x full-screen textured: 48.9 fps, 360 Mpix/s
+FILL 32x full-screen textured: 12.7 fps, 375 Mpix/s
+
+# Earlier run, before the vertex format was set (kept because it is the trap):
+#   draw hr=0x8876086c   -> D3DERR_INVALIDCALL, nothing rasterised, and the fps
+#   numbers looked flat and fast (2000/10000/40000 tris all "~900 fps").
+#   Any probe that does not check the draw result will report a fantasy number.
