@@ -218,6 +218,16 @@ SERVER01_CHANNEL_DICT[5] = {
     $chanBlock = $chanBlock.Replace('__IP__', $ServerIp)
     Add-Content -Path $siPath -Value $chanBlock -Encoding ascii
     L "appended a channel 99 entry (12901) to the packed serverinfo.py"
+    # what version string the client will send: the server rejects a channel transfer
+    # with "VERSION : WRONG VERSION" when these disagree, so record them every run.
+    foreach ($vn in @('constinfo.py', 'localeinfo.py', 'version.py', 'serverinfo.py')) {
+      $vp = Join-Path (Join-Path $work 'root') $vn
+      if (Test-Path $vp) {
+        Select-String -Path $vp -Pattern 'VERSION' -SimpleMatch -ErrorAction SilentlyContinue | Select-Object -First 6 | ForEach-Object { L ("ver| " + $vn + ":" + $_.LineNumber + " " + $_.Line.Trim()) }
+      }
+    }
+    $exeVer = Get-ChildItem -Recurse -File $clientRoot -Include 'Metin2Release.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($exeVer) { L ("client exe version=" + $exeVer.VersionInfo.FileVersion + " product=" + $exeVer.VersionInfo.ProductVersion) }
   } else { L "packed serverinfo.py not found after unpack" }
   $pk = (& $pmlExe --parallel --nolog -p root 2>&1 | Out-String)
   L ("pack rc=" + $LASTEXITCODE)
