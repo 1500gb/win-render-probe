@@ -513,11 +513,27 @@ public class Kbd {
   public static void Type(string s) {
     foreach (char c in s) {
       short vk = VkKeyScanA((byte)c);
-      uint scan = MapVirtualKey((uint)(vk & 0xff), 0);
+      int v = vk & 0xff;
+      bool shift = (((vk >> 8) & 0x01) != 0);
+      uint scan = MapVirtualKey((uint)v, 0);
+      // Characters that need Shift (underscore, capitals, colon) lost the modifier and
+      // arrived as their unshifted key - "/mob_ld" reached the server as "/mob-ld". Hold
+      // Shift around any character whose VkKeyScan says it needs it.
+      if (shift) {
+        INPUT[] sd = new INPUT[1];
+        sd[0].type = 1; sd[0].ki.wVk = 0x10;
+        SendInput(1, sd, Marshal.SizeOf(typeof(INPUT)));
+        System.Threading.Thread.Sleep(25);
+      }
       INPUT[] a = new INPUT[2];
       a[0].type = 1; a[0].ki.wScan = (ushort)scan; a[0].ki.dwFlags = 0x0008;
       a[1].type = 1; a[1].ki.wScan = (ushort)scan; a[1].ki.dwFlags = 0x0008 | 0x0002;
       SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
+      if (shift) {
+        INPUT[] su = new INPUT[1];
+        su[0].type = 1; su[0].ki.wVk = 0x10; su[0].ki.dwFlags = 0x0002;
+        SendInput(1, su, Marshal.SizeOf(typeof(INPUT)));
+      }
       System.Threading.Thread.Sleep(60);
     }
   }
