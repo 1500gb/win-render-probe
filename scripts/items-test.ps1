@@ -526,6 +526,15 @@ function RightHold([int]$x, [int]$y, [int]$ms) {
   Start-Sleep -Milliseconds 200
 }
 
+function LeftHold([int]$x, [int]$y, [int]$ms) {
+  [Win]::SetCursorPos($x, $y) | Out-Null
+  Start-Sleep -Milliseconds 150
+  [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
+  Start-Sleep -Milliseconds $ms
+  [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+  Start-Sleep -Milliseconds 200
+}
+
 function DoubleClickAt([int]$x, [int]$y) {
   ClickAt $x $y
   Start-Sleep -Milliseconds 130
@@ -711,7 +720,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       } elseif ($kind -eq 'type') {
         [Kbd]::Type($arg)
         L ($tag + " type '" + $arg + "'")
-      } elseif ($kind -eq 'lclick' -or $kind -eq 'rclick' -or $kind -eq 'dclick' -or $kind -eq 'rhold') {
+      } elseif ($kind -eq 'lclick' -or $kind -eq 'rclick' -or $kind -eq 'dclick' -or $kind -eq 'rhold' -or $kind -eq 'lhold') {
         $nums = $arg.Split(',')
         $x = [int]$nums[0]; $y = [int]$nums[1]
         if ($kind -eq 'lclick') { ClickAt $x $y }
@@ -720,7 +729,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
         else {
           $ms = 3000
           if ($nums.Count -gt 2) { $ms = [int]$nums[2] }
-          RightHold $x $y $ms
+          if ($kind -eq 'lhold') { LeftHold $x $y $ms } else { RightHold $x $y $ms }
         }
         L ($tag + " " + $kind + " at " + $x + "," + $y)
       } elseif ($kind -eq 'drag') {
