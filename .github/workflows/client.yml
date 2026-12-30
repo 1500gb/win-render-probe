@@ -1,17 +1,22 @@
 name: client test
 
 # Owsap 6.4.2 client on a GitHub-hosted Windows runner: pull the client, put the
-# test-server pack pair in, log in as the game account, and take screenshots.
+# test-server pack pair in, log in as the game account, run optional chat
+# commands, and publish screenshots to a per-tester results branch.
 # All the logic lives in scripts/client-test.ps1 so it can be fixed without
 # touching this file.
 #
-# Every address, port, account and the pack-pair URL come from one repository
+# Address, ports, account and the pack-pair URLs come from one repository
 # secret (CFG, a JSON object). Nothing here carries them, and the script masks
 # any address before it logs a line. No client file is ever committed.
 
 on:
   workflow_dispatch:
     inputs:
+      tester:
+        description: "Tester name - keys the concurrency group and the results branch"
+        required: false
+        default: "main"
       client_url:
         description: "Direct URL of the client archive (.7z) or its download page"
         required: true
@@ -20,6 +25,14 @@ on:
         description: "recon, run or login"
         required: false
         default: "login"
+      commands:
+        description: "Semicolon-separated chat commands run after login, e.g. /level 95;/i 30613"
+        required: false
+        default: ""
+      results_branch:
+        description: "Branch to publish screenshots to (blank = results-<tester>)"
+        required: false
+        default: ""
       sample_seconds:
         required: false
         default: "60"
@@ -28,7 +41,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: client-test
+  group: client-test-${{ inputs.tester }}
   cancel-in-progress: false
 
 jobs:
@@ -43,16 +56,17 @@ jobs:
           CFG: ${{ secrets.CFG }}
           IN_URL: ${{ inputs.client_url }}
           IN_MODE: ${{ inputs.mode }}
+          IN_COMMANDS: ${{ inputs.commands }}
           IN_SECONDS: ${{ inputs.sample_seconds }}
+          RESULTS_BRANCH: ${{ inputs.results_branch || format('results-{0}', inputs.tester) }}
         run: |
           if (-not $env:CFG) { throw "secret CFG is not set" }
-          $c = $env:CFG | ConvertFrom-Json
-          ./scripts/client-test.ps1 -ClientUrl $env:IN_URL -Mode $env:IN_MODE -ServerIp $c.ip -LoginPort $c.login_port -GamePort $c.game_port -AccountId $c.account -AccountPw $c.password -RootPairUrl $c.root_url -RootEixSha $c.eix_sha -RootEpkSha $c.epk_sha -SampleSeconds ([int]$env:IN_SECONDS)
+          ./scripts/client-test.ps1 -ClientUrl $env:IN_URL -Mode $env:IN_MODE -ChatCommands $env:IN_COMMANDS -SampleSeconds ([int]$env:IN_SECONDS)
       - name: keep the evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: client-evidence
+          name: client-evidence-${{ inputs.tester }}
           path: |
             ${{ runner.temp }}/report.txt
             ${{ runner.temp }}/shots
