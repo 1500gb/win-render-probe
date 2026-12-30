@@ -865,6 +865,23 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     Shot "15-after-commands-later"
   }
 
+  if ($Respawn -eq 1) {
+    # A second revive pass after the commands and before the film. On map 353 the
+    # character revives next to the Lv.100 mob that killed it and dies again while
+    # nothing attacks back, so a run can reach the film with a corpse (fight11-ar did
+    # exactly that). The client also refuses a restart for ~3s after death, hence the
+    # repeated clicks rather than one.
+    L "respawn: second pass after the commands, before the film"
+    [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+    Start-Sleep -Milliseconds 300
+    for ($i = 1; $i -le 4; $i++) {
+      ClickAt 160 140
+      Start-Sleep -Seconds 3
+      Shot ("15b-revive-" + $i)
+      Start-Sleep -Seconds 2
+    }
+  }
+
   if ($Film -ge 1) {
     # Real motion, not stills: hold the walk and capture on a cadence, swing the camera,
     # then attack repeatedly and capture the swing. Each frame is a full desktop grab, so
