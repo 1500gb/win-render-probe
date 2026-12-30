@@ -723,11 +723,25 @@ Get-ChildItem $shotDir -File -ErrorAction SilentlyContinue | ForEach-Object { Co
 if (Test-Path (Join-Path $env:RUNNER_TEMP 'pm.csv')) { Copy-Item (Join-Path $env:RUNNER_TEMP 'pm.csv') 'out/presentmon.csv' -Force }
 git add -A
 git commit -q -m ("client test " + (Get-Date -Format o))
-git remote add origin ("https://x-access-token:" + $env:GITHUB_TOKEN + "@github.com/" + $env:GITHUB_REPOSITORY + ".git")
-try {
-  git push -q -f origin items-results
-  L ("pushed results to https://github.com/" + $env:GITHUB_REPOSITORY + "/tree/items-results/out")
-} catch { L ("branch publish skipped: " + $_.Exception.Message) }
+# auth: reuse the credential actions/checkout already installed on the workspace repo.
+# GITHUB_TOKEN is not an environment variable by default, so the old remote URL was
+# "https://x-access-token:@github.com/..." and every push was rejected - silently,
+# because PowerShell does not throw on a non-zero exit from git.
+$auth = ""
+try { $auth = (git -C $env:GITHUB_WORKSPACE config --get http.https://github.com/.extraheader) } catch { }
+if ($auth) { git config http.https://github.com/.extraheader $auth }
+elseif ($env:GITHUB_TOKEN) { git config http.https://github.com/.extraheader ("AUTHORIZATION: basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:" + $env:GITHUB_TOKEN))) }
+else { L "publish: no git credential available from the checkout and no GITHUB_TOKEN" }
+git remote add origin ("https://github.com/" + $env:GITHUB_REPOSITORY + ".git")
+$pushOut = (git push -f origin items-results 2>&1 | Out-String)
+L ("git push output: " + $pushOut.Trim())
+if ($LASTEXITCODE -ne 0) {
+  L ("PUBLISH FAILED rc=" + $LASTEXITCODE)
+  Add-Content -Path $rep -Value ("PUBLISH FAILED rc=" + $LASTEXITCODE + " " + $pushOut)
+  L "done with a failed publish"
+  exit 1
+}
+L ("pushed results to https://github.com/" + $env:GITHUB_REPOSITORY + "/tree/" + items-results + "/out")
 
 L "done"
 exit 0
