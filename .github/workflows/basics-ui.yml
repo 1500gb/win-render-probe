@@ -1,0 +1,87 @@
+name: basics ui
+
+# Basics and UI test: the same download, pack install and login flow as
+# "client test", then a step list that drives the live client with real keys,
+# clicks and mouse drags and shoots a frame around every step.
+#
+# Step syntax (semicolon separated):
+#   cmd:/level 40          type a chat command (Enter, type, Enter)
+#   key:0x1B               press and release a key
+#   hold:0x57,1400         hold a key down for ms
+#   lclick:x,y  rclick:x,y  rhold:x,y,ms
+#   rdrag:x1,y1,x2,y2      right-button drag (camera)
+#   wheel:120              mouse wheel (zoom)
+#   move:x,y   wait:ms   shot:name
+#
+# Own concurrency group and own results branch, so it neither queues behind nor
+# overwrites the other testers. Address, ports, account and the pack-pair URLs
+# all come from the same repository secret (CFG); nothing here carries them.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tester:
+        description: "Tester name - keys the concurrency group and the results branch"
+        required: false
+        default: "basics"
+      steps:
+        description: "Semicolon separated steps, e.g. key:0x1B;shot:menu;key:0x49"
+        required: false
+        default: ""
+      commands:
+        description: "Semicolon-separated chat commands run right after login"
+        required: false
+        default: ""
+      client_url:
+        description: "Direct URL of the client archive (.7z) or its download page"
+        required: true
+        default: "https://dosya.co/o02ushy7cu6x/owsap-6-4-2.7z.html"
+      mode:
+        description: "recon, run or login"
+        required: false
+        default: "login"
+      results_branch:
+        description: "Branch to publish to (blank = results-<run id>)"
+        required: false
+        default: ""
+      sample_seconds:
+        description: "presentmon capture seconds, 0 to skip"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: basics-ui-${{ inputs.tester }}
+  cancel-in-progress: false
+
+jobs:
+  client:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: basics ui test
+        shell: pwsh
+        env:
+          CFG: ${{ secrets.CFG }}
+          IN_URL: ${{ inputs.client_url }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_SECONDS: ${{ inputs.sample_seconds }}
+          IN_STEPS: ${{ inputs.steps }}
+          IN_COMMANDS: ${{ inputs.commands }}
+          RESULTS_BRANCH: ${{ inputs.results_branch }}
+        run: |
+          if (-not $env:CFG) { throw "secret CFG is not set" }
+          $c = $env:CFG | ConvertFrom-Json
+          ./scripts/basics-driver.ps1 -ClientUrl $env:IN_URL -Mode $env:IN_MODE -ServerIp $c.ip -LoginPort $c.login_port -GamePort $c.game_port -AccountId $c.account -AccountPw $c.password -RootPairUrl $c.root_url -RootEixSha $c.eix_sha -RootEpkSha $c.epk_sha -SampleSeconds ([int]$env:IN_SECONDS) -ChatCommands $env:IN_COMMANDS -Steps $env:IN_STEPS
+      - name: keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: basics-ui-evidence
+          path: |
+            ${{ runner.temp }}/report.txt
+            ${{ runner.temp }}/shots
+          if-no-files-found: warn
