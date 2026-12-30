@@ -10,9 +10,16 @@ shot 11-world-b
 chat hi
 wait 2
 shot 12-chat-plain
-chat Nobody hello
+# There is no whisper prefix in this client (uichat.py: whisper is a messenger
+# action, not typed). "#" is party chat, "%" is guild chat, "!" is shout.
+# With no party and no guild, both should be refused with a message - that
+# refusal is what this checks.
+chat #hello
 wait 2
-shot 13-whisper-unknown
+shot 13-party-chat-no-party
+chat %hello
+wait 2
+shot 13b-guild-chat-no-guild
 chat /who
 wait 2
 shot 14-who
