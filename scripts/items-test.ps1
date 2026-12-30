@@ -483,27 +483,11 @@ public class Kbd {
   public static void Type(string s) {
     foreach (char c in s) {
       short vk = VkKeyScanA((byte)c);
-      int v = vk & 0xff;
-      bool shift = (((vk >> 8) & 0x01) != 0);
-      uint scan = MapVirtualKey((uint)v, 0);
-      // Characters that need Shift (underscore, capitals, colon) lost the modifier and
-      // arrived as their unshifted key - "/mob_ld" reached the server as "/mob-ld". Hold
-      // Shift around any character whose VkKeyScan says it needs it.
-      if (shift) {
-        INPUT[] sd = new INPUT[1];
-        sd[0].type = 1; sd[0].ki.wVk = 0x10;
-        SendInput(1, sd, Marshal.SizeOf(typeof(INPUT)));
-        System.Threading.Thread.Sleep(25);
-      }
+      uint scan = MapVirtualKey((uint)(vk & 0xff), 0);
       INPUT[] a = new INPUT[2];
       a[0].type = 1; a[0].ki.wScan = (ushort)scan; a[0].ki.dwFlags = 0x0008;
       a[1].type = 1; a[1].ki.wScan = (ushort)scan; a[1].ki.dwFlags = 0x0008 | 0x0002;
       SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
-      if (shift) {
-        INPUT[] su = new INPUT[1];
-        su[0].type = 1; su[0].ki.wVk = 0x10; su[0].ki.dwFlags = 0x0002;
-        SendInput(1, su, Marshal.SizeOf(typeof(INPUT)));
-      }
       System.Threading.Thread.Sleep(60);
     }
   }
@@ -542,15 +526,6 @@ function RightHold([int]$x, [int]$y, [int]$ms) {
   Start-Sleep -Milliseconds 200
 }
 
-function LeftHold([int]$x, [int]$y, [int]$ms) {
-  [Win]::SetCursorPos($x, $y) | Out-Null
-  Start-Sleep -Milliseconds 150
-  [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
-  Start-Sleep -Milliseconds $ms
-  [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
-  Start-Sleep -Milliseconds 200
-}
-
 function DoubleClickAt([int]$x, [int]$y) {
   ClickAt $x $y
   Start-Sleep -Milliseconds 130
@@ -582,6 +557,21 @@ function WheelAt([int]$x, [int]$y, [int]$delta) {
 }
 
 Step "login"
+# The runner's PowerShell console sits on top of the right half of the game window and
+# ends up in every screenshot. Minimize it once, before anything is captured.
+try {
+  Add-Type @"
+using System;
+using System.Runtime.InteropServices;
+public class ConWinItems {
+  [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
+}
+"@
+  $conH = [ConWinItems]::GetConsoleWindow()
+  if ($conH -ne [IntPtr]::Zero) { [ConWinItems]::ShowWindow($conH, 6) | Out-Null; L "console window minimized for clean screenshots" }
+} catch { L ("console minimize failed: " + $_.Exception.Message) }
+
 if ($Mode -eq 'login' -and $AccountId -ne "") {
   Add-Type -AssemblyName System.Windows.Forms
   $proc.Refresh()
@@ -736,7 +726,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       } elseif ($kind -eq 'type') {
         [Kbd]::Type($arg)
         L ($tag + " type '" + $arg + "'")
-      } elseif ($kind -eq 'lclick' -or $kind -eq 'rclick' -or $kind -eq 'dclick' -or $kind -eq 'rhold' -or $kind -eq 'lhold') {
+      } elseif ($kind -eq 'lclick' -or $kind -eq 'rclick' -or $kind -eq 'dclick' -or $kind -eq 'rhold') {
         $nums = $arg.Split(',')
         $x = [int]$nums[0]; $y = [int]$nums[1]
         if ($kind -eq 'lclick') { ClickAt $x $y }
@@ -745,7 +735,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
         else {
           $ms = 3000
           if ($nums.Count -gt 2) { $ms = [int]$nums[2] }
-          if ($kind -eq 'lhold') { LeftHold $x $y $ms } else { RightHold $x $y $ms }
+          RightHold $x $y $ms
         }
         L ($tag + " " + $kind + " at " + $x + "," + $y)
       } elseif ($kind -eq 'drag') {
