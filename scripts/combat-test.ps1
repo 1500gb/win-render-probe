@@ -1019,6 +1019,12 @@ foreach ($a in ($Steps -split ';')) {
     Shot ($tag + "-a")
     Start-Sleep -Seconds 3
     Shot ($tag + "-b")
+    # Esc right after a command closes the chat line it was typed into, and with the
+    # line open it does nothing else. Without this the next key: step types a bare
+    # letter into chat instead of acting as a shortcut.
+    [Kbd]::Key(0x1B)
+    Start-Sleep -Milliseconds 400
+    L ($tag + " esc to close the chat line")
   } elseif ($a -like 'lclick:*' -or $a -like 'rclick:*' -or $a -like 'rhold:*') {
     $parts = $a.Split(':')
     $kind = $parts[0]
