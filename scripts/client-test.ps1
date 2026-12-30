@@ -523,16 +523,21 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   ClickAt 517 519
   Start-Sleep -Seconds 6
   Shot "03a-after-server-ok"
+  # one click, then keyboard only: in loginwindow.py the ID field's Return moves focus
+  # to the password field and the password's Return fires Login. Fewer blind clicks,
+  # and no way to press "connect" with an empty field (which is what the client's own
+  # "ID not entered" dialog was reporting).
   ClickAt 405 249
-  Start-Sleep -Milliseconds 600
+  Start-Sleep -Milliseconds 900
   [Kbd]::Type($AccountId)
   Start-Sleep -Milliseconds 500
-  ClickAt 405 284
-  Start-Sleep -Milliseconds 600
+  [Kbd]::Key(0x0D)
+  Start-Sleep -Milliseconds 700
   [Kbd]::Type($AccountPw)
   Start-Sleep -Milliseconds 500
   Shot "04-typed-credentials"
-  ClickAt 369 309
+  [Kbd]::Key(0x0D)
+  Start-Sleep -Milliseconds 800
   Start-Sleep -Seconds 2
   try {
     $conns = Get-NetTCPConnection -OwningProcess $proc.Id -ErrorAction SilentlyContinue | Where-Object { $_.RemoteAddress -ne '0.0.0.0' }
