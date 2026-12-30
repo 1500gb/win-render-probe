@@ -750,12 +750,13 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   L ("hasExited after login attempt=" + $proc.HasExited)
   if ($Respawn -eq 1) {
     # The character stays dead between runs until someone answers the resurrection dialog:
-    # basics-5 filmed a corpse for a whole run because of it. The dialog's first option
-    # ("Burada yeniden başla", restart here) sits at 152,112 in the 1024x768 desktop.
-    L "respawn: clicking the restart-here option in case the character is dead"
+    # basics-5 filmed a corpse for a whole run because of it. Click the SECOND option,
+    # "Şehirde yeniden başla" (restart in town) at 160,140: town is a safe zone, so the
+    # character is not left standing next to whatever killed it.
+    L "respawn: clicking restart-in-town in case the character is dead"
     [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
     Start-Sleep -Milliseconds 400
-    ClickAt 152 112
+    ClickAt 160 140
     Start-Sleep -Seconds 3
     Shot "08b-respawn"
     Start-Sleep -Seconds 2
