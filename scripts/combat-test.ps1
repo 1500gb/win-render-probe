@@ -27,6 +27,7 @@ function L($s) { $s = [string]$s; Write-Host $s; Add-Content -Path $rep -Value $
 function Step($s) { L ""; L ("=== " + $s + " ===") }
 function Mask($s) { return ([string]$s -replace '\b(?:\d{1,3}\.){3}\d{1,3}\b', '<addr>') }
 
+if (-not $CfgJson -and $env:CFG) { $CfgJson = $env:CFG }
 if ($CfgJson) {
   $c = $CfgJson | ConvertFrom-Json
   if ($c.ip) { $ServerIp = $c.ip }
@@ -671,21 +672,38 @@ $pub = Join-Path $env:RUNNER_TEMP 'pub'
 if (Test-Path $pub) { Remove-Item -Recurse -Force $pub }
 New-Item -ItemType Directory -Force -Path $pub | Out-Null
 Set-Location $pub
+$resultsBranch = "results"
+if ($env:RESULTS_BRANCH) { $resultsBranch = $env:RESULTS_BRANCH.Trim() }
+if ($resultsBranch -eq "results") { $resultsBranch = "results-" + $env:GITHUB_RUN_ID }
+L ("results branch: " + $resultsBranch)
 git init -q
 git config user.email "actions@github.com"
 git config user.name "client test"
-git checkout -q -b combat-results
+git checkout -q -b $resultsBranch
 New-Item -ItemType Directory -Force -Path 'out' | Out-Null
 Copy-Item $rep 'out/report.txt' -Force
 Get-ChildItem $shotDir -File -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName ('out/' + $_.Name) -Force }
-if (Test-Path (Join-Path $env:RUNNER_TEMP 'pm.csv')) { Copy-Item (Join-Path $env:RUNNER_TEMP 'pm.csv') 'out/presentmon.csv' -Force }
 git add -A
 git commit -q -m ("client test " + (Get-Date -Format o))
-git remote add origin ("https://x-access-token:" + $env:GITHUB_TOKEN + "@github.com/" + $env:GITHUB_REPOSITORY + ".git")
-try {
-  git push -q -f origin combat-results
-  L ("pushed results to https://github.com/" + $env:GITHUB_REPOSITORY + "/tree/combat-results/out")
-} catch { L ("branch publish skipped: " + $_.Exception.Message) }
+# auth: reuse the credential actions/checkout already put on the workspace repo.
+# GITHUB_TOKEN is NOT an environment variable by default, so the old remote URL
+# was "https://x-access-token:@github.com/..." and every push was rejected.
+$auth = ""
+try { $auth = (git -C $env:GITHUB_WORKSPACE config --get http.https://github.com/.extraheader) } catch { }
+if ($auth) { git config http.https://github.com/.extraheader $auth }
+elseif ($env:GITHUB_TOKEN) { git config http.https://github.com/.extraheader ("AUTHORIZATION: basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:" + $env:GITHUB_TOKEN))) }
+else { L "publish: no git credential available from the checkout and no GITHUB_TOKEN" }
+git remote add origin ("https://github.com/" + $env:GITHUB_REPOSITORY + ".git")
+$pushOut = (git push -f origin $resultsBranch 2>&1 | Out-String)
+L ("git push output: " + $pushOut.Trim())
+if ($LASTEXITCODE -ne 0) {
+  L ("PUBLISH FAILED rc=" + $LASTEXITCODE)
+  Add-Content -Path $rep -Value ("PUBLISH FAILED rc=" + $LASTEXITCODE + " " + $pushOut)
+  Copy-Item $rep 'out/report.txt' -Force
+  L "done with a failed publish"
+  exit 1
+}
+L ("pushed results to https://github.com/" + $env:GITHUB_REPOSITORY + "/tree/" + $resultsBranch + "/out")
 
 L "done"
 exit 0
