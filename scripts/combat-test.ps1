@@ -219,6 +219,16 @@ SERVER01_CHANNEL_DICT[5] = {
     $chanBlock = $chanBlock.Replace('__IP__', $ServerIp)
     Add-Content -Path $siPath -Value $chanBlock -Encoding ascii
     L "appended a channel 99 entry (12901) to the packed serverinfo.py"
+    # what version string the client will send: the server rejects a channel transfer
+    # with "VERSION : WRONG VERSION" when these disagree, so record them every run.
+    foreach ($vn in @('constinfo.py', 'localeinfo.py', 'version.py', 'serverinfo.py')) {
+      $vp = Join-Path (Join-Path $work 'root') $vn
+      if (Test-Path $vp) {
+        Select-String -Path $vp -Pattern 'VERSION' -SimpleMatch -ErrorAction SilentlyContinue | Select-Object -First 6 | ForEach-Object { L ("ver| " + $vn + ":" + $_.LineNumber + " " + $_.Line.Trim()) }
+      }
+    }
+    $exeVer = Get-ChildItem -Recurse -File $clientRoot -Include 'Metin2Release.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($exeVer) { L ("client exe version=" + $exeVer.VersionInfo.FileVersion + " product=" + $exeVer.VersionInfo.ProductVersion) }
   } else { L "packed serverinfo.py not found after unpack" }
   $pk = (& $pmlExe --parallel --nolog -p root 2>&1 | Out-String)
   L ("pack rc=" + $LASTEXITCODE)
@@ -429,6 +439,17 @@ try {
 } catch { L ("network check failed: " + $_.Exception.Message) }
 
 Step "launch"
+# what the client will actually load: the pair on disk, with sizes and shas. A stale
+# pair then shows up as one line here instead of three screenshots of a desktop.
+$packEix = Get-ChildItem -Recurse -File $clientRoot -Filter 'root.eix' -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($packEix) {
+  $packEpk = Get-ChildItem -File $packEix.DirectoryName -Filter 'root.epk' -ErrorAction SilentlyContinue | Select-Object -First 1
+  $eixSha = (Get-FileHash $packEix.FullName -Algorithm SHA256).Hash.Substring(0,16)
+  $epkSha = "-"
+  $epkLen = 0
+  if ($packEpk) { $epkSha = (Get-FileHash $packEpk.FullName -Algorithm SHA256).Hash.Substring(0,16); $epkLen = $packEpk.Length }
+  L ("installed pair at launch: root.eix=" + $packEix.Length + " sha=" + $eixSha + " root.epk=" + $epkLen + " sha=" + $epkSha)
+} else { L "installed pair at launch: no root.eix found" }
 Shot "00-desktop-before"
 $proc = Start-Process -FilePath $exe.FullName -WorkingDirectory $workdir -PassThru
 L ("started pid=" + $proc.Id)
@@ -651,8 +672,18 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
 
   # chat commands: Enter opens the chat line, type, Enter sends
   if ($ChatCommands) {
+    # if the client reset to the login window, typing a command lands in the login box
+    # and the client answers with its own "ID not entered" dialog. Check the game socket
+    # first and refuse to type into a login screen.
+    $worldUp = $true
+    try {
+      $conn2 = Get-NetTCPConnection -OwningProcess $proc.Id -State Established -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -eq [int]$GamePort }
+      if (-not $conn2) { $worldUp = $false }
+    } catch { }
+    if (-not $worldUp) { L "client is not connected to the game port (it reset to login) - not typing chat commands into the login box" }
     $n = 0
     foreach ($cmd in ($ChatCommands -split ';')) {
+      if (-not $worldUp) { L "chat commands skipped: client is not in the world"; break }
       if (-not $cmd.Trim()) { continue }
       $n++
       $proc.Refresh()
@@ -678,10 +709,24 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
 } else { L ("login skipped: mode=" + $Mode + " account='" + $AccountId + "'") }
 
 Step "actions"
+# if the client reset to the login window, clicks and chat land nowhere useful and a
+# typed command produces the client's own "ID not entered" dialog. Check the game
+# socket first, record it, and stop the step list rather than pretending to test.
+$worldUp = $true
+try {
+  $connW = Get-NetTCPConnection -OwningProcess $proc.Id -State Established -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -eq [int]$GamePort }
+  if (-not $connW) { $worldUp = $false }
+} catch { }
+L ("world socket established=" + $worldUp + " (game port offset from login=" + ([int]$GamePort - [int]$LoginPort) + ")")
+if (-not $worldUp) {
+  Shot "s00-not-in-world"
+  L "NOT IN WORLD: the client has no established connection to the game port, so the step list was not run"
+}
 $stepIdx = 0
 foreach ($a in ($Steps -split ';')) {
   $a = $a.Trim()
   if (-not $a) { continue }
+  if (-not $worldUp) { break }
   $stepIdx++
   $proc.Refresh()
   if ($proc.HasExited) { L ("client exited before step " + $a); break }
