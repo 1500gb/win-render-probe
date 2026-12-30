@@ -750,6 +750,15 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Shot "05b-connecting-6s"
   Start-Sleep -Seconds 4
   Shot "05c-connecting-10s"
+  # The character-select screen: capture it before Enter picks the default slot. Two
+  # testers need this frame (the playbook agent to measure a slot for its creation run,
+  # the basics tester to know which slot to click), and a shot: step cannot reach it
+  # because steps only run once the character is already in the world.
+  Start-Sleep -Milliseconds 1200
+  Shot "05d-select"
+  Start-Sleep -Milliseconds 1500
+  Shot "05e-select"
+
   # character select: slot 1 is what Enter already picks. Other slots need the
   # select screen's own coordinates, which are only known once a run has reached it
   # and a frame has been measured - never guessed.
