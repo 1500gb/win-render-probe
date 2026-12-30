@@ -729,6 +729,19 @@ public class Kbd2 {
   [StructLayout(LayoutKind.Explicit, Size=40)]
   public struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KEYBDINPUT ki; }
   [DllImport("user32.dll")] public static extern uint SendInput(uint n, INPUT[] p, int cb);
+  public static void Chord(ushort mod, ushort vk) {
+    INPUT[] a = new INPUT[1]; a[0].type = 1; a[0].ki.wVk = mod;
+    SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
+    System.Threading.Thread.Sleep(60);
+    INPUT[] b = new INPUT[1]; b[0].type = 1; b[0].ki.wVk = vk;
+    SendInput(1, b, Marshal.SizeOf(typeof(INPUT)));
+    System.Threading.Thread.Sleep(80);
+    INPUT[] c = new INPUT[1]; c[0].type = 1; c[0].ki.wVk = vk; c[0].ki.dwFlags = 0x0002;
+    SendInput(1, c, Marshal.SizeOf(typeof(INPUT)));
+    System.Threading.Thread.Sleep(60);
+    INPUT[] d = new INPUT[1]; d[0].type = 1; d[0].ki.wVk = mod; d[0].ki.dwFlags = 0x0002;
+    SendInput(1, d, Marshal.SizeOf(typeof(INPUT)));
+  }
   public static void Hold(ushort vk, int ms) {
     INPUT[] a = new INPUT[1]; a[0].type = 1; a[0].ki.wVk = vk;
     SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
@@ -839,6 +852,7 @@ public class Kbd2 {
         'crop'   { $a = $rest -split '\s+'; CropShot $a[0] ([int]$a[1]) ([int]$a[2]) ([int]$a[3]) ([int]$a[4]) }
         'key'    { Focus1; [Kbd]::Key((ResolveVk $rest)); Start-Sleep -Milliseconds 250 }
         'hold'   { $a = $rest -split '\s+'; Focus1; [Kbd2]::Hold((ResolveVk $a[0]), [int]$a[1]) }
+        'chord'  { $a = $rest -split '\s+'; Focus1; [Kbd2]::Chord((ResolveVk $a[0]), (ResolveVk $a[1])); Start-Sleep -Milliseconds 400 }
         'type'   { Focus1; [Kbd]::Type($rest) }
         'chat'   { Focus1; [Kbd]::Key(0x0D); Start-Sleep -Milliseconds 500; [Kbd]::Type($rest); Start-Sleep -Milliseconds 400; [Kbd]::Key(0x0D); Start-Sleep -Milliseconds 600 }
         'click'  { $a = $rest -split '\s+'; Focus1; ClickAt ([int]$a[0]) ([int]$a[1]) }

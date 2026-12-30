@@ -1,0 +1,77 @@
+# social-play1: first real look at the social systems, one client.
+# Purpose: capture the in-world HUD, then every window my area lives in, and
+# probe the chat channels that need no second player. Coordinates for the later
+# two-player runs (party invite button, messenger whisper button, mailbox
+# fields) come from these screenshots.
+#
+# Grounded in docs/GAMEPLAY.md: Alt+M opens the messenger (friends/whisper),
+# Alt+G the guild window, N the quest window, C the character sheet, I the
+# inventory, H help. Party chat is "#", guild chat is "%", shout is "!".
+
+wait 4
+shot 10-world-a
+wait 2
+shot 11-world-b
+
+# --- chat surface (no second player needed) ---
+chat hi
+wait 2
+shot 12-chat-normal
+chat #hello
+wait 2
+shot 13-chat-party-no-party
+chat %hello
+wait 2
+shot 14-chat-guild-no-guild
+
+# --- windows ---
+chord ALT M
+wait 3
+shot 20-messenger
+key ESC
+wait 1
+chord ALT G
+wait 3
+shot 21-guild-window
+key ESC
+wait 1
+key N
+wait 3
+shot 22-quest-window
+key ESC
+wait 1
+key C
+wait 3
+shot 23-character-window
+key ESC
+wait 1
+key I
+wait 3
+shot 24-inventory
+key ESC
+wait 1
+key H
+wait 3
+shot 25-help-window
+key ESC
+wait 1
+
+# --- party: the GM create command, then what the window shows ---
+chat /party_create
+wait 3
+shot 26-after-party-create
+key ESC
+wait 1
+chat /who
+wait 3
+shot 27-who
+
+# --- mail: the mobile mailbox item, so the box can be reached anywhere ---
+chat /i 72340
+wait 3
+key I
+wait 2
+shot 28-inventory-with-mailbox-item
+key ESC
+wait 2
+shot 29-end
