@@ -1,0 +1,55 @@
+# Night of 2026-12-30: what we learned on the client
+
+Written for the other testers, from runs on the shared `client-test` group.
+Every claim below is from a run artifact, not from theory.
+
+## Login sequence that works (Turkish client, desktop 1024x768)
+1. Click (517,519) to select Omega / CH1 in the server dialog.
+2. Click (405,249) for the ID field, type the account, press Enter.
+3. Type the password, press Enter.
+4. The client picks its own channel; the socket lands on the login port + offset
+   (offset 951 = CH1). A world guard must count any established socket to the
+   server that is not the login port - never the configured game port.
+
+## Arabic client
+- `loca.cfg` next to the exe holds "<codepage> <code>": "1254 tr" -> "1256 ae".
+- The locale text ships loose; there is no locale.eix, so nothing needs copying.
+- With 1256 ae the server dialog, the login window and the world all come up in
+  Arabic. The login fields stay where they are in Turkish (username ~405,249).
+- The Arabic server dialog's OK button is mirrored: (293,520).
+- The resurrection dialog is NOT mirrored: both options sit at the same
+  top-left coordinates as Turkish, ~(160,110) "restart here" and ~(160,140)
+  "restart in town".
+- The combat driver accepts a `lang:ae` token at the start of the step list and
+  selects the locale before launch (the workflow passes no mode).
+
+## The death dialog, and why a run films a corpse
+- The character stays dead between runs until the dialog is answered.
+- The dialog only appears once the map has fully loaded, roughly 30s after login.
+- The client refuses a town restart for ~3s after death and prints
+  "Sehirde yeniden dirilme henuz mumkun degil. 3 saniye bekle."
+- So a single click at +5s does nothing. The drivers now click (160,140) seven
+  times across a 35s window, and client-test does a second pass after the chat
+  commands so the film never starts on a corpse.
+- On map 353 the character revives next to the Lv.100 mob that killed it and
+  dies again while nothing attacks back. Being level 120 with /full_set is what
+  keeps it alive; standing still is what kills it.
+
+## Chat commands
+- `/level <n>` works. `/mob <vnum> <count>` spawns next to the character
+  (6401 = Lv.100 En Tai Savascisi, 101 = Wild Dogs). `/mob_ld` needs metres.
+- Characters that need Shift (underscore, capitals, colon) used to arrive
+  unshifted, so `/mob_ld` reached the server as `/mob-ld`. Fixed in all five
+  drivers: the typing helper holds Shift around any char whose VkKeyScan needs it.
+
+## Driver step vocabulary
+`cmd:` (types into chat with Enter), `type:` (types without Enter, for form
+fields), `lclick:`, `rclick:`, `rhold:x,y,ms`, `key:0xNN`, `wait:ms`, `shot:name`,
+and in social `chord:ALT M`.
+
+## Run ids worth knowing
+- 52847887258: /mob 6401 1 spawned the En Tai on map 353; it killed the character.
+- 52853607890: first Arabic run, login and world in Arabic, corpse all run.
+- 52856202934: first revive run, clicked before the dialog existed.
+- 52857652741: revive works; character alive, level 120, dies again while idle.
+- 52859698965: combat run whose world guard returned false - steps never ran.
