@@ -1,0 +1,2 @@
+0831 :: invalid mark idx 0
+0831 ::  CArea::LoadObject Property(1175413186) Load ERROR

@@ -1,0 +1,8 @@
+NEW_LOCALE_INTERFACE_STRINGS	NEW_LOCALE_INTERFACE_STRINGS
+DESTROY	Destruir
+SHOW_COSTUME	Mostrar disfraz
+HIDE_COSTUME	Ocultar disfraz
+FOV_OPTION	Campo de visión
+FOV_OPTION_TOOLTIP	Extender el campo de visión
+FOV_RESET_OPTION_TOOLTIP	Restablecer el campo de visión
+OPTION_ALWAYS_SHOW_COUNTRY	País

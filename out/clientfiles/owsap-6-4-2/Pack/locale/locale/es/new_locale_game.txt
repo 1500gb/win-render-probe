@@ -1,0 +1,83 @@
+NEW_LOCALE_GAME_STRINGS	NEW_LOCALE_GAME_STRINGS
+SHOP_NOT_ENOUGH_ITEM	No tienes suficientes objetos.
+SHOP_NOT_ENOUGH_EXP	No tienes suficiente experiencia.
+GUILD_LEADER_GRADE0	Líder de 
+GUILD_LEADER_GRADE1	General de 
+TOOLTIP_ITEM_SUMMON	Invocar
+TOOLTIP_ITEM_MOUNT	Montura
+MAP_NONE	Desconocido
+MESSENGER_GM	Equipo
+MESSENGER_OFFLINE_TIME_TOOLTIP	Desconectado desde %s
+DESTROY_ITEM_CONFIRM	¿Seguro que quieres eliminar este objeto?
+TARGET_INFO_RACE	Raza : %s
+TARGET_INFO_MAX_HP	HP máx. : %s
+TARGET_INFO_HP_REGEN	Regeneración de salud : %d%% (%s) cada %d seg.
+TARGET_INFO_EXP	Experiencia : %s
+TARGET_INFO_SUNGMA_EXP	Experiencia Sung-Ma : %s
+TARGET_INFO_GOLD_MIN_MAX	Yang : %s - %s
+TARGET_INFO_METIN_STONE_DROP	Posible drop de una Piedra Metin.
+TARGET_INFO_ITEM_DROP	Objetos que puede soltar el monstruo.
+TARGET_INFO_NO_ITEM_DROP	Este monstruo no suelta objetos.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_NULL_VALUE	Mostrar atributos sin valor.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_COLOR	Mostrar atributos con color.
+TARGET_INFO_RESIST_TITLE	Resistencias
+TARGET_INFO_RESIST_WEAPON_TITLE	Resistencias a armas
+TARGET_INFO_ENCHANT_TITLE	Encantamientos
+TARGET_INFO_ELEMENT_TITLE	Poder de los elementos
+TARGET_INFO_RESIST_ELEMENT_TITLE	Resistencias elementales
+TARGET_INFO_ELEMENT_TOOLTIP_TITLE	Elementos
+TARGET_INFO_ELEMENT_TOOLTIP_LIST1	Los elementos indicados muestran el tipo de daño
+TARGET_INFO_ELEMENT_TOOLTIP_LIST2	elemental que el monstruo te causa.
+TARGET_INFO_ATTR_TOOLTIP_TITLE	Atributos
+TARGET_INFO_ATTR_TOOLTIP_LIST1	Los atributos incluyen todas las resistencias del monstruo,
+TARGET_INFO_ATTR_TOOLTIP_LIST2	debilidades y encantamientos.
+TARGET_INFO_REWARD_TOOLTIP_TITLE	Experiencia
+TARGET_INFO_REWARD_TOOLTIP_LIST1	La experiencia mostrada se ajusta dinámicamente
+TARGET_INFO_REWARD_TOOLTIP_LIST2	según el nivel del jugador, proporcionando un valor preciso
+TARGET_INFO_REWARD_TOOLTIP_LIST3	de la experiencia obtenida.
+TARGET_INFO_RACE_UNKNOWN	Desconocido
+TARGET_INFO_RACE_METIN	Piedra Metin
+TARGET_INFO_RACE_ANIMAL	Animal
+TARGET_INFO_RACE_UNDEAD	No muerto
+TARGET_INFO_RACE_DEVIL	Demonio
+TARGET_INFO_RACE_HUMAN	Semihumano
+TARGET_INFO_RACE_ORC	Orco
+TARGET_INFO_RACE_MILGYO	Místico
+TARGET_INFO_RACE_INSECT	Insecto
+TARGET_INFO_RACE_DESERT	Desierto
+TARGET_INFO_RACE_TREE	Árbol
+TARGET_INFO_RACE_ATT_CZ	Zodiaco
+TARGET_INFO_RACE_AWEAKEN	Despertado
+TARGET_INFO_RACE_SUNGMAHEE	Sung Ma
+TARGET_INFO_RACE_OUTPOST	Puesto avanzado
+TARGET_INFO_ENCHANT_SLOW	Probabilidad de ralentización %d%%
+TARGET_INFO_ENCHANT_POISON	Probabilidad de envenenamiento %d%%
+TARGET_INFO_ENCHANT_STUN	Probabilidad de aturdimiento %d%%
+TARGET_INFO_ENCHANT_CRITICAL	Probabilidad de golpe crítico +%d%%
+TARGET_INFO_ENCHANT_PENETRATE	%d%% probabilidad de golpes perforantes
+TARGET_INFO_ELEMENT_ELECT	Poder de rayo : %d%%
+TARGET_INFO_ELEMENT_FIRE	Poder de fuego : %d%%
+TARGET_INFO_ELEMENT_ICE	Poder de hielo : %d%%
+TARGET_INFO_ELEMENT_WIND	Poder de viento : %d%%
+TARGET_INFO_ELEMENT_EARTH	Poder de tierra : %d%%
+TARGET_INFO_ELEMENT_DARK	Poder de oscuridad : %d%%
+TARGET_INFO_RESIST_FIST	Resistencia a puños : %d%%
+TARGET_INFO_RESIST_SWORD	Resistencia a espada : %d%%
+TARGET_INFO_RESIST_TWOHAND	Resistencia a dos manos : %d%%
+TARGET_INFO_RESIST_DAGGER	Resistencia a daga : %d%%
+TARGET_INFO_RESIST_BOW	Resistencia a arco : %d%%
+TARGET_INFO_RESIST_BELL	Resistencia a campana : %d%%
+TARGET_INFO_RESIST_FAN	Resistencia a abanico : %d%%
+TARGET_INFO_RESIST_CLAW	Resistencia a garras : %d%%
+TARGET_INFO_RESIST_FIRE	Resistencia a fuego : %d%%
+TARGET_INFO_RESIST_ELECT	Resistencia a rayo : %d%%
+TARGET_INFO_RESIST_MAGIC	Resistencia a magia : %d%%
+TARGET_INFO_RESIST_WIND	Resistencia a viento : %d%%
+TARGET_INFO_RESIST_POISON	Resistencia a veneno : %d%%
+TARGET_INFO_RESIST_BLEEDING	Resistencia a sangrado : %d%%
+TARGET_INFO_RESIST_DARK	Resistencia a oscuridad : %d%%
+TARGET_INFO_RESIST_ICE	Resistencia a hielo : %d%%
+TARGET_INFO_RESIST_EARTH	Resistencia a tierra : %d%%
+SHOW_COSTUME_TOOLTIP	Mostrar disfraz
+HIDE_COSTUME_TOOLTIP	Ocultar disfraz
+FOV_RESET_OPTION_TOOLTIP	Haz doble clic en el botón deslizante para restablecer el valor

@@ -1,0 +1,11 @@
+0816 :: invalid mark idx 0
+0816 ::  CArea::LoadObject Property(1175413186) Load ERROR
+0817 :: invalid mark idx 0
+0817 ::  CArea::LoadObject Property(1175413186) Load ERROR
+0817 :: Cannot find item by 201140
+0817 :: invalid mark idx 0
+0817 ::  CArea::LoadObject Property(1175413186) Load ERROR
+0817 :: Cannot find item by 201140
+0817 :: Cannot find item by 201140
+0817 :: Cannot find item by 201140
+0817 :: Cannot find item by 201140

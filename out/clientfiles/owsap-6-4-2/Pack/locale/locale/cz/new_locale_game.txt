@@ -1,0 +1,83 @@
+NEW_LOCALE_GAME_STRINGS	NEW_LOCALE_GAME_STRINGS
+SHOP_NOT_ENOUGH_ITEM	Nem·te dostatek p¯edmÏt˘.
+SHOP_NOT_ENOUGH_EXP	Nem·te dostatek zkuöenostÌ.
+GUILD_LEADER_GRADE0	V˘dce 
+GUILD_LEADER_GRADE1	Gener·l 
+TOOLTIP_ITEM_SUMMON	Vyvolat
+TOOLTIP_ITEM_MOUNT	Mount
+MAP_NONE	Nezn·mÈ
+MESSENGER_GM	T˝m
+MESSENGER_OFFLINE_TIME_TOOLTIP	Offline po dobu %s
+DESTROY_ITEM_CONFIRM	Opravdu chcete tento p¯edmÏt smazat?
+TARGET_INFO_RACE	Rasa : %s
+TARGET_INFO_MAX_HP	Max. HP : %s
+TARGET_INFO_HP_REGEN	Obnova zdravÌ : %d%% (%s) kaûd˝ch %d s
+TARGET_INFO_EXP	Zkuöenosti : %s
+TARGET_INFO_SUNGMA_EXP	Zkuöenosti Sung-Ma : %s
+TARGET_INFO_GOLD_MIN_MAX	Yang : %s - %s
+TARGET_INFO_METIN_STONE_DROP	Moûn˝ drop Kamene Metin.
+TARGET_INFO_ITEM_DROP	P¯edmÏty, kterÈ m˘ûe monstrum upustit.
+TARGET_INFO_NO_ITEM_DROP	Toto monstrum neupouötÌ û·dnÈ p¯edmÏty.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_NULL_VALUE	Zobrazit atributy bez hodnoty.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_COLOR	Zobrazit atributy barevnÏ.
+TARGET_INFO_RESIST_TITLE	Odolnosti
+TARGET_INFO_RESIST_WEAPON_TITLE	Odolnosti proti zbranÌm
+TARGET_INFO_ENCHANT_TITLE	OËarov·nÌ
+TARGET_INFO_ELEMENT_TITLE	SÌla element˘
+TARGET_INFO_RESIST_ELEMENT_TITLE	Element·rnÌ odolnosti
+TARGET_INFO_ELEMENT_TOOLTIP_TITLE	Elementy
+TARGET_INFO_ELEMENT_TOOLTIP_LIST1	UvedenÈ elementy oznaËujÌ typ element·rnÌho
+TARGET_INFO_ELEMENT_TOOLTIP_LIST2	poökozenÌ, kterÈ v·m monstrum zp˘sobuje.
+TARGET_INFO_ATTR_TOOLTIP_TITLE	Atributy
+TARGET_INFO_ATTR_TOOLTIP_LIST1	Atributy zahrnujÌ vöechny odolnosti monstra,
+TARGET_INFO_ATTR_TOOLTIP_LIST2	slabiny a oËarov·nÌ.
+TARGET_INFO_REWARD_TOOLTIP_TITLE	Zkuöenosti
+TARGET_INFO_REWARD_TOOLTIP_LIST1	ZobrazenÈ zkuöenosti jsou dynamicky upravov·ny
+TARGET_INFO_REWARD_TOOLTIP_LIST2	podle ˙rovnÏ hr·Ëe a poskytujÌ p¯esn˝ p¯ehled
+TARGET_INFO_REWARD_TOOLTIP_LIST3	zÌskan˝ch zkuöenostÌ.
+TARGET_INFO_RACE_UNKNOWN	Nezn·mÈ
+TARGET_INFO_RACE_METIN	K·men Metin
+TARGET_INFO_RACE_ANIMAL	ZvÌ¯e
+TARGET_INFO_RACE_UNDEAD	Nemrtv˝
+TARGET_INFO_RACE_DEVIL	DÈmon
+TARGET_INFO_RACE_HUMAN	PoloËlovÏk
+TARGET_INFO_RACE_ORC	Ork
+TARGET_INFO_RACE_MILGYO	Mystik
+TARGET_INFO_RACE_INSECT	Hmyz
+TARGET_INFO_RACE_DESERT	Pouöù
+TARGET_INFO_RACE_TREE	Strom
+TARGET_INFO_RACE_ATT_CZ	ZvÏrokruh
+TARGET_INFO_RACE_AWEAKEN	Probuzen˝
+TARGET_INFO_RACE_SUNGMAHEE	Sung Ma
+TARGET_INFO_RACE_OUTPOST	Pevnost
+TARGET_INFO_ENCHANT_SLOW	äance na zpomalenÌ %d%%
+TARGET_INFO_ENCHANT_POISON	äance na otravu %d%%
+TARGET_INFO_ENCHANT_STUN	äance na omr·ËenÌ %d%%
+TARGET_INFO_ENCHANT_CRITICAL	äance na kritick˝ z·sah +%d%%
+TARGET_INFO_ENCHANT_PENETRATE	%d%% öance na pr˘razn˝ z·sah
+TARGET_INFO_ELEMENT_ELECT	SÌla blesku : %d%%
+TARGET_INFO_ELEMENT_FIRE	SÌla ohnÏ : %d%%
+TARGET_INFO_ELEMENT_ICE	SÌla ledu : %d%%
+TARGET_INFO_ELEMENT_WIND	SÌla vÏtru : %d%%
+TARGET_INFO_ELEMENT_EARTH	SÌla zemÏ : %d%%
+TARGET_INFO_ELEMENT_DARK	SÌla temnoty : %d%%
+TARGET_INFO_RESIST_FIST	Odolnost proti pÏstÌm : %d%%
+TARGET_INFO_RESIST_SWORD	Odolnost proti meËi : %d%%
+TARGET_INFO_RESIST_TWOHAND	Odolnost proti obouruËnÌm zbranÌm : %d%%
+TARGET_INFO_RESIST_DAGGER	Odolnost proti d˝ce : %d%%
+TARGET_INFO_RESIST_BOW	Odolnost proti luku : %d%%
+TARGET_INFO_RESIST_BELL	Odolnost proti zvonu : %d%%
+TARGET_INFO_RESIST_FAN	Odolnost proti vÏjÌ¯i : %d%%
+TARGET_INFO_RESIST_CLAW	Odolnost proti dr·p˘m : %d%%
+TARGET_INFO_RESIST_FIRE	Odolnost proti ohni : %d%%
+TARGET_INFO_RESIST_ELECT	Odolnost proti blesku : %d%%
+TARGET_INFO_RESIST_MAGIC	Odolnost proti magii : %d%%
+TARGET_INFO_RESIST_WIND	Odolnost proti vÏtru : %d%%
+TARGET_INFO_RESIST_POISON	Odolnost proti jedu : %d%%
+TARGET_INFO_RESIST_BLEEDING	Odolnost proti krv·cenÌ : %d%%
+TARGET_INFO_RESIST_DARK	Odolnost proti temnotÏ : %d%%
+TARGET_INFO_RESIST_ICE	Odolnost proti ledu : %d%%
+TARGET_INFO_RESIST_EARTH	Odolnost proti zemi : %d%%
+SHOW_COSTUME_TOOLTIP	Zobrazit kost˝m
+HIDE_COSTUME_TOOLTIP	Skr˝t kost˝m
+FOV_RESET_OPTION_TOOLTIP	Dvojklikem na tlaËÌtko posuvnÌku obnovÌte hodnotu

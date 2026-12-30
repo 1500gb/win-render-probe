@@ -1,0 +1,83 @@
+NEW_LOCALE_GAME_STRINGS	NEW_LOCALE_GAME_STRINGS
+SHOP_NOT_ENOUGH_ITEM	Non hai abbastanza oggetti.
+SHOP_NOT_ENOUGH_EXP	Non hai abbastanza esperienza.
+GUILD_LEADER_GRADE0	Leader di 
+GUILD_LEADER_GRADE1	Generale di 
+TOOLTIP_ITEM_SUMMON	Evocazione
+TOOLTIP_ITEM_MOUNT	Montatura
+MAP_NONE	Sconosciuto
+MESSENGER_GM	Staff
+MESSENGER_OFFLINE_TIME_TOOLTIP	Offline da %s
+DESTROY_ITEM_CONFIRM	Sei sicuro di voler eliminare questo oggetto?
+TARGET_INFO_RACE	Razza : %s
+TARGET_INFO_MAX_HP	HP massimi : %s
+TARGET_INFO_HP_REGEN	Rigenerazione salute : %d%% (%s) ogni %d sec.
+TARGET_INFO_EXP	Esperienza : %s
+TARGET_INFO_SUNGMA_EXP	Esperienza Sung-Ma : %s
+TARGET_INFO_GOLD_MIN_MAX	Yang : %s - %s
+TARGET_INFO_METIN_STONE_DROP	Possibile drop di una Pietra Metin.
+TARGET_INFO_ITEM_DROP	Oggetti ottenibili dal mostro.
+TARGET_INFO_NO_ITEM_DROP	Questo mostro non rilascia oggetti.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_NULL_VALUE	Mostra attributi senza valore.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_COLOR	Mostra attributi con colore.
+TARGET_INFO_RESIST_TITLE	Resistenze
+TARGET_INFO_RESIST_WEAPON_TITLE	Resistenze alle armi
+TARGET_INFO_ENCHANT_TITLE	Incantamenti
+TARGET_INFO_ELEMENT_TITLE	Potere degli elementi
+TARGET_INFO_RESIST_ELEMENT_TITLE	Resistenze elementali
+TARGET_INFO_ELEMENT_TOOLTIP_TITLE	Elementi
+TARGET_INFO_ELEMENT_TOOLTIP_LIST1	Gli elementi indicati mostrano il tipo di danno
+TARGET_INFO_ELEMENT_TOOLTIP_LIST2	elementale inflitto dal mostro.
+TARGET_INFO_ATTR_TOOLTIP_TITLE	Attributi
+TARGET_INFO_ATTR_TOOLTIP_LIST1	Gli attributi includono tutte le resistenze del mostro,
+TARGET_INFO_ATTR_TOOLTIP_LIST2	debolezze e incantamenti.
+TARGET_INFO_REWARD_TOOLTIP_TITLE	Esperienza
+TARGET_INFO_REWARD_TOOLTIP_LIST1	L'esperienza mostrata viene adattata dinamicamente
+TARGET_INFO_REWARD_TOOLTIP_LIST2	in base al livello del giocatore, fornendo un valore
+TARGET_INFO_REWARD_TOOLTIP_LIST3	accurato dell'esperienza ottenuta.
+TARGET_INFO_RACE_UNKNOWN	Sconosciuto
+TARGET_INFO_RACE_METIN	Pietra Metin
+TARGET_INFO_RACE_ANIMAL	Animale
+TARGET_INFO_RACE_UNDEAD	Non morto
+TARGET_INFO_RACE_DEVIL	Diavolo
+TARGET_INFO_RACE_HUMAN	Mezzo umano
+TARGET_INFO_RACE_ORC	Orco
+TARGET_INFO_RACE_MILGYO	Mistico
+TARGET_INFO_RACE_INSECT	Insetto
+TARGET_INFO_RACE_DESERT	Deserto
+TARGET_INFO_RACE_TREE	Albero
+TARGET_INFO_RACE_ATT_CZ	Zodiaco
+TARGET_INFO_RACE_AWEAKEN	Risvegliato
+TARGET_INFO_RACE_SUNGMAHEE	Sung Ma
+TARGET_INFO_RACE_OUTPOST	Avamposto
+TARGET_INFO_ENCHANT_SLOW	Probabilità di rallentamento %d%%
+TARGET_INFO_ENCHANT_POISON	Probabilità di avvelenamento %d%%
+TARGET_INFO_ENCHANT_STUN	Probabilità di stordimento %d%%
+TARGET_INFO_ENCHANT_CRITICAL	Probabilità di colpo critico +%d%%
+TARGET_INFO_ENCHANT_PENETRATE	%d%% Probabilità di colpi perforanti
+TARGET_INFO_ELEMENT_ELECT	Potere del fulmine : %d%%
+TARGET_INFO_ELEMENT_FIRE	Potere del fuoco : %d%%
+TARGET_INFO_ELEMENT_ICE	Potere del ghiaccio : %d%%
+TARGET_INFO_ELEMENT_WIND	Potere del vento : %d%%
+TARGET_INFO_ELEMENT_EARTH	Potere della terra : %d%%
+TARGET_INFO_ELEMENT_DARK	Potere dell'oscurità : %d%%
+TARGET_INFO_RESIST_FIST	Resistenza pugni : %d%%
+TARGET_INFO_RESIST_SWORD	Resistenza spada : %d%%
+TARGET_INFO_RESIST_TWOHAND	Resistenza a due mani : %d%%
+TARGET_INFO_RESIST_DAGGER	Resistenza pugnale : %d%%
+TARGET_INFO_RESIST_BOW	Resistenza arco : %d%%
+TARGET_INFO_RESIST_BELL	Resistenza campana : %d%%
+TARGET_INFO_RESIST_FAN	Resistenza ventaglio : %d%%
+TARGET_INFO_RESIST_CLAW	Resistenza artigli : %d%%
+TARGET_INFO_RESIST_FIRE	Resistenza fuoco : %d%%
+TARGET_INFO_RESIST_ELECT	Resistenza fulmine : %d%%
+TARGET_INFO_RESIST_MAGIC	Resistenza magia : %d%%
+TARGET_INFO_RESIST_WIND	Resistenza vento : %d%%
+TARGET_INFO_RESIST_POISON	Resistenza veleno : %d%%
+TARGET_INFO_RESIST_BLEEDING	Resistenza sanguinamento : %d%%
+TARGET_INFO_RESIST_DARK	Resistenza oscurità : %d%%
+TARGET_INFO_RESIST_ICE	Resistenza ghiaccio : %d%%
+TARGET_INFO_RESIST_EARTH	Resistenza terra : %d%%
+SHOW_COSTUME_TOOLTIP	Mostra costume
+HIDE_COSTUME_TOOLTIP	Nascondi costume
+FOV_RESET_OPTION_TOOLTIP	Fai doppio clic sul pulsante del cursore per reimpostare il valore

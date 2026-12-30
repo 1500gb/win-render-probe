@@ -1,0 +1,83 @@
+NEW_LOCALE_GAME_STRINGS	NEW_LOCALE_GAME_STRINGS
+SHOP_NOT_ENOUGH_ITEM	Δεν έχεις αρκετά αντικείμενα.
+SHOP_NOT_ENOUGH_EXP	Δεν έχεις αρκετή εμπειρία.
+GUILD_LEADER_GRADE0	Αρχηγός του 
+GUILD_LEADER_GRADE1	Στρατηγός του 
+TOOLTIP_ITEM_SUMMON	Κάλεσμα
+TOOLTIP_ITEM_MOUNT	Όχημα
+MAP_NONE	’γνωστο
+MESSENGER_GM	Ομάδα
+MESSENGER_OFFLINE_TIME_TOOLTIP	Εκτός σύνδεσης για %s
+DESTROY_ITEM_CONFIRM	Είσαι σίγουρος ότι θέλεις να διαγράψεις αυτό το αντικείμενο;
+TARGET_INFO_RACE	Φυλή : %s
+TARGET_INFO_MAX_HP	Μέγ. HP : %s
+TARGET_INFO_HP_REGEN	Αναγέννηση υγείας : %d%% (%s) κάθε %d δευτ.
+TARGET_INFO_EXP	Εμπειρία : %s
+TARGET_INFO_SUNGMA_EXP	Εμπειρία Sung-Ma : %s
+TARGET_INFO_GOLD_MIN_MAX	Yang : %s - %s
+TARGET_INFO_METIN_STONE_DROP	Πιθανή πτώση Πέτρας Metin.
+TARGET_INFO_ITEM_DROP	Αντικείμενα που ρίχνει το τέρας.
+TARGET_INFO_NO_ITEM_DROP	Αυτό το τέρας δεν ρίχνει αντικείμενα.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_NULL_VALUE	Εμφάνιση ιδιοτήτων χωρίς τιμή.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_COLOR	Εμφάνιση ιδιοτήτων με χρώμα.
+TARGET_INFO_RESIST_TITLE	Αντιστάσεις
+TARGET_INFO_RESIST_WEAPON_TITLE	Αντιστάσεις όπλων
+TARGET_INFO_ENCHANT_TITLE	Ενισχύσεις
+TARGET_INFO_ELEMENT_TITLE	Δύναμη στοιχείων
+TARGET_INFO_RESIST_ELEMENT_TITLE	Αντιστάσεις στοιχείων
+TARGET_INFO_ELEMENT_TOOLTIP_TITLE	Στοιχεία
+TARGET_INFO_ELEMENT_TOOLTIP_LIST1	Τα στοιχεία που εμφανίζονται δείχνουν τον τύπο
+TARGET_INFO_ELEMENT_TOOLTIP_LIST2	στοιχειακής ζημιάς που προκαλεί το τέρας.
+TARGET_INFO_ATTR_TOOLTIP_TITLE	Ιδιότητες
+TARGET_INFO_ATTR_TOOLTIP_LIST1	Οι ιδιότητες περιλαμβάνουν όλες τις αντιστάσεις,
+TARGET_INFO_ATTR_TOOLTIP_LIST2	αδυναμίες και ενισχύσεις του τέρατος.
+TARGET_INFO_REWARD_TOOLTIP_TITLE	Εμπειρία
+TARGET_INFO_REWARD_TOOLTIP_LIST1	Η εμφανιζόμενη εμπειρία προσαρμόζεται δυναμικά
+TARGET_INFO_REWARD_TOOLTIP_LIST2	ανάλογα με το επίπεδο του παίκτη, παρέχοντας ακριβή εικόνα
+TARGET_INFO_REWARD_TOOLTIP_LIST3	της αποκτημένης εμπειρίας.
+TARGET_INFO_RACE_UNKNOWN	’γνωστο
+TARGET_INFO_RACE_METIN	Πέτρα Metin
+TARGET_INFO_RACE_ANIMAL	Ζώο
+TARGET_INFO_RACE_UNDEAD	Απέθαντος
+TARGET_INFO_RACE_DEVIL	Δαίμονας
+TARGET_INFO_RACE_HUMAN	Ημιάνθρωπος
+TARGET_INFO_RACE_ORC	Ορκ
+TARGET_INFO_RACE_MILGYO	Μυστικιστής
+TARGET_INFO_RACE_INSECT	Έντομο
+TARGET_INFO_RACE_DESERT	Έρημος
+TARGET_INFO_RACE_TREE	Δέντρο
+TARGET_INFO_RACE_ATT_CZ	Ζωδιακός
+TARGET_INFO_RACE_AWEAKEN	Αφυπνισμένος
+TARGET_INFO_RACE_SUNGMAHEE	Sung Ma
+TARGET_INFO_RACE_OUTPOST	Φυλάκιο
+TARGET_INFO_ENCHANT_SLOW	Πιθανότητα επιβράδυνσης %d%%
+TARGET_INFO_ENCHANT_POISON	Πιθανότητα δηλητηρίασης %d%%
+TARGET_INFO_ENCHANT_STUN	Πιθανότητα ζάλης %d%%
+TARGET_INFO_ENCHANT_CRITICAL	Πιθανότητα κρίσιμου χτυπήματος +%d%%
+TARGET_INFO_ENCHANT_PENETRATE	%d%% πιθανότητα διαπεραστικών χτυπημάτων
+TARGET_INFO_ELEMENT_ELECT	Δύναμη κεραυνού : %d%%
+TARGET_INFO_ELEMENT_FIRE	Δύναμη φωτιάς : %d%%
+TARGET_INFO_ELEMENT_ICE	Δύναμη πάγου : %d%%
+TARGET_INFO_ELEMENT_WIND	Δύναμη ανέμου : %d%%
+TARGET_INFO_ELEMENT_EARTH	Δύναμη γης : %d%%
+TARGET_INFO_ELEMENT_DARK	Δύναμη σκότους : %d%%
+TARGET_INFO_RESIST_FIST	Αντίσταση σε γροθιές : %d%%
+TARGET_INFO_RESIST_SWORD	Αντίσταση σε σπαθιά : %d%%
+TARGET_INFO_RESIST_TWOHAND	Αντίσταση σε δίχειρα όπλα : %d%%
+TARGET_INFO_RESIST_DAGGER	Αντίσταση σε στιλέτα : %d%%
+TARGET_INFO_RESIST_BOW	Αντίσταση σε τόξα : %d%%
+TARGET_INFO_RESIST_BELL	Αντίσταση σε καμπάνες : %d%%
+TARGET_INFO_RESIST_FAN	Αντίσταση σε βεντάλιες : %d%%
+TARGET_INFO_RESIST_CLAW	Αντίσταση σε νύχια : %d%%
+TARGET_INFO_RESIST_FIRE	Αντίσταση στη φωτιά : %d%%
+TARGET_INFO_RESIST_ELECT	Αντίσταση στον κεραυνό : %d%%
+TARGET_INFO_RESIST_MAGIC	Αντίσταση στη μαγεία : %d%%
+TARGET_INFO_RESIST_WIND	Αντίσταση στον άνεμο : %d%%
+TARGET_INFO_RESIST_POISON	Αντίσταση στο δηλητήριο : %d%%
+TARGET_INFO_RESIST_BLEEDING	Αντίσταση στην αιμορραγία : %d%%
+TARGET_INFO_RESIST_DARK	Αντίσταση στο σκοτάδι : %d%%
+TARGET_INFO_RESIST_ICE	Αντίσταση στον πάγο : %d%%
+TARGET_INFO_RESIST_EARTH	Αντίσταση στη γη : %d%%
+SHOW_COSTUME_TOOLTIP	Εμφάνιση κοστουμιού
+HIDE_COSTUME_TOOLTIP	Απόκρυψη κοστουμιού
+FOV_RESET_OPTION_TOOLTIP	Κάντε διπλό κλικ στο κουμπί του ρυθμιστικού για επαναφορά της τιμής

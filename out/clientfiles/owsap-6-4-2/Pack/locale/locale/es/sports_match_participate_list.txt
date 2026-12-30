@@ -1,0 +1,48 @@
+1	Qatar
+2	Ecuador
+3	Senegal
+4	Países Bajos
+5	Inglaterra
+6	Irán
+7	EE. UU.
+9	Argentina
+10	Arabia Saudí
+11	México
+13	Francia
+14	Australia
+16	Túnez
+17	España
+19	Alemania
+20	Japón
+21	Bélgica
+22	Canadá
+23	Marruecos
+24	Croacia
+25	Brasil
+27	Suiza
+29	Portugal
+30	Ghana
+31	Uruguay
+32	Corea del Sur
+33	Escocia
+34	Turquía
+35	Austria
+41	República Checa
+46	Jordania
+47	Uzbekistán
+48	Argelia
+49	Cabo Verde
+50	Costa de Marfil
+51	Egipto
+52	Sudáfrica
+53	Curazao
+54	Haití
+56	Colombia
+57	Paraguay
+58	Nueva Zelanda
+59	Noruega
+62	Bosnia y Herzegovina
+63	Suecia
+66	Bolivia
+67	República Democrática del Congo
+68	Iraq

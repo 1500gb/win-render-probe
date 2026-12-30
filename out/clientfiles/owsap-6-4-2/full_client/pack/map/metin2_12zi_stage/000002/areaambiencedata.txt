@@ -1,0 +1,10 @@
+AreaAmbienceDataFile
+
+Start Object000
+    21913.611328 -73115.218750 16410.777344
+    2293772605
+    2500
+    0.300000
+End Object
+
+ObjectCount 1

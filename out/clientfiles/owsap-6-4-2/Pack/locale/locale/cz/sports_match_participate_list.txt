@@ -1,0 +1,48 @@
+1	Katar
+2	Ekvádor
+3	Senegal
+4	Nizozemsko
+5	Anglie
+6	Írán
+7	USA
+9	Argentina
+10	Saudská Arábie
+11	Mexiko
+13	Francie
+14	Austrálie
+16	Tunisko
+17	Španìlsko
+19	Nìmecko
+20	Japonsko
+21	Belgie
+22	Kanada
+23	Maroko
+24	Chorvatsko
+25	Brazílie
+27	Švýcarsko
+29	Portugalsko
+30	Ghana
+31	Uruguay
+32	Jižní Korea
+33	Skotsko
+34	Turecko
+35	Rakousko
+41	Èesko
+46	Jordánsko
+47	Uzbekistán
+48	Alžírsko
+49	Kapverdy
+50	Pobøeží slonoviny
+51	Egypt
+52	Jižní Afrika
+53	Curaçao
+54	Haiti
+56	Kolumbie
+57	Paraguay
+58	Nový Zéland
+59	Norsko
+62	Bosna a Hercegovina
+63	Švédsko
+66	Bolívie
+67	Demokratická republika Kongo
+68	Irák

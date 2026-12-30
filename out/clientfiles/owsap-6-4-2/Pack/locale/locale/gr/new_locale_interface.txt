@@ -1,0 +1,8 @@
+NEW_LOCALE_INTERFACE_STRINGS	NEW_LOCALE_INTERFACE_STRINGS
+DESTROY	Καταστροφή
+SHOW_COSTUME	Εμφάνιση κοστουμιού
+HIDE_COSTUME	Απόκρυψη κοστουμιού
+FOV_OPTION	Πεδίο όρασης
+FOV_OPTION_TOOLTIP	Επέκταση πεδίου όρασης
+FOV_RESET_OPTION_TOOLTIP	Επαναφορά πεδίου όρασης
+OPTION_ALWAYS_SHOW_COUNTRY	Χώρα

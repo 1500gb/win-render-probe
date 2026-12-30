@@ -1,0 +1,259 @@
+import app
+import uiScriptLocale
+
+ROOT = "d:/ymir work/ui/public/"
+VERSION_ADD_Y = 10
+
+BASE_WIDTH = 200
+BASE_HEIGHT = 288
+
+if app.ENABLE_MOVE_CHANNEL:
+	BASE_HEIGHT += 30
+
+if app.ENABLE_GAME_OPTION_ESCAPE:
+	BASE_HEIGHT += 30
+
+if app.ENABLE_GAME_OPTION_RENEWAL:
+	BASE_HEIGHT -= 30
+
+window = {
+	"name" : "SystemDialog",
+	"style" : ("float",),
+
+	"x" : (SCREEN_WIDTH  - BASE_WIDTH) / 2,
+	"y" : (SCREEN_HEIGHT - BASE_HEIGHT) / 2,
+
+	"width" : BASE_WIDTH,
+	"height" : BASE_HEIGHT + VERSION_ADD_Y,
+
+	"children" :
+	[
+		{
+			"name" : "board",
+			"type" : "thinboard",
+
+			"x" : 0,
+			"y" : 0,
+
+			"width" : BASE_WIDTH,
+			"height" : BASE_HEIGHT + VERSION_ADD_Y,
+
+			"children" :
+			[
+			],
+		},
+	],
+}
+
+LINE_START = 20
+LINE_STEP = 30
+LINE_NUMBER = 0
+
+window["children"][0]["children"] = window["children"][0]["children"] + [
+	{
+		"name" : "help_button",
+		"type" : "button",
+
+		"x" : 0,
+		"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+		"horizontal_align" : "center",
+
+		# 도움말
+		"text" : uiScriptLocale.SYSTEM_HELP,
+
+		"default_image" : ROOT + "XLarge_Button_01.sub",
+		"over_image" : ROOT + "XLarge_Button_02.sub",
+		"down_image" : ROOT + "XLarge_Button_03.sub",
+	},
+]
+LINE_NUMBER += 1
+
+window["children"][0]["children"] = window["children"][0]["children"] + [
+	{
+		"name" : "version",
+		"type" : "text",
+
+		"x" : 0,
+		"y" : LINE_START + LINE_STEP * LINE_NUMBER + 5,
+
+		"horizontal_align" : "center",
+		"text_horizontal_align" : "center",
+
+		## Ver.
+		"text" : app.VERSION,
+	},
+]
+LINE_NUMBER += 1
+
+if app.ENABLE_GAME_OPTION_RENEWAL:
+	window["children"][0]["children"] = window["children"][0]["children"] + [
+		{
+			"name" : "game_option_button",
+			"type" : "button",
+
+			"x" : 0,
+			"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+			"horizontal_align" : "center",
+
+			# 옵션
+			"text" : uiScriptLocale.GAMEOPTION_TITLE,
+
+			"default_image" : ROOT + "XLarge_Button_01.sub",
+			"over_image" : ROOT + "XLarge_Button_02.sub",
+			"down_image" : ROOT + "XLarge_Button_03.sub",
+		},
+	]
+	LINE_NUMBER += 1
+else:
+	window["children"][0]["children"] = window["children"][0]["children"] + [
+		{
+			"name" : "system_option_button",
+			"type" : "button",
+
+			"x" : 0,
+			"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+			"horizontal_align" : "center",
+
+			# 옵션
+			"text" : uiScriptLocale.SYSTEMOPTION_TITLE,
+
+			"default_image" : ROOT + "XLarge_Button_01.sub",
+			"over_image" : ROOT + "XLarge_Button_02.sub",
+			"down_image" : ROOT + "XLarge_Button_03.sub",
+		},
+	]
+	LINE_NUMBER += 1
+
+	window["children"][0]["children"] = window["children"][0]["children"] + [
+		{
+			"name" : "game_option_button",
+			"type" : "button",
+
+			"x" : 0,
+			"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+			"horizontal_align" : "center",
+
+			# 옵션
+			"text" : uiScriptLocale.GAMEOPTION_TITLE,
+
+			"default_image" : ROOT + "XLarge_Button_01.sub",
+			"over_image" : ROOT + "XLarge_Button_02.sub",
+			"down_image" : ROOT + "XLarge_Button_03.sub",
+		},
+	]
+	LINE_NUMBER += 1
+
+if app.ENABLE_GAME_OPTION_ESCAPE:
+	window["children"][0]["children"] = window["children"][0]["children"] + [
+		{
+			"name" : "escape_button",
+			"type" : "button",
+
+			"x" : 0,
+			"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+			"horizontal_align" : "center",
+
+			# 조작 불가 탈출하기
+			"text" : uiScriptLocale.SYSTEM_CANNOT_CONTROL_AND_ESCAPTE,
+
+			"default_image" : ROOT + "XLarge_Button_01.sub",
+			"over_image" : ROOT + "XLarge_Button_02.sub",
+			"down_image" : ROOT + "XLarge_Button_03.sub",
+		},
+	]
+	LINE_NUMBER += 1
+
+window["children"][0]["children"] = window["children"][0]["children"] + [
+	{
+		"name" : "change_button",
+		"type" : "button",
+
+		"x" : 0,
+		"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+		"horizontal_align" : "center",
+
+		# 캐릭터 전환하기
+		"text" : uiScriptLocale.SYSTEM_CHANGE,
+
+		"default_image" : ROOT + "XLarge_Button_01.sub",
+		"over_image" : ROOT + "XLarge_Button_02.sub",
+		"down_image" : ROOT + "XLarge_Button_03.sub",
+	},
+]
+LINE_NUMBER += 1
+
+if app.ENABLE_MOVE_CHANNEL:
+	window["children"][0]["children"] = window["children"][0]["children"] + [
+		{
+			"name" : "movechannel_button",
+			"type" : "button",
+
+			"x" : 0,
+			"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+			"horizontal_align" : "center",
+
+			"text" : uiScriptLocale.SYSTEM_MOVE_CHANNEL,
+
+			"default_image" : ROOT + "XLarge_Button_01.sub",
+			"over_image" : ROOT + "XLarge_Button_02.sub",
+			"down_image" : ROOT + "XLarge_Button_03.sub",
+		},
+	]
+	LINE_NUMBER += 1
+
+window["children"][0]["children"] = window["children"][0]["children"] + [
+	{
+		"name" : "logout_button",
+		"type" : "button",
+
+		"x" : 0,
+		"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+		"horizontal_align" : "center",
+
+		# 로그 아웃
+		"text" : uiScriptLocale.SYSTEM_LOGOUT,
+
+		"default_image" : ROOT + "XLarge_Button_01.sub",
+		"over_image" : ROOT + "XLarge_Button_02.sub",
+		"down_image" : ROOT + "XLarge_Button_03.sub",
+	},
+]
+LINE_NUMBER += 2
+
+window["children"][0]["children"] = window["children"][0]["children"] + [
+	{
+		"name" : "exit_button",
+		"type" : "button",
+
+		"x" : 0,
+		"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+		"horizontal_align" : "center",
+
+		# 윈도우로 나가기
+		"text" : uiScriptLocale.SYSTEM_EXIT,
+
+		"default_image" : ROOT + "XLarge_Button_01.sub",
+		"over_image" : ROOT + "XLarge_Button_02.sub",
+		"down_image" : ROOT + "XLarge_Button_03.sub",
+	},
+]
+LINE_NUMBER += 1
+
+window["children"][0]["children"] = window["children"][0]["children"] + [
+	{
+		"name" : "cancel_button",
+		"type" : "button",
+
+		"x" : 0,
+		"y" : LINE_START + LINE_STEP * LINE_NUMBER,
+		"horizontal_align" : "center",
+
+		# 취소
+		"text" : uiScriptLocale.CANCEL,
+
+		"default_image" : ROOT + "XLarge_Button_01.sub",
+		"over_image" : ROOT + "XLarge_Button_02.sub",
+		"down_image" : ROOT + "XLarge_Button_03.sub",
+	},
+]
+LINE_NUMBER += 1

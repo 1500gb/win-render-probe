@@ -1,0 +1,8 @@
+NEW_LOCALE_INTERFACE_STRINGS	NEW_LOCALE_INTERFACE_STRINGS
+DESTROY	Détruire
+SHOW_COSTUME	Afficher le costume
+HIDE_COSTUME	Masquer le costume
+FOV_OPTION	Champ de vision
+FOV_OPTION_TOOLTIP	Étendre le champ de vision
+FOV_RESET_OPTION_TOOLTIP	Réinitialiser le champ de vision
+OPTION_ALWAYS_SHOW_COUNTRY	Pays

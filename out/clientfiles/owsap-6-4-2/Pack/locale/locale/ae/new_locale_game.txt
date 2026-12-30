@@ -1,0 +1,83 @@
+NEW_LOCALE_GAME_STRINGS	NEW_LOCALE_GAME_STRINGS
+SHOP_NOT_ENOUGH_ITEM	·Ì” ·œÌﬂ ⁄œœ ﬂ«› „‰ «·⁄‰«’—.
+SHOP_NOT_ENOUGH_EXP	·Ì” ·œÌﬂ Œ»—… ﬂ«›Ì….
+GUILD_LEADER_GRADE0	ﬁ«∆œ 
+GUILD_LEADER_GRADE1	Ã‰—«· 
+TOOLTIP_ITEM_SUMMON	«” œ⁄«¡
+TOOLTIP_ITEM_MOUNT	„ÿÌ…
+MAP_NONE	€Ì— „⁄—Ê›
+MESSENGER_GM	«·›—Ìﬁ
+MESSENGER_OFFLINE_TIME_TOOLTIP	€Ì— „ ’· „‰– %s
+DESTROY_ITEM_CONFIRM	Â· √‰  „ √ﬂœ √‰ﬂ  —Ìœ Õ–› Â–« «·⁄‰’—ø
+TARGET_INFO_RACE	«·⁄—ﬁ : %s
+TARGET_INFO_MAX_HP	«·Õœ «·√ﬁ’Ï ··’Õ… : %s
+TARGET_INFO_HP_REGEN	 Ãœœ «·’Õ… : %d%% (%s) ﬂ· %d À«‰Ì…
+TARGET_INFO_EXP	«·Œ»—… : %s
+TARGET_INFO_SUNGMA_EXP	Œ»—… ”Ê‰€ „« : %s
+TARGET_INFO_GOLD_MIN_MAX	Ì«‰€ : %s - %s
+TARGET_INFO_METIN_STONE_DROP	Ì„ﬂ‰ √‰ Ì”ﬁÿ ÕÃ— „Ì Ì‰.
+TARGET_INFO_ITEM_DROP	«·⁄‰«’— «· Ì Ì”ﬁÿÂ« «·ÊÕ‘.
+TARGET_INFO_NO_ITEM_DROP	Â–« «·ÊÕ‘ ·« Ì”ﬁÿ √Ì ⁄‰«’—.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_NULL_VALUE	≈ŸÂ«— «·Œ’«∆’ »œÊ‰ ﬁÌ„….
+TARGET_INFO_CHECKBOX_SHOW_ATTR_COLOR	≈ŸÂ«— «·Œ’«∆’ »«·√·Ê«‰.
+TARGET_INFO_RESIST_TITLE	«·„ﬁ«Ê„« 
+TARGET_INFO_RESIST_WEAPON_TITLE	„ﬁ«Ê„… «·√”·Õ…
+TARGET_INFO_ENCHANT_TITLE	«· ⁄“Ì“« 
+TARGET_INFO_ELEMENT_TITLE	ﬁÊ… «·⁄‰«’—
+TARGET_INFO_RESIST_ELEMENT_TITLE	„ﬁ«Ê„… «·⁄‰«’—
+TARGET_INFO_ELEMENT_TOOLTIP_TITLE	«·⁄‰«’—
+TARGET_INFO_ELEMENT_TOOLTIP_LIST1	 ‘Ì— «·⁄‰«’— «·„⁄—Ê÷… ≈·Ï ‰Ê⁄ «·÷——
+TARGET_INFO_ELEMENT_TOOLTIP_LIST2	«·⁄‰’—Ì «·–Ì Ì”»»Â «·ÊÕ‘ ·ﬂ.
+TARGET_INFO_ATTR_TOOLTIP_TITLE	«·Œ’«∆’
+TARGET_INFO_ATTR_TOOLTIP_LIST1	 ‘„· «·Œ’«∆’ Ã„Ì⁄ „ﬁ«Ê„«  «·ÊÕ‘
+TARGET_INFO_ATTR_TOOLTIP_LIST2	Ê‰ﬁ«ÿ ÷⁄›Â Ê ⁄“Ì“« Â.
+TARGET_INFO_REWARD_TOOLTIP_TITLE	«·Œ»—…
+TARGET_INFO_REWARD_TOOLTIP_LIST1	Ì „  ⁄œÌ· «·Œ»—… «·„⁄—Ê÷… œÌ‰«„ÌﬂÌ«
+TARGET_INFO_REWARD_TOOLTIP_LIST2	»‰«¡ ⁄·Ï „” ÊÏ «··«⁄» · Ê›Ì— ⁄—÷ œﬁÌﬁ
+TARGET_INFO_REWARD_TOOLTIP_LIST3	··Œ»—… «·„ﬂ ”»….
+TARGET_INFO_RACE_UNKNOWN	€Ì— „⁄—Ê›
+TARGET_INFO_RACE_METIN	ÕÃ— „Ì Ì‰
+TARGET_INFO_RACE_ANIMAL	ÕÌÊ«‰
+TARGET_INFO_RACE_UNDEAD	„Ì  ÕÌ
+TARGET_INFO_RACE_DEVIL	‘Ìÿ«‰
+TARGET_INFO_RACE_HUMAN	‰’› »‘—Ì
+TARGET_INFO_RACE_ORC	√Ê—ﬂ
+TARGET_INFO_RACE_MILGYO	’Ê›Ì
+TARGET_INFO_RACE_INSECT	Õ‘—…
+TARGET_INFO_RACE_DESERT	’Õ—«ÊÌ
+TARGET_INFO_RACE_TREE	‘Ã—…
+TARGET_INFO_RACE_ATT_CZ	»—Ã «·√»—«Ã
+TARGET_INFO_RACE_AWEAKEN	„” ÌﬁŸ
+TARGET_INFO_RACE_SUNGMAHEE	”Ê‰€ „«
+TARGET_INFO_RACE_OUTPOST	„Êﬁ⁄ √„«„Ì
+TARGET_INFO_ENCHANT_SLOW	«Õ „«· «·≈»ÿ«¡ %d%%
+TARGET_INFO_ENCHANT_POISON	«Õ „«· «· ”„„ %d%%
+TARGET_INFO_ENCHANT_STUN	«Õ „«· «·≈€„«¡ %d%%
+TARGET_INFO_ENCHANT_CRITICAL	«Õ „«· ÷—»… Õ—Ã… +%d%%
+TARGET_INFO_ENCHANT_PENETRATE	«Õ „«· «·÷—»«  «·Œ«—ﬁ… %d%%
+TARGET_INFO_ELEMENT_ELECT	ﬁÊ… «·»—ﬁ : %d%%
+TARGET_INFO_ELEMENT_FIRE	ﬁÊ… «·‰«— : %d%%
+TARGET_INFO_ELEMENT_ICE	ﬁÊ… «·Ã·Ìœ : %d%%
+TARGET_INFO_ELEMENT_WIND	ﬁÊ… «·—Ì«Õ : %d%%
+TARGET_INFO_ELEMENT_EARTH	ﬁÊ… «·√—÷ : %d%%
+TARGET_INFO_ELEMENT_DARK	ﬁÊ… «·Ÿ·«„ : %d%%
+TARGET_INFO_RESIST_FIST	„ﬁ«Ê„… «·ﬁ»÷… : %d%%
+TARGET_INFO_RESIST_SWORD	„ﬁ«Ê„… «·”Ì› : %d%%
+TARGET_INFO_RESIST_TWOHAND	„ﬁ«Ê„… «·”·«Õ –Ê «·ÌœÌ‰ : %d%%
+TARGET_INFO_RESIST_DAGGER	„ﬁ«Ê„… «·Œ‰Ã— : %d%%
+TARGET_INFO_RESIST_BOW	„ﬁ«Ê„… «·ﬁÊ” : %d%%
+TARGET_INFO_RESIST_BELL	„ﬁ«Ê„… «·Ã—” : %d%%
+TARGET_INFO_RESIST_FAN	„ﬁ«Ê„… «·„—ÊÕ… : %d%%
+TARGET_INFO_RESIST_CLAW	„ﬁ«Ê„… «·„Œ«·» : %d%%
+TARGET_INFO_RESIST_FIRE	„ﬁ«Ê„… «·‰«— : %d%%
+TARGET_INFO_RESIST_ELECT	„ﬁ«Ê„… «·»—ﬁ : %d%%
+TARGET_INFO_RESIST_MAGIC	„ﬁ«Ê„… «·”Õ— : %d%%
+TARGET_INFO_RESIST_WIND	„ﬁ«Ê„… «·—Ì«Õ : %d%%
+TARGET_INFO_RESIST_POISON	„ﬁ«Ê„… «·”„ : %d%%
+TARGET_INFO_RESIST_BLEEDING	„ﬁ«Ê„… «·‰“Ì› : %d%%
+TARGET_INFO_RESIST_DARK	„ﬁ«Ê„… «·Ÿ·«„ : %d%%
+TARGET_INFO_RESIST_ICE	„ﬁ«Ê„… «·Ã·Ìœ : %d%%
+TARGET_INFO_RESIST_EARTH	„ﬁ«Ê„… «·√—÷ : %d%%
+SHOW_COSTUME_TOOLTIP	≈ŸÂ«— «·“Ì
+HIDE_COSTUME_TOOLTIP	≈Œ›«¡ «·“Ì
+FOV_RESET_OPTION_TOOLTIP	«‰ﬁ— ‰ﬁ—« „“œÊÃ« ⁄·Ï “— ‘—Ìÿ «· „—Ì— ·≈⁄«œ…  ⁄ÌÌ‰ «·ﬁÌ„…

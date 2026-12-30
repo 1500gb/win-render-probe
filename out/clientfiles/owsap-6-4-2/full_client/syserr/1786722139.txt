@@ -1,0 +1,30 @@
+0814 :: invalid mark idx 0
+0814 ::  CArea::LoadObject Property(1175413186) Load ERROR
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140
+0814 :: Cannot find item by 201140

@@ -1,0 +1,83 @@
+NEW_LOCALE_GAME_STRINGS	NEW_LOCALE_GAME_STRINGS
+SHOP_NOT_ENOUGH_ITEM	Vous n'avez pas assez d'objets.
+SHOP_NOT_ENOUGH_EXP	Vous n'avez pas assez d'expérience.
+GUILD_LEADER_GRADE0	Chef de 
+GUILD_LEADER_GRADE1	Général de 
+TOOLTIP_ITEM_SUMMON	Invoquer
+TOOLTIP_ITEM_MOUNT	Monture
+MAP_NONE	Inconnu
+MESSENGER_GM	Équipe
+MESSENGER_OFFLINE_TIME_TOOLTIP	Hors ligne depuis %s
+DESTROY_ITEM_CONFIRM	Êtes-vous sûr de vouloir supprimer cet objet ?
+TARGET_INFO_RACE	Race : %s
+TARGET_INFO_MAX_HP	PV max. : %s
+TARGET_INFO_HP_REGEN	Régénération de santé : %d%% (%s) toutes les %d sec.
+TARGET_INFO_EXP	Expérience : %s
+TARGET_INFO_SUNGMA_EXP	Expérience Sung-Ma : %s
+TARGET_INFO_GOLD_MIN_MAX	Yang : %s - %s
+TARGET_INFO_METIN_STONE_DROP	Peut laisser tomber une Pierre Metin.
+TARGET_INFO_ITEM_DROP	Objets que le monstre peut laisser tomber.
+TARGET_INFO_NO_ITEM_DROP	Ce monstre ne laisse tomber aucun objet.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_NULL_VALUE	Afficher les attributs sans valeur.
+TARGET_INFO_CHECKBOX_SHOW_ATTR_COLOR	Afficher les attributs en couleur.
+TARGET_INFO_RESIST_TITLE	Résistances
+TARGET_INFO_RESIST_WEAPON_TITLE	Résistances aux armes
+TARGET_INFO_ENCHANT_TITLE	Enchantements
+TARGET_INFO_ELEMENT_TITLE	Puissance des éléments
+TARGET_INFO_RESIST_ELEMENT_TITLE	Résistances élémentaires
+TARGET_INFO_ELEMENT_TOOLTIP_TITLE	Éléments
+TARGET_INFO_ELEMENT_TOOLTIP_LIST1	Les éléments indiqués montrent le type de dégâts
+TARGET_INFO_ELEMENT_TOOLTIP_LIST2	élémentaires infligés par le monstre.
+TARGET_INFO_ATTR_TOOLTIP_TITLE	Attributs
+TARGET_INFO_ATTR_TOOLTIP_LIST1	Les attributs incluent toutes les résistances du monstre,
+TARGET_INFO_ATTR_TOOLTIP_LIST2	faiblesses et enchantements.
+TARGET_INFO_REWARD_TOOLTIP_TITLE	Expérience
+TARGET_INFO_REWARD_TOOLTIP_LIST1	L'expérience affichée est ajustée dynamiquement
+TARGET_INFO_REWARD_TOOLTIP_LIST2	en fonction du niveau du joueur, offrant une représentation précise
+TARGET_INFO_REWARD_TOOLTIP_LIST3	de l'expérience gagnée.
+TARGET_INFO_RACE_UNKNOWN	Inconnu
+TARGET_INFO_RACE_METIN	Pierre Metin
+TARGET_INFO_RACE_ANIMAL	Animal
+TARGET_INFO_RACE_UNDEAD	Mort-vivant
+TARGET_INFO_RACE_DEVIL	Démon
+TARGET_INFO_RACE_HUMAN	Demi-humain
+TARGET_INFO_RACE_ORC	Orc
+TARGET_INFO_RACE_MILGYO	Mystique
+TARGET_INFO_RACE_INSECT	Insecte
+TARGET_INFO_RACE_DESERT	Désert
+TARGET_INFO_RACE_TREE	Arbre
+TARGET_INFO_RACE_ATT_CZ	Zodiaque
+TARGET_INFO_RACE_AWEAKEN	Éveillé
+TARGET_INFO_RACE_SUNGMAHEE	Sung Ma
+TARGET_INFO_RACE_OUTPOST	Avant-poste
+TARGET_INFO_ENCHANT_SLOW	Chance de ralentissement %d%%
+TARGET_INFO_ENCHANT_POISON	Chance d'empoisonnement %d%%
+TARGET_INFO_ENCHANT_STUN	Chance d'étourdissement %d%%
+TARGET_INFO_ENCHANT_CRITICAL	Chance de coup critique +%d%%
+TARGET_INFO_ENCHANT_PENETRATE	%d%% de chance de coups perforants
+TARGET_INFO_ELEMENT_ELECT	Puissance de la foudre : %d%%
+TARGET_INFO_ELEMENT_FIRE	Puissance du feu : %d%%
+TARGET_INFO_ELEMENT_ICE	Puissance de la glace : %d%%
+TARGET_INFO_ELEMENT_WIND	Puissance du vent : %d%%
+TARGET_INFO_ELEMENT_EARTH	Puissance de la terre : %d%%
+TARGET_INFO_ELEMENT_DARK	Puissance des ténèbres : %d%%
+TARGET_INFO_RESIST_FIST	Résistance aux poings : %d%%
+TARGET_INFO_RESIST_SWORD	Résistance aux épées : %d%%
+TARGET_INFO_RESIST_TWOHAND	Résistance aux armes à deux mains : %d%%
+TARGET_INFO_RESIST_DAGGER	Résistance aux dagues : %d%%
+TARGET_INFO_RESIST_BOW	Résistance aux arcs : %d%%
+TARGET_INFO_RESIST_BELL	Résistance aux cloches : %d%%
+TARGET_INFO_RESIST_FAN	Résistance aux éventails : %d%%
+TARGET_INFO_RESIST_CLAW	Résistance aux griffes : %d%%
+TARGET_INFO_RESIST_FIRE	Résistance au feu : %d%%
+TARGET_INFO_RESIST_ELECT	Résistance à la foudre : %d%%
+TARGET_INFO_RESIST_MAGIC	Résistance à la magie : %d%%
+TARGET_INFO_RESIST_WIND	Résistance au vent : %d%%
+TARGET_INFO_RESIST_POISON	Résistance au poison : %d%%
+TARGET_INFO_RESIST_BLEEDING	Résistance au saignement : %d%%
+TARGET_INFO_RESIST_DARK	Résistance aux ténèbres : %d%%
+TARGET_INFO_RESIST_ICE	Résistance à la glace : %d%%
+TARGET_INFO_RESIST_EARTH	Résistance à la terre : %d%%
+SHOW_COSTUME_TOOLTIP	Afficher le costume
+HIDE_COSTUME_TOOLTIP	Masquer le costume
+FOV_RESET_OPTION_TOOLTIP	Double-cliquez sur le bouton du curseur pour réinitialiser la valeur

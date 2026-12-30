@@ -1,0 +1,104 @@
+Module Name: C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+Time Stamp: 0x6a50918b - (null)
+
+Exception Type: 0xc0000005
+
+eax: 0x007fd728	ebx: 0x0537738c
+ecx: 0x00000068	edx: 0x0427bb58
+esi: 0x00000068	edi: 0x313e2e58
+ebp: 0x007fd734	esp: 0x007fd714
+
+0x00cdc229	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00d63832	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00d57c2f	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00d5f0ef	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x1e0a89a7	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb707	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ea211	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb784	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e09c601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e086420	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eaffd	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb795	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e09c601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e086420	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eaffd	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb795	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e09c601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e086420	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0c2f81	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0c0591	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eaffd	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb795	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ea211	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb784	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ea211	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb784	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e09c601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e086420	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0c2f81	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0c0591	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eaffd	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb795	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e09c601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e086420	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ea04c	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e07a782	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x00dc0ccb	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00dc0898	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00c91272	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00c475a4	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00c47430	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x1e0eb707	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ea211	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb784	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee952	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eeb36	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ecb94	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ea273	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb784	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ea211	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0eb784	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x1e0ee952	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+0x00dc1718	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00dc149b	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00ce2e77	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00ce0afb	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00ce3601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x00dd0fb0	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+0x755f5d49	C:\WINDOWS\System32\KERNEL32.DLL
+0x775ae12b	C:\WINDOWS\SYSTEM32\ntdll.dll
+0x775ae0b1	C:\WINDOWS\SYSTEM32\ntdll.dll
+
