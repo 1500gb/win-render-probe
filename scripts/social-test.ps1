@@ -155,6 +155,33 @@ if (-not (Test-Path $clientRoot)) {
 $all = Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue
 L ("extracted files=" + $all.Count + " bytes=" + ($all | Measure-Object Length -Sum).Sum)
 
+Step "client inventory"
+# Path list of everything in the archive, plus a copy of every small text file
+# and python file. The client's own .py is where the UI, the keybinds and the
+# chat command names live, so this is how the report can be grounded in the
+# client instead of in memory.
+$inv = Join-Path $env:RUNNER_TEMP 'inventory.txt'
+$files = Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue
+$lines = @()
+$lines += ("files=" + $files.Count + " bytes=" + ($files | Measure-Object Length -Sum).Sum)
+$files | Sort-Object FullName | ForEach-Object { $lines += ($_.FullName.Replace($clientRoot,'') + " " + $_.Length) }
+$lines | Select-Object -First 6000 | Set-Content -Path $inv -Encoding utf8
+L ("inventory written: " + $files.Count + " files, " + ([math]::Min($lines.Count,6000)) + " lines")
+$cf = Join-Path $env:RUNNER_TEMP 'clientfiles'
+New-Item -ItemType Directory -Force -Path $cf | Out-Null
+$copied = 0; $copiedBytes = 0
+foreach ($f in $files) {
+  if ($f.Extension -notmatch '^\.(py|txt|cfg|ini|xml|json|eix|pyc|mse|epk)$') { continue }
+  if ($f.Length -gt 300000) { continue }
+  if ($copiedBytes -gt 20000000) { break }
+  $rel = $f.FullName.Replace($clientRoot,'').TrimStart('\')
+  $dst = Join-Path $cf $rel
+  $dir = Split-Path $dst -Parent
+  if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+  try { Copy-Item $f.FullName $dst -Force; $copied++; $copiedBytes += $f.Length } catch {}
+}
+L ("client text/py files copied for the report: " + $copied + " (" + $copiedBytes + " bytes)")
+
 Step "display"
 Get-CimInstance Win32_VideoController | ForEach-Object { L ($_.Name + " | " + $_.VideoModeDescription) }
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -539,6 +566,8 @@ git config user.name "social test"
 git checkout -q -b $ResultsBranch
 New-Item -ItemType Directory -Force -Path 'out' | Out-Null
 Copy-Item $rep 'out/report.txt' -Force
+if (Test-Path (Join-Path $env:RUNNER_TEMP 'inventory.txt')) { Copy-Item (Join-Path $env:RUNNER_TEMP 'inventory.txt') 'out/inventory.txt' -Force }
+if (Test-Path (Join-Path $env:RUNNER_TEMP 'clientfiles')) { Copy-Item (Join-Path $env:RUNNER_TEMP 'clientfiles') 'out/clientfiles' -Recurse -Force }
 Get-ChildItem $shotDir -File -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName ('out/' + $_.Name) -Force }
 git add -A
 git commit -q -m ("social test " + $Plan + " " + (Get-Date -Format o))
