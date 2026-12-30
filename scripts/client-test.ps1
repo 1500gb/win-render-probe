@@ -822,7 +822,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     Shot "15-after-commands-later"
   }
 
-  if ($Film -eq 1) {
+  if ($Film -ge 1) {
     # Real motion, not stills: hold the walk and capture on a cadence, swing the camera,
     # then attack repeatedly and capture the swing. Each frame is a full desktop grab, so
     # the cadence below is roughly 2-3 frames a second - enough to cut a few seconds.
@@ -833,7 +833,8 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       Start-Sleep -Milliseconds 800
       Shot "film-00-start"
       $walkCount = 8; $walkGap = 200; $hitCount = 6
-      if ($Film -ge 2) { $walkCount = 40; $walkGap = 320; $hitCount = 10 }
+      if ($Film -eq 2) { $walkCount = 40; $walkGap = 320; $hitCount = 10 }
+      if ($Film -ge 3) { $walkCount = 60; $walkGap = 350; $hitCount = 10 }
       L ("film: walking forward with the left button held (" + $walkCount + " frames)")
       [Win]::SetCursorPos(400, 300) | Out-Null
       Start-Sleep -Milliseconds 250
@@ -861,7 +862,8 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
         [Win]::SetCursorPos(400, 220) | Out-Null
         Start-Sleep -Milliseconds 250
         [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
-        for ($i = 1; $i -le 25; $i++) { Start-Sleep -Milliseconds 320; Shot ("film-04-walk2-" + ("{0:d2}" -f $i)) }
+        $leg2 = 25; if ($Film -ge 3) { $leg2 = 30 }
+        for ($i = 1; $i -le $leg2; $i++) { Start-Sleep -Milliseconds 350; Shot ("film-04-walk2-" + ("{0:d2}" -f $i)) }
         [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
         for ($i = 1; $i -le 5; $i++) { [Kbd]::Key(0x20); Start-Sleep -Milliseconds 250; Shot ("film-05-hit2-" + ("{0:d2}" -f $i)) }
       }
