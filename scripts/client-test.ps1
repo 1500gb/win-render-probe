@@ -653,8 +653,18 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
 
   # chat commands: Enter opens the chat line, type, Enter sends
   if ($ChatCommands) {
+    # if the client reset to the login window, typing a command lands in the login box
+    # and the client answers with its own "ID not entered" dialog. Check the game socket
+    # first and refuse to type into a login screen.
+    $worldUp = $true
+    try {
+      $conn2 = Get-NetTCPConnection -OwningProcess $proc.Id -State Established -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -eq [int]$GamePort }
+      if (-not $conn2) { $worldUp = $false }
+    } catch { }
+    if (-not $worldUp) { L "client is not connected to the game port (it reset to login) - not typing chat commands into the login box" }
     $n = 0
     foreach ($cmd in ($ChatCommands -split ';')) {
+      if (-not $worldUp) { L "chat commands skipped: client is not in the world"; break }
       if (-not $cmd.Trim()) { continue }
       $n++
       $proc.Refresh()
