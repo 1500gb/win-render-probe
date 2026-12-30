@@ -8,7 +8,9 @@ param(
   [string]$AccountPw = "",
   [int]$SampleSeconds = 30,
   [int64]$ExpectedBytes = 2027069716,
-  [string]$RootPairUrl = "",
+  [string]$CfgJson = "",
+  [string]$RootEixUrl = "",
+  [string]$RootEpkUrl = "",
   [string]$RootEixSha = "",
   [string]$RootEpkSha = ""
 )
@@ -21,6 +23,19 @@ New-Item -ItemType File -Force -Path $rep | Out-Null
 function L($s) { $s = [string]$s; Write-Host $s; Add-Content -Path $rep -Value $s -Encoding utf8 }
 function Step($s) { L ""; L ("=== " + $s + " ===") }
 function Mask($s) { return ([string]$s -replace '\b(?:\d{1,3}\.){3}\d{1,3}\b', '<addr>') }
+
+if ($CfgJson) {
+  $c = $CfgJson | ConvertFrom-Json
+  if ($c.ip) { $ServerIp = $c.ip }
+  if ($c.login_port) { $LoginPort = [string]$c.login_port }
+  if ($c.game_port) { $GamePort = [string]$c.game_port }
+  if ($c.account) { $AccountId = $c.account }
+  if ($c.password) { $AccountPw = $c.password }
+  if ($c.eix_url) { $RootEixUrl = $c.eix_url }
+  if ($c.epk_url) { $RootEpkUrl = $c.epk_url }
+  if ($c.eix_sha) { $RootEixSha = $c.eix_sha }
+  if ($c.epk_sha) { $RootEpkSha = $c.epk_sha }
+}
 
 $clientRoot = "C:\client"
 
@@ -235,40 +250,33 @@ if (-not $rootPack) { L "no root.eix found in the archive, cannot install the cl
 else {
   $packDir = $rootPack.DirectoryName
   L ("pack dir=" + $packDir)
-  $assetUrl = $RootPairUrl
-  if (-not $assetUrl) { L "no root pair URL provided, cannot install the test-server pack pair" }
-  $rar = Join-Path $env:RUNNER_TEMP 'rootpair.rar'
-  $ok = $false
-  try {
-    Invoke-WebRequest -Uri $assetUrl -OutFile $rar -UseBasicParsing -TimeoutSec 180
-    L ("client root pack downloaded bytes=" + (Get-Item $rar).Length)
-    $ok = $true
-  } catch { L ("client root pack download failed: " + (Mask $_.Exception.Message)) }
-  if ($ok) {
-    $out = Join-Path $env:RUNNER_TEMP 'rootpair'
-    if (Test-Path $out) { Remove-Item $out -Recurse -Force }
-    & $seven x -y ("-o" + $out) $rar | Out-Null
-    L ("7z extract rc=" + $LASTEXITCODE)
-    $eix = Join-Path $out 'root.eix'
-    $epk = Join-Path $out 'root.epk'
-    if ((Test-Path $eix) -and (Test-Path $epk)) {
-      $s1 = (Get-Item $eix).Length
-      $s2 = (Get-Item $epk).Length
-      L ("extracted root.eix=" + $s1 + " root.epk=" + $s2 + " sizes_match=" + (($s1 -eq 70668) -and ($s2 -eq 5458288)))
-      $tEpk = Join-Path $packDir 'root.epk'
-      Copy-Item $rootPack.FullName ($rootPack.FullName + '.orig') -Force
-      if (Test-Path $tEpk) { Copy-Item $tEpk ($tEpk + '.orig') -Force }
-      Copy-Item $eix $rootPack.FullName -Force
-      Copy-Item $epk $tEpk -Force
-      $h1 = (Get-FileHash $rootPack.FullName -Algorithm SHA256).Hash
-      $h2 = (Get-FileHash $tEpk -Algorithm SHA256).Hash
-      $h3 = (Get-FileHash $eix -Algorithm SHA256).Hash
-      $h4 = (Get-FileHash $epk -Algorithm SHA256).Hash
-      L ("installed pair: root.eix=" + $h1.Substring(0,12) + " root.epk=" + $h2.Substring(0,12) + " eix_identical=" + ($h1 -eq $h3) + " epk_identical=" + ($h2 -eq $h4))
-      if ($RootEixSha) { L ("root.eix sha matches expected: " + ($h1 -eq $RootEixSha.ToUpper())) }
-      if ($RootEpkSha) { L ("root.epk sha matches expected: " + ($h2 -eq $RootEpkSha.ToUpper())) }
-    } else { L "root.rar did not yield root.eix/root.epk" }
+  L ("archive pair: root.eix=" + (Get-Item $rootPack.FullName).Length + " root.epk=" + ((Get-ChildItem -File $packDir -Filter 'root.epk' | Select-Object -First 1).Length))
+  $ok = $true
+  $eix = Join-Path $env:RUNNER_TEMP 'root.eix'
+  $epk = Join-Path $env:RUNNER_TEMP 'root.epk'
+  foreach ($pair in @(@('eix', $RootEixUrl, $eix, $RootEixSha), @('epk', $RootEpkUrl, $epk, $RootEpkSha))) {
+    $tag = $pair[0]; $url = $pair[1]; $out = $pair[2]; $want = $pair[3]
+    if (-not $url) { L ("no " + $tag + " url provided"); $ok = $false; continue }
+    try {
+      Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing -TimeoutSec 180
+      $len = (Get-Item $out).Length
+      $h = (Get-FileHash $out -Algorithm SHA256).Hash
+      $match = ""
+      if ($want) { $match = " sha_matches_expected=" + ($h -eq $want.ToUpper()) }
+      L ("downloaded " + $tag + " bytes=" + $len + " sha=" + $h.Substring(0,16) + $match)
+    } catch { L ("download failed for " + $tag + ": " + (Mask $_.Exception.Message)); $ok = $false }
   }
+  if ($ok -and (Test-Path $eix) -and (Test-Path $epk)) {
+    $tEpk = Join-Path $packDir 'root.epk'
+    Copy-Item $rootPack.FullName ($rootPack.FullName + '.orig') -Force
+    if (Test-Path $tEpk) { Copy-Item $tEpk ($tEpk + '.orig') -Force }
+    Copy-Item $eix $rootPack.FullName -Force
+    Copy-Item $epk $tEpk -Force
+    $h1 = (Get-FileHash $rootPack.FullName -Algorithm SHA256).Hash
+    $h2 = (Get-FileHash $tEpk -Algorithm SHA256).Hash
+    L ("installed pair: root.eix=" + (Get-Item $rootPack.FullName).Length + " root.epk=" + (Get-Item $tEpk).Length + " eix_sha=" + $h1.Substring(0,16) + " epk_sha=" + $h2.Substring(0,16))
+    L ("installed eix matches download: " + ($h1 -eq (Get-FileHash $eix -Algorithm SHA256).Hash) + " epk matches download: " + ($h2 -eq (Get-FileHash $epk -Algorithm SHA256).Hash))
+  } else { L "pair not installed" }
 }
 
 Step "choose client executable"
