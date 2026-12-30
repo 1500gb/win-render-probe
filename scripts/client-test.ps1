@@ -15,7 +15,8 @@ param(
   [string]$RootEixSha = "",
   [string]$RootEpkSha = "",
   [string]$ChatCommands = "",
-  [int]$CharacterSlot = 0
+  [int]$CharacterSlot = 0,
+  [string]$Lang = ""
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -60,6 +61,8 @@ if ($Mode -like '*|*') {
   $Mode = $parts[0]
   if ($parts.Count -gt 1) { $ChatCommands = ($parts[1..($parts.Count - 1)] -join ';') }
 }
+if ($Mode -match '^(.*)/lang=([A-Za-z]{2})$') { $Lang = $Matches[2]; $Mode = $Matches[1] }
+if ($Lang) { L ("ui language requested: " + $Lang) }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
 $clientRoot = "C:\client"
@@ -260,6 +263,68 @@ Get-ChildItem $clientRoot | ForEach-Object { L ($(if ($_.PSIsContainer) {"DIR  "
 $gameDir = Get-ChildItem -Recurse -Directory $clientRoot | Where-Object { $_.Name -match '^(full_client|game|Client)$' } | Select-Object -First 1
 L ("game dir=" + $(if ($gameDir) { $gameDir.FullName } else { "not found" }))
 if (-not $gameDir) { $gameDir = Get-Item $clientRoot }
+
+if ($Lang -ne "") {
+  # The client's UI language is a setting, not a build: loca.cfg next to the exe holds
+  # "<codepage> <code>" and locale_list.txt is the menu the client and config.exe read.
+  # Before writing it, look inside the locale pack so the report can say whether this
+  # build actually ships the language folder, and what its interface file looks like.
+  Step ("locale: look for '" + $Lang + "' and select it")
+  $packDir = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'pack' } | Select-Object -First 1
+  $lx = $null
+  if ($packDir) { $lx = Get-ChildItem -File $packDir.FullName -Filter 'locale.eix' -ErrorAction SilentlyContinue | Select-Object -First 1 }
+  L ("locale.eix=" + $(if ($lx) { $lx.FullName.Replace($clientRoot,'') + " " + $lx.Length } else { "missing" }))
+  if ($lx) {
+    $lw = "C:\langwork"
+    if (Test-Path $lw) { Remove-Item -Recurse -Force $lw }
+    New-Item -ItemType Directory -Force -Path $lw | Out-Null
+    Copy-Item $lx.FullName $lw -Force
+    $lepk = Join-Path $lx.DirectoryName 'locale.epk'
+    if (Test-Path $lepk) { Copy-Item $lepk $lw -Force; L ("locale.epk=" + (Get-Item $lepk).Length) } else { L "locale.epk missing" }
+    $pml2 = Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($pml2) {
+      Copy-Item $pml2.FullName $lw -Force
+      $pj2 = Get-ChildItem -File $pml2.DirectoryName -Filter 'PackMakerLite.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($pj2) { Copy-Item $pj2.FullName $lw -Force }
+      Push-Location $lw
+      try { $lo = (& (Join-Path $lw 'PackMakerLite.exe') --parallel --nolog -u locale 2>&1 | Out-String) } catch { $lo = ("unpack threw: " + $_.Exception.Message) }
+      Pop-Location
+      $lo = ($lo -replace "\r?\n", " | ")
+      if ($lo.Length -gt 400) { $lo = $lo.Substring(0,400) }
+      L ("locale unpack: " + $lo)
+    }
+    $lroot = Join-Path $lw 'locale'
+    if (Test-Path $lroot) {
+      foreach ($d in (Get-ChildItem -Directory $lroot -ErrorAction SilentlyContinue)) { L ("locale top dir: " + $d.Name) }
+      $codes = Get-ChildItem -Directory $lroot -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name.Length -le 4 }
+      L ("locale codes found: " + (($codes | ForEach-Object { $_.Name }) -join ","))
+      $ae = $codes | Where-Object { $_.Name -eq $Lang } | Select-Object -First 1
+      if ($ae) {
+        L ("locale folder for '" + $Lang + "': " + $ae.FullName.Replace($lw,''))
+        $files = Get-ChildItem -File $ae.FullName -ErrorAction SilentlyContinue
+        foreach ($f in $files) { L ("  " + $f.Name + " " + $f.Length) }
+        $iff = $files | Where-Object { $_.Name -match 'interface' } | Select-Object -First 1
+        if ($iff) {
+          L ("first lines of " + $iff.Name + ":")
+          Get-Content $iff.FullName -TotalCount 20 -ErrorAction SilentlyContinue | ForEach-Object { L ("  ae| " + $_) }
+        } else { L "no interface file in the locale folder" }
+      } else { L ("no locale folder named '" + $Lang + "' inside the locale pack") }
+    } else { L "locale unpack produced no locale folder" }
+  }
+  $lc = Join-Path $gameDir.FullName 'loca.cfg'
+  $line = ""
+  $listFile = Join-Path $gameDir.FullName 'locale_list.txt'
+  if (Test-Path $listFile) {
+    foreach ($row in (Get-Content $listFile -ErrorAction SilentlyContinue)) {
+      $fields = (($row -split '\s+') | Where-Object { $_ })
+      if ($fields.Count -ge 2 -and $fields[-1] -eq $Lang) { $line = $fields[-2] + " " + $fields[-1] }
+    }
+  }
+  if (-not $line) { $line = "1256 " + $Lang }
+  L ("loca.cfg before: " + $(if (Test-Path $lc) { (Get-Content $lc -Raw).Trim() } else { "missing" }))
+  Set-Content -Path $lc -Value $line -NoNewline -Encoding ASCII
+  L ("loca.cfg after: " + (Get-Content $lc -Raw).Trim())
+}
 
 Step "inventory: executables"
 Get-ChildItem -Recurse -File -Include *.exe $clientRoot | Sort-Object Length -Descending | Select-Object -First 20 | ForEach-Object { L ($_.FullName.Replace($clientRoot,'') + " " + $_.Length) }
@@ -464,6 +529,12 @@ L ("main window handle=" + $hwnd)
 Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | ForEach-Object { L ("window title='" + $_.MainWindowTitle + "' responding=" + $_.Responding) }
 Start-Sleep -Seconds 6
 Shot "01-after-launch"
+if ($Lang -ne "") {
+  Start-Sleep -Seconds 4
+  Shot "01b-login-lang"
+  Start-Sleep -Seconds 3
+  Shot "01c-login-lang"
+}
 # the client's own error log: a pack pair from another build shows up here, not in any exit code
 $syserr = Get-ChildItem -Recurse -File $workdir -Filter 'syserr*' -ErrorAction SilentlyContinue | Select-Object -First 3
 if ($syserr) {
@@ -656,15 +727,29 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     # if the client reset to the login window, typing a command lands in the login box
     # and the client answers with its own "ID not entered" dialog. Check the game socket
     # first and refuse to type into a login screen.
-    $worldUp = $true
-    try {
-      $conn2 = Get-NetTCPConnection -OwningProcess $proc.Id -State Established -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -eq [int]$GamePort }
-      if (-not $conn2) { $worldUp = $false }
-    } catch { }
-    if (-not $worldUp) { L "client is not connected to the game port (it reset to login) - not typing chat commands into the login box" }
+    # This guard used to filter on the configured game port, so a client that entered the
+    # world on any other channel looked like "reset to login" and every command was thrown
+    # away. Now: any established socket to the server that is not the login port counts as
+    # the world; the whole socket table is logged either way; and if nothing shows up, take
+    # a frame and still try the command, because a wasted command costs less than a run.
+    function Get-WorldSockets {
+      try { return @(Get-NetTCPConnection -OwningProcess $proc.Id -ErrorAction SilentlyContinue | Where-Object { $_.RemoteAddress -eq $ServerIp -and $_.RemotePort -ne [int]$LoginPort }) }
+      catch { return @() }
+    }
+    $socks = Get-WorldSockets
+    foreach ($sk in $socks) { L ("client socket now: remote_port=" + $sk.RemotePort + " offset_from_login=" + ([int]$sk.RemotePort - [int]$LoginPort) + " state=" + $sk.State) }
+    $worldUp = ($socks | Where-Object { $_.RemotePort -ne [int]$LoginPort }).Count -gt 0
+    if (-not $worldUp) {
+      L "no socket to the server besides the login port; taking a frame before deciding"
+      Shot "11b-before-commands"
+      Start-Sleep -Seconds 3
+      $socks = Get-WorldSockets
+      $worldUp = ($socks | Where-Object { $_.RemotePort -ne [int]$LoginPort }).Count -gt 0
+      L ("second look: worldUp=" + $worldUp + " sockets=" + $socks.Count)
+    }
     $n = 0
     foreach ($cmd in ($ChatCommands -split ';')) {
-      if (-not $worldUp) { L "chat commands skipped: client is not in the world"; break }
+      if (-not $worldUp -and $n -eq 0) { L "no game socket seen: attempting the commands anyway (a wasted command beats a wasted run)" }
       if (-not $cmd.Trim()) { continue }
       $n++
       $proc.Refresh()
