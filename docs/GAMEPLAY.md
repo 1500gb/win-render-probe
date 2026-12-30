@@ -1,3 +1,16 @@
+## CLIENT WINDOW GEOMETRY - clicks are in 800x600 client space
+
+The game window is **800x600**, sitting inside the 1280x720 desktop the runner sets. So:
+
+- A click aimed at the game UI must be expressed in 800x600 client coordinates, then offset by the
+  window's position on the desktop. Do not derive game-UI clicks from 720p screen coordinates.
+- Known client-space anchors from the build's uiscript: login ID field (644,342); character select
+  start button ~(400,542) in the newer layout (this build has two layouts picked by a flag - a run
+  shows which one is in use).
+- Login can be shortened to: click the ID field once, type the account, Enter (focus moves to the
+  password field), type the password, Enter (fires Login). That removes two blind clicks, one of which
+  sits next to Exit.
+
 ## RUNNER RULE - one character, one run at a time (read this first)
 
 Every runner run logs in as the same account and the same character (agent1 / AgentOne). Two runs at
