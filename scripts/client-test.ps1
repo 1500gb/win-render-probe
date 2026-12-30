@@ -9,6 +9,7 @@ param(
   [int]$SampleSeconds = 30,
   [int64]$ExpectedBytes = 2027069716,
   [string]$CfgJson = "",
+  [string]$RootPairUrl = "",
   [string]$RootEixUrl = "",
   [string]$RootEpkUrl = "",
   [string]$RootEixSha = "",
@@ -31,6 +32,7 @@ if ($CfgJson) {
   if ($c.game_port) { $GamePort = [string]$c.game_port }
   if ($c.account) { $AccountId = $c.account }
   if ($c.password) { $AccountPw = $c.password }
+  if ($c.root_url) { $RootPairUrl = $c.root_url }
   if ($c.eix_url) { $RootEixUrl = $c.eix_url }
   if ($c.epk_url) { $RootEpkUrl = $c.epk_url }
   if ($c.eix_sha) { $RootEixSha = $c.eix_sha }
@@ -251,6 +253,10 @@ else {
   $packDir = $rootPack.DirectoryName
   L ("pack dir=" + $packDir)
   L ("archive pair: root.eix=" + (Get-Item $rootPack.FullName).Length + " root.epk=" + ((Get-ChildItem -File $packDir -Filter 'root.epk' | Select-Object -First 1).Length))
+  if (-not $RootEixUrl -and $RootPairUrl) {
+    if ($RootPairUrl.EndsWith('/')) { $RootEixUrl = $RootPairUrl + 'root.eix'; $RootEpkUrl = $RootPairUrl + 'root.epk' }
+    else { L ("root pair url is not a directory base: " + (Mask $RootPairUrl)) }
+  }
   $ok = $true
   $eix = Join-Path $env:RUNNER_TEMP 'root.eix'
   $epk = Join-Path $env:RUNNER_TEMP 'root.epk'
