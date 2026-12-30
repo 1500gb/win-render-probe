@@ -584,10 +584,14 @@ $pub = Join-Path $env:RUNNER_TEMP 'pub'
 if (Test-Path $pub) { Remove-Item -Recurse -Force $pub }
 New-Item -ItemType Directory -Force -Path $pub | Out-Null
 Set-Location $pub
+$resultsBranch = "results"
+if ($env:RESULTS_BRANCH) { $resultsBranch = $env:RESULTS_BRANCH.Trim() }
+if ($resultsBranch -eq "results") { $resultsBranch = "results-" + $env:GITHUB_RUN_ID }
+L ("results branch: " + $resultsBranch)
 git init -q
 git config user.email "actions@github.com"
 git config user.name "client test"
-git checkout -q -b results
+git checkout -q -b $resultsBranch
 New-Item -ItemType Directory -Force -Path 'out' | Out-Null
 Copy-Item $rep 'out/report.txt' -Force
 Get-ChildItem $shotDir -File -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName ('out/' + $_.Name) -Force }
@@ -596,8 +600,8 @@ git add -A
 git commit -q -m ("client test " + (Get-Date -Format o))
 git remote add origin ("https://x-access-token:" + $env:GITHUB_TOKEN + "@github.com/" + $env:GITHUB_REPOSITORY + ".git")
 try {
-  git push -q -f origin results
-  L ("pushed results to https://github.com/" + $env:GITHUB_REPOSITORY + "/tree/results/out")
+  git push -q -f origin $resultsBranch
+  L ("pushed results to https://github.com/" + $env:GITHUB_REPOSITORY + "/tree/" + $resultsBranch + "/out")
 } catch { L ("branch publish skipped: " + $_.Exception.Message) }
 
 L "done"
