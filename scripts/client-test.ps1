@@ -168,6 +168,7 @@ if ($Mode -eq 'pack') {
   Shot "pack-after-probe"
 
   Step "pack: rebuild root"
+  $rebuilt = $false
   $work = "C:\packwork"
   if (Test-Path $work) { Remove-Item -Recurse -Force $work }
   New-Item -ItemType Directory -Force -Path $work | Out-Null
@@ -180,9 +181,13 @@ if ($Mode -eq 'pack') {
     Copy-Item $epk.FullName $work -Force
   }
   L ("work dir files=" + ((Get-ChildItem -File $work | ForEach-Object { $_.Name }) -join ","))
+  Push-Location $work
   $un = (& $pmlExe --parallel --nolog -u root 2>&1 | Out-String)
   L ("unpack rc=" + $LASTEXITCODE)
   ($un -split "`n" | Select-Object -Last 10) | ForEach-Object { L ("  unpack| " + $_) }
+  $tree = Get-ChildItem -Recurse $work -ErrorAction SilentlyContinue | Select-Object -First 25
+  L ("tree after unpack: " + (($tree | ForEach-Object { $_.FullName.Replace($work, '') }) -join " | "))
+  L ("files under work=" + (Get-ChildItem -Recurse -File $work -ErrorAction SilentlyContinue).Count)
   $siPath = Join-Path $work 'root\serverinfo.py'
   if (-not (Test-Path $siPath)) {
     $found = Get-ChildItem -Recurse -File $work -Filter 'serverinfo.py' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -198,6 +203,7 @@ if ($Mode -eq 'pack') {
   $pk = (& $pmlExe --parallel --nolog -p root 2>&1 | Out-String)
   L ("pack rc=" + $LASTEXITCODE)
   ($pk -split "`n" | Select-Object -Last 10) | ForEach-Object { L ("  pack| " + $_) }
+  Pop-Location
   $newEix = Join-Path $work 'root.eix'
   $newEpk = Join-Path $work 'root.epk'
   if ((Test-Path $newEix) -and (Test-Path $newEpk)) {
@@ -207,26 +213,17 @@ if ($Mode -eq 'pack') {
       Copy-Item $newEix (Join-Path $epk.DirectoryName 'root.eix') -Force
       Copy-Item $newEpk $epk.FullName -Force
       L "installed the rebuilt pair into the client pack"
+      $rebuilt = $true
     }
   } else { L "rebuild produced no root.eix/root.epk" }
 
-  Step "pack: launch the rebuilt client"
-  $exe2 = Get-ChildItem -Recurse -File $clientRoot -Include 'Metin2Release.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($exe2) {
-    L ("launching " + $exe2.FullName)
-    $p2 = Start-Process -FilePath $exe2.FullName -WorkingDirectory $exe2.DirectoryName -PassThru
-    Start-Sleep -Seconds 12
-    Shot "pack-launch-12s"
-    $p2.Refresh()
-    if ($p2.HasExited) { L ("rebuilt client exited code=" + $p2.ExitCode) } else { L ("rebuilt client running, window title='" + $p2.MainWindowTitle + "'") }
-    Start-Sleep -Seconds 8
-    Shot "pack-launch-20s"
-    $se2 = Get-ChildItem -Recurse -File $exe2.DirectoryName -Filter 'syserr*' -ErrorAction SilentlyContinue | Select-Object -First 2
-    foreach ($f in $se2) { L ("syserr: " + $f.FullName); Get-Content $f.FullName -ErrorAction SilentlyContinue | Select-Object -Last 15 | ForEach-Object { L ("  syserr| " + $_) } }
-  } else { L "Metin2Release.exe not found for the launch test" }
-
-  L "pack mode: done"
-  exit 0
+  if ($rebuilt) {
+    $RootEixUrl = ""
+    $RootEpkUrl = ""
+    $RootPairUrl = ""
+    $Mode = "login"
+    L "pack mode: pair rebuilt on the runner; continuing into the normal launch and login flow"
+  } else { L "pack mode: rebuild failed, stopping before launch"; exit 1 }
 }
 
 Step "inventory: layout"
