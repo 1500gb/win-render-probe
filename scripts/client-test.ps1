@@ -18,7 +18,8 @@ param(
   [int]$CharacterSlot = 0,
   [string]$Lang = "",
   [int]$Film = 0,
-  [int]$Mob = 0
+  [int]$Mob = 0,
+  [int]$Respawn = 0
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -66,6 +67,7 @@ if ($Mode -like '*|*') {
 if ($Mode -match '^(.*)/lang=([A-Za-z]{2})$') { $Lang = $Matches[2]; $Mode = $Matches[1] }
 if ($Mode -match '^lang[:=]([A-Za-z]{2})$') { $Lang = $Matches[1]; $Mode = 'lang' }
 if ($Mode -match '^(.*)/mob=1$') { $Mob = 1; $Mode = $Matches[1] }
+if ($Mode -match '^(.*)/respawn=1$') { $Respawn = 1; $Mode = $Matches[1] }
 if ($Mode -match '^(.*)/film=(\d)$') { $Film = [int]$Matches[2]; $Mode = $Matches[1] }
 if ($Lang) { L ("ui language requested: " + $Lang) }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
@@ -726,6 +728,19 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Start-Sleep -Seconds 10
   Shot "08-last"
   L ("hasExited after login attempt=" + $proc.HasExited)
+  if ($Respawn -eq 1) {
+    # The character stays dead between runs until someone answers the resurrection dialog:
+    # basics-5 filmed a corpse for a whole run because of it. The dialog's first option
+    # ("Burada yeniden başla", restart here) sits at 152,112 in the 1024x768 desktop.
+    L "respawn: clicking the restart-here option in case the character is dead"
+    [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+    Start-Sleep -Milliseconds 400
+    ClickAt 152 112
+    Start-Sleep -Seconds 3
+    Shot "08b-respawn"
+    Start-Sleep -Seconds 2
+    Shot "08c-respawn"
+  }
 
   # frame counter: grab a small patch of the client window in a tight loop and
   # count how many times its pixels change. The sampler runs far faster than the
