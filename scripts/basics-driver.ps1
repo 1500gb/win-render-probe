@@ -15,6 +15,7 @@ param(
   [string]$RootEixSha = "",
   [string]$RootEpkSha = "",
   [string]$ChatCommands = "",
+  [int]$CharacterSlot = 0,
   [string]$Steps = ""
 )
 $ErrorActionPreference = 'Stop'
@@ -26,8 +27,21 @@ New-Item -ItemType File -Force -Path $rep | Out-Null
 function L($s) { $s = [string]$s; Write-Host $s; Add-Content -Path $rep -Value $s -Encoding utf8 }
 function Step($s) { L ""; L ("=== " + $s + " ===") }
 function Mask($s) { return ([string]$s -replace '\b(?:\d{1,3}\.){3}\d{1,3}\b', '<addr>') }
+try { Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing } catch { }
+function Shot($name) {
+  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+  $p = Join-Path $shotDir ($name + ".png")
+  $bmp.Save($p, [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $bmp.Dispose()
+  L ("screenshot " + $p + " " + (Get-Item $p).Length)
+}
+
 
 if (-not $CfgJson -and $env:CFG) { $CfgJson = $env:CFG }
+if (-not $CharacterSlot -and $env:CHARACTER) { $CharacterSlot = [int]$env:CHARACTER }
 if ($CfgJson) {
   $c = $CfgJson | ConvertFrom-Json
   if ($c.ip) { $ServerIp = $c.ip }
@@ -131,6 +145,105 @@ if (-not (Test-Path $clientRoot)) {
 $all = Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue
 L ("extracted files=" + $all.Count + " bytes=" + ($all | Measure-Object Length -Sum).Sum)
 
+if ($Mode -eq 'pack') {
+  Step "pack probe"
+  $pml = Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $pml) { L "PackMakerLite.exe not found in the archive"; Shot "pack-nopml"; exit 0 }
+  L ("pml=" + $pml.FullName + " size=" + $pml.Length)
+  $epk = Get-ChildItem -Recurse -File $clientRoot -Filter 'root.epk' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($epk) { L ("root.epk=" + $epk.FullName + " size=" + $epk.Length + " dir=" + $epk.DirectoryName) }
+  $outF = Join-Path $env:RUNNER_TEMP 'pml_out.txt'
+  $errF = Join-Path $env:RUNNER_TEMP 'pml_err.txt'
+  foreach ($argline in @('', '/?', '-h')) {
+    Remove-Item $outF, $errF -ErrorAction SilentlyContinue
+    $tag = "args[" + $argline + "]"
+    try {
+      $p = Start-Process -FilePath $pml.FullName -ArgumentList $argline -WorkingDirectory $pml.DirectoryName -PassThru -WindowStyle Hidden -RedirectStandardOutput $outF -RedirectStandardError $errF
+      Start-Sleep -Seconds 8
+      if ($p.HasExited) { L ("pml " + $tag + " exited code=" + $p.ExitCode) }
+      else { $p.Refresh(); L ("pml " + $tag + " still running title='" + $p.MainWindowTitle + "'"); Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+    } catch { L ("pml " + $tag + " launch failed: " + $_.Exception.Message) }
+    if (Test-Path $outF) { Get-Content $outF -ErrorAction SilentlyContinue | Select-Object -First 40 | ForEach-Object { L ("  pml-out: " + $_) } }
+    if (Test-Path $errF) { Get-Content $errF -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { L ("  pml-err: " + $_) } }
+  }
+  Shot "pack-after-probe"
+
+  Step "pack: rebuild root"
+  $rebuilt = $false
+  $work = "C:\packwork"
+  if (Test-Path $work) { Remove-Item -Recurse -Force $work }
+  New-Item -ItemType Directory -Force -Path $work | Out-Null
+  Copy-Item $pml.FullName $work -Force
+  $pmlJson = Get-ChildItem -File $pml.DirectoryName -Filter 'PackMakerLite.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($pmlJson) { Copy-Item $pmlJson.FullName $work -Force; L ("pml json=" + $pmlJson.FullName) } else { L "no PackMakerLite.json beside PackMakerLite.exe" }
+  $pmlExe = Join-Path $work 'PackMakerLite.exe'
+  if ($epk) {
+    Copy-Item (Join-Path $epk.DirectoryName 'root.eix') $work -Force
+    Copy-Item $epk.FullName $work -Force
+  }
+  L ("work dir files=" + ((Get-ChildItem -File $work | ForEach-Object { $_.Name }) -join ","))
+  Push-Location $work
+  $un = (& $pmlExe --parallel --nolog -u root 2>&1 | Out-String)
+  L ("unpack rc=" + $LASTEXITCODE)
+  ($un -split "`n" | Select-Object -Last 10) | ForEach-Object { L ("  unpack| " + $_) }
+  $tree = Get-ChildItem -Recurse $work -ErrorAction SilentlyContinue | Select-Object -First 25
+  L ("tree after unpack: " + (($tree | ForEach-Object { $_.FullName.Replace($work, '') }) -join " | "))
+  L ("files under work=" + (Get-ChildItem -Recurse -File $work -ErrorAction SilentlyContinue).Count)
+  $siPath = Join-Path $work 'root\serverinfo.py'
+  if (-not (Test-Path $siPath)) {
+    $found = Get-ChildItem -Recurse -File $work -Filter 'serverinfo.py' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($found) { $siPath = $found.FullName }
+  }
+  if (Test-Path $siPath) {
+    L ("packed serverinfo.py=" + $siPath + " size=" + (Get-Item $siPath).Length)
+    Get-Content $siPath | ForEach-Object { L ("  si| " + (Mask $_)) }
+    $orig = Get-Content $siPath -Raw
+    $new = [regex]::Replace($orig, '\b(?:\d{1,3}\.){3}\d{1,3}\b', $ServerIp)
+    if ($new -ne $orig) { Set-Content -Path $siPath -Value $new -Encoding ascii -NoNewline; L "rewrote every IPv4 literal in the packed serverinfo.py" } else { L "no IPv4 literal found in the packed serverinfo.py" }
+    # the dungeon lives on channel 99 (game port 12901) and the client's channel list
+    # only knows CH1-CH4, so a channel switch for map 353 has nowhere to go and the
+    # client bounces to the login screen. Append the entry the list is missing.
+    $chanBlock = @'
+SERVER01_CHANNEL_DICT[5] = {
+	"key" : 15,
+	"name" : "CH99  ",
+	"ip" : "__IP__",
+	"tcp_port" : 12901,
+	"udp_port" : 12901,
+	"state" : STATE_NONE,
+	'count' : 0,
+}
+'@
+    $chanBlock = $chanBlock.Replace('__IP__', $ServerIp)
+    Add-Content -Path $siPath -Value $chanBlock -Encoding ascii
+    L "appended a channel 99 entry (12901) to the packed serverinfo.py"
+  } else { L "packed serverinfo.py not found after unpack" }
+  $pk = (& $pmlExe --parallel --nolog -p root 2>&1 | Out-String)
+  L ("pack rc=" + $LASTEXITCODE)
+  ($pk -split "`n" | Select-Object -Last 10) | ForEach-Object { L ("  pack| " + $_) }
+  Pop-Location
+  $newEix = Join-Path $work 'root.eix'
+  $newEpk = Join-Path $work 'root.epk'
+  if ((Test-Path $newEix) -and (Test-Path $newEpk)) {
+    L ("rebuilt pair: root.eix=" + (Get-Item $newEix).Length + " root.epk=" + (Get-Item $newEpk).Length)
+    L ("rebuilt sha eix=" + (Get-FileHash $newEix -Algorithm SHA256).Hash.Substring(0,16) + " epk=" + (Get-FileHash $newEpk -Algorithm SHA256).Hash.Substring(0,16))
+    if ($epk) {
+      Copy-Item $newEix (Join-Path $epk.DirectoryName 'root.eix') -Force
+      Copy-Item $newEpk $epk.FullName -Force
+      L "installed the rebuilt pair into the client pack"
+      $rebuilt = $true
+    }
+  } else { L "rebuild produced no root.eix/root.epk" }
+
+  if ($rebuilt) {
+    $RootEixUrl = ""
+    $RootEpkUrl = ""
+    $RootPairUrl = ""
+    $Mode = "login"
+    L "pack mode: pair rebuilt on the runner; continuing into the normal launch and login flow"
+  } else { L "pack mode: rebuild failed, stopping before launch"; exit 1 }
+}
+
 Step "inventory: layout"
 Get-ChildItem $clientRoot | ForEach-Object { L ($(if ($_.PSIsContainer) {"DIR  "} else {"FILE "}) + $_.Name + $(if ($_.PSIsContainer) {""} else {" " + $_.Length})) }
 $gameDir = Get-ChildItem -Recurse -Directory $clientRoot | Where-Object { $_.Name -match '^(full_client|game|Client)$' } | Select-Object -First 1
@@ -193,16 +306,6 @@ if ([Disp]::EnumDisplaySettings($null, -1, [ref]$target) -ne 0) {
 } else { L "could not read current display mode" }
 Start-Sleep -Seconds 2
 
-function Shot($name) {
-  $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
-  $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-  $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
-  $p = Join-Path $shotDir ($name + ".png")
-  $bmp.Save($p, [System.Drawing.Imaging.ImageFormat]::Png)
-  $g.Dispose(); $bmp.Dispose()
-  L ("screenshot " + $p + " " + (Get-Item $p).Length)
-}
 
 Step "server address file"
 $si = Get-ChildItem -Recurse -File $clientRoot -Filter 'serverinfo.py' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -339,6 +442,17 @@ L ("main window handle=" + $hwnd)
 Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | ForEach-Object { L ("window title='" + $_.MainWindowTitle + "' responding=" + $_.Responding) }
 Start-Sleep -Seconds 6
 Shot "01-after-launch"
+# the client's own error log: a pack pair from another build shows up here, not in any exit code
+$syserr = Get-ChildItem -Recurse -File $workdir -Filter 'syserr*' -ErrorAction SilentlyContinue | Select-Object -First 3
+if ($syserr) {
+  foreach ($se in $syserr) {
+    L ("syserr: " + $se.FullName + " size=" + $se.Length)
+    Get-Content $se.FullName -ErrorAction SilentlyContinue | Select-Object -Last 25 | ForEach-Object { L ("  syserr| " + $_) }
+  }
+  $allErr = (($syserr | ForEach-Object { Get-Content $_.FullName -ErrorAction SilentlyContinue }) -join "`n")
+  if ($allErr -match 'LZObject') { L "DIAGNOSIS: LZObject: key incorrect - the pack pair does not match this client build (not a login or server problem)" }
+  if ($allErr -match 'RunMain Error') { L "DIAGNOSIS: RunMain Error - the client gave up during startup" }
+} else { L "no syserr file found next to the client" }
 
 Add-Type @"
 using System;
@@ -480,6 +594,15 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Shot "05b-connecting-6s"
   Start-Sleep -Seconds 4
   Shot "05c-connecting-10s"
+  # character select: slot 1 is what Enter already picks. Other slots need the
+  # select screen's own coordinates, which are only known once a run has reached it
+  # and a frame has been measured - never guessed.
+  $slotXY = @{ 2 = @(0,0); 3 = @(0,0); 4 = @(0,0) }
+  if ($CharacterSlot -gt 1) {
+    $xy = $slotXY[$CharacterSlot]
+    if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
+    else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
+  }
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
