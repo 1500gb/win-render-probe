@@ -1,0 +1,59 @@
+name: client test
+
+# Owsap 6.4.2 client on a GitHub-hosted Windows runner: pull the client, put the
+# test-server pack pair in, log in as the game account, and take screenshots.
+# All the logic lives in scripts/client-test.ps1 so it can be fixed without
+# touching this file.
+#
+# Every address, port, account and the pack-pair URL come from one repository
+# secret (CFG, a JSON object). Nothing here carries them, and the script masks
+# any address before it logs a line. No client file is ever committed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      client_url:
+        description: "Direct URL of the client archive (.7z) or its download page"
+        required: true
+        default: "https://dosya.co/o02ushy7cu6x/owsap-6-4-2.7z.html"
+      mode:
+        description: "recon, run or login"
+        required: false
+        default: "login"
+      sample_seconds:
+        required: false
+        default: "60"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: client-test
+  cancel-in-progress: false
+
+jobs:
+  client:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: client test
+        shell: pwsh
+        env:
+          CFG: ${{ secrets.CFG }}
+          IN_URL: ${{ inputs.client_url }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_SECONDS: ${{ inputs.sample_seconds }}
+        run: |
+          if (-not $env:CFG) { throw "secret CFG is not set" }
+          $c = $env:CFG | ConvertFrom-Json
+          ./scripts/client-test.ps1 -ClientUrl $env:IN_URL -Mode $env:IN_MODE -ServerIp $c.ip -LoginPort $c.login_port -GamePort $c.game_port -AccountId $c.account -AccountPw $c.password -RootPairUrl $c.root_url -RootEixSha $c.eix_sha -RootEpkSha $c.epk_sha -SampleSeconds ([int]$env:IN_SECONDS)
+      - name: keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-evidence
+          path: |
+            ${{ runner.temp }}/report.txt
+            ${{ runner.temp }}/shots
+          if-no-files-found: warn
