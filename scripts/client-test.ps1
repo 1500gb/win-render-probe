@@ -199,6 +199,23 @@ if ($Mode -eq 'pack') {
     $orig = Get-Content $siPath -Raw
     $new = [regex]::Replace($orig, '\b(?:\d{1,3}\.){3}\d{1,3}\b', $ServerIp)
     if ($new -ne $orig) { Set-Content -Path $siPath -Value $new -Encoding ascii -NoNewline; L "rewrote every IPv4 literal in the packed serverinfo.py" } else { L "no IPv4 literal found in the packed serverinfo.py" }
+    # the dungeon lives on channel 99 (game port 12901) and the client's channel list
+    # only knows CH1-CH4, so a channel switch for map 353 has nowhere to go and the
+    # client bounces to the login screen. Append the entry the list is missing.
+    $chanBlock = @'
+SERVER01_CHANNEL_DICT[5] = {
+	"key" : 15,
+	"name" : "CH99  ",
+	"ip" : "__IP__",
+	"tcp_port" : 12901,
+	"udp_port" : 12901,
+	"state" : STATE_NONE,
+	'count' : 0,
+}
+'@
+    $chanBlock = $chanBlock.Replace('__IP__', $ServerIp)
+    Add-Content -Path $siPath -Value $chanBlock -Encoding ascii
+    L "appended a channel 99 entry (12901) to the packed serverinfo.py"
   } else { L "packed serverinfo.py not found after unpack" }
   $pk = (& $pmlExe --parallel --nolog -p root 2>&1 | Out-String)
   L ("pack rc=" + $LASTEXITCODE)
