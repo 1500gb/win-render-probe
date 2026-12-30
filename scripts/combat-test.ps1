@@ -691,10 +691,14 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     # if the client reset to the login window, typing a command lands in the login box
     # and the client answers with its own "ID not entered" dialog. Check the game socket
     # first and refuse to type into a login screen.
+    # Was filtered on the configured game port, so a client that entered the world on any
+    # other channel looked like "reset to login" and every command was skipped. Any
+    # established socket to the server that is not the login port counts as the world.
     $worldUp = $true
     try {
-      $conn2 = Get-NetTCPConnection -OwningProcess $proc.Id -State Established -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -eq [int]$GamePort }
-      if (-not $conn2) { $worldUp = $false }
+      $conn2 = @(Get-NetTCPConnection -OwningProcess $proc.Id -ErrorAction SilentlyContinue | Where-Object { $_.RemoteAddress -eq $ServerIp -and $_.RemotePort -ne [int]$LoginPort })
+      if ($conn2.Count -eq 0) { $worldUp = $false }
+      foreach ($sk in $conn2) { L ("world socket: remote_port=" + $sk.RemotePort + " offset_from_login=" + ([int]$sk.RemotePort - [int]$LoginPort) + " state=" + $sk.State) }
     } catch { }
     if (-not $worldUp) { L "client is not connected to the game port (it reset to login) - not typing chat commands into the login box" }
     $n = 0
@@ -730,10 +734,11 @@ Step "actions"
 # socket first, record it, and stop the step list rather than pretending to test.
 $worldUp = $true
 try {
-  $connW = Get-NetTCPConnection -OwningProcess $proc.Id -State Established -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -eq [int]$GamePort }
-  if (-not $connW) { $worldUp = $false }
+  $connW = @(Get-NetTCPConnection -OwningProcess $proc.Id -ErrorAction SilentlyContinue | Where-Object { $_.RemoteAddress -eq $ServerIp -and $_.RemotePort -ne [int]$LoginPort })
+  if ($connW.Count -eq 0) { $worldUp = $false }
+  foreach ($sk in $connW) { L ("world socket: remote_port=" + $sk.RemotePort + " offset_from_login=" + ([int]$sk.RemotePort - [int]$LoginPort) + " state=" + $sk.State) }
 } catch { }
-L ("world socket established=" + $worldUp + " (game port offset from login=" + ([int]$GamePort - [int]$LoginPort) + ")")
+L ("world socket established=" + $worldUp + " (configured game port offset=" + ([int]$GamePort - [int]$LoginPort) + ")")
 if (-not $worldUp) {
   Shot "s00-not-in-world"
   L "NOT IN WORLD: the client has no established connection to the game port, so the step list was not run"
