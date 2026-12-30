@@ -807,7 +807,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       Start-Sleep -Milliseconds 300
       # keys only reach the client when it has the foreground, and an open chat line eats
       # them: click inside the game area and clear the line first.
-      ClickAt 403 354
+      ClickAt 300 15
       [Kbd]::Key(0x1B)
       Start-Sleep -Milliseconds 250
       [Kbd]::Key(0x0D)
@@ -863,7 +863,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       [Win]::mouse_event(0x0010, 0, 0, 0, [IntPtr]::Zero)
       Start-Sleep -Milliseconds 400
       L ("film: attacking with space (" + $hitCount + " swings)")
-      ClickAt 403 354
+      ClickAt 300 15
       [Kbd]::Key(0x1B)
       Start-Sleep -Milliseconds 250
       for ($i = 1; $i -le $hitCount; $i++) {
