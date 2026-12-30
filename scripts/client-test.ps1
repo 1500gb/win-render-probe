@@ -65,8 +65,8 @@ if ($Mode -like '*|*') {
 }
 if ($Mode -match '^(.*)/lang=([A-Za-z]{2})$') { $Lang = $Matches[2]; $Mode = $Matches[1] }
 if ($Mode -match '^lang[:=]([A-Za-z]{2})$') { $Lang = $Matches[1]; $Mode = 'lang' }
-if ($Mode -match '^(.*)/film=(\d)$') { $Film = [int]$Matches[2]; $Mode = $Matches[1] }
 if ($Mode -match '^(.*)/mob=1$') { $Mob = 1; $Mode = $Matches[1] }
+if ($Mode -match '^(.*)/film=(\d)$') { $Film = [int]$Matches[2]; $Mode = $Matches[1] }
 if ($Lang) { L ("ui language requested: " + $Lang) }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
