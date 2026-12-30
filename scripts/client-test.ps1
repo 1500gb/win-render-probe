@@ -364,6 +364,17 @@ L ("main window handle=" + $hwnd)
 Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | ForEach-Object { L ("window title='" + $_.MainWindowTitle + "' responding=" + $_.Responding) }
 Start-Sleep -Seconds 6
 Shot "01-after-launch"
+# the client's own error log: a pack pair from another build shows up here, not in any exit code
+$syserr = Get-ChildItem -Recurse -File $workdir -Filter 'syserr*' -ErrorAction SilentlyContinue | Select-Object -First 3
+if ($syserr) {
+  foreach ($se in $syserr) {
+    L ("syserr: " + $se.FullName + " size=" + $se.Length)
+    Get-Content $se.FullName -ErrorAction SilentlyContinue | Select-Object -Last 25 | ForEach-Object { L ("  syserr| " + $_) }
+  }
+  $allErr = (($syserr | ForEach-Object { Get-Content $_.FullName -ErrorAction SilentlyContinue }) -join "`n")
+  if ($allErr -match 'LZObject') { L "DIAGNOSIS: LZObject: key incorrect - the pack pair does not match this client build (not a login or server problem)" }
+  if ($allErr -match 'RunMain Error') { L "DIAGNOSIS: RunMain Error - the client gave up during startup" }
+} else { L "no syserr file found next to the client" }
 
 Add-Type @"
 using System;
