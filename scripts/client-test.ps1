@@ -144,7 +144,7 @@ if (-not (Test-Path $clientRoot)) {
 $all = Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue
 L ("extracted files=" + $all.Count + " bytes=" + ($all | Measure-Object Length -Sum).Sum)
 
-if ($Mode -eq 'pack') {
+if ($Mode -eq 'pack' -or $Mode -eq 'login') {
   Step "pack probe"
   $pml = Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $pml) { L "PackMakerLite.exe not found in the archive"; Shot "pack-nopml"; exit 0 }
@@ -153,7 +153,9 @@ if ($Mode -eq 'pack') {
   if ($epk) { L ("root.epk=" + $epk.FullName + " size=" + $epk.Length + " dir=" + $epk.DirectoryName) }
   $outF = Join-Path $env:RUNNER_TEMP 'pml_out.txt'
   $errF = Join-Path $env:RUNNER_TEMP 'pml_err.txt'
-  foreach ($argline in @('', '/?', '-h')) {
+  $probeArgs = @()
+  if ($Mode -eq 'pack') { $probeArgs = @('', '/?', '-h') }
+  foreach ($argline in $probeArgs) {
     Remove-Item $outF, $errF -ErrorAction SilentlyContinue
     $tag = "args[" + $argline + "]"
     try {
