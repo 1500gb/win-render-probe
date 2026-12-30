@@ -17,7 +17,8 @@ param(
   [string]$ChatCommands = "",
   [int]$CharacterSlot = 0,
   [string]$Lang = "",
-  [int]$Film = 0
+  [int]$Film = 0,
+  [int]$Mob = 0
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -64,7 +65,8 @@ if ($Mode -like '*|*') {
 }
 if ($Mode -match '^(.*)/lang=([A-Za-z]{2})$') { $Lang = $Matches[2]; $Mode = $Matches[1] }
 if ($Mode -match '^lang[:=]([A-Za-z]{2})$') { $Lang = $Matches[1]; $Mode = 'lang' }
-if ($Mode -match '^(.*)/film=1$') { $Film = 1; $Mode = $Matches[1] }
+if ($Mode -match '^(.*)/film=(\d)$') { $Film = [int]$Matches[2]; $Mode = $Matches[1] }
+if ($Mode -match '^(.*)/mob=1$') { $Mob = 1; $Mode = $Matches[1] }
 if ($Lang) { L ("ui language requested: " + $Lang) }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
@@ -149,6 +151,40 @@ if (-not (Test-Path $clientRoot)) {
 } else { L "already extracted" }
 $all = Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue
 L ("extracted files=" + $all.Count + " bytes=" + ($all | Measure-Object Length -Sum).Sum)
+
+if ($Mob -eq 1) {
+  # The server spawns with /mob <vnum-or-name> [count]. Rather than guess a vnum from
+  # memory, read the archive's own mob table and pick a plain low-level mob from it.
+  Step "mob data"
+  $mn = Get-ChildItem -Recurse -File $clientRoot -Filter 'mob_names.txt' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($mn) {
+    L ("mob_names.txt=" + $mn.FullName.Replace($clientRoot,'') + " " + $mn.Length)
+    $lines = @(Get-Content $mn.FullName -TotalCount 6000 -ErrorAction SilentlyContinue | Where-Object { $_.Trim() })
+    L ("mob table lines=" + $lines.Count)
+    foreach ($l in ($lines | Select-Object -First 6)) { L ("mob| " + $l) }
+    $pickName = ""; $pickVnum = ""
+    foreach ($want in @('Wolf','WildDog','Boar','Ork','Skeleton','Slime','Dog','Wolfman','OrkWarrior')) {
+      foreach ($l in $lines) {
+        $f = $l -split "`t|,|;"
+        if ($f.Count -ge 2) {
+          if ($f[1].Trim() -eq $want) { $pickVnum = $f[0].Trim(); $pickName = $f[1].Trim(); break }
+        }
+      }
+      if ($pickName) { break }
+    }
+    if (-not $pickName) {
+      $l = $lines | Select-Object -First 1
+      $f = $l -split "`t|,|;"
+      if ($f.Count -ge 2) { $pickVnum = $f[0].Trim(); $pickName = $f[1].Trim() }
+      L ("mob pick fallback: " + $l)
+    }
+    L ("mob pick: vnum=" + $pickVnum + " name=" + $pickName)
+    if ($pickName) {
+      $ChatCommands = "/level 95;/mob " + $pickName + " 8;/mob " + $pickVnum + " 8"
+      L ("chat commands from mob data: " + $ChatCommands)
+    }
+  } else { L "mob_names.txt not found in the archive" }
+}
 
 if ($Mode -eq 'pack' -or $Mode -eq 'login') {
   Step "pack probe"
