@@ -62,12 +62,6 @@ if ($Mode -like '*|*') {
   if ($parts.Count -gt 1) { $ChatCommands = ($parts[1..($parts.Count - 1)] -join ';') }
 }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
-if ($Mode -eq 'login') {
-  # The current client build ships a root pair that points at the vendor, so every
-  # run rebuilds the pair on the runner first; pack mode continues into login.
-  $Mode = 'pack'
-  L "items: mode login -> pack (rebuild the root pair, then log in)"
-}
 
 $clientRoot = "C:\client"
 
@@ -151,7 +145,7 @@ if (-not (Test-Path $clientRoot)) {
 $all = Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue
 L ("extracted files=" + $all.Count + " bytes=" + ($all | Measure-Object Length -Sum).Sum)
 
-if ($Mode -eq 'pack') {
+if ($Mode -eq 'pack' -or $Mode -eq 'login') {
   Step "pack probe"
   $pml = Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $pml) { L "PackMakerLite.exe not found in the archive"; Shot "pack-nopml"; exit 0 }
@@ -160,7 +154,9 @@ if ($Mode -eq 'pack') {
   if ($epk) { L ("root.epk=" + $epk.FullName + " size=" + $epk.Length + " dir=" + $epk.DirectoryName) }
   $outF = Join-Path $env:RUNNER_TEMP 'pml_out.txt'
   $errF = Join-Path $env:RUNNER_TEMP 'pml_err.txt'
-  foreach ($argline in @('', '/?', '-h')) {
+  $probeArgs = @()
+  if ($Mode -eq 'pack') { $probeArgs = @('', '/?', '-h') }
+  foreach ($argline in $probeArgs) {
     Remove-Item $outF, $errF -ErrorAction SilentlyContinue
     $tag = "args[" + $argline + "]"
     try {
@@ -512,7 +508,6 @@ function ClickAt([int]$x, [int]$y) {
   [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
   Start-Sleep -Milliseconds 250
 }
-
 function RightClickAt([int]$x, [int]$y) {
   [Win]::SetCursorPos($x, $y) | Out-Null
   Start-Sleep -Milliseconds 150
@@ -579,16 +574,21 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   ClickAt 517 519
   Start-Sleep -Seconds 6
   Shot "03a-after-server-ok"
+  # one click, then keyboard only: in loginwindow.py the ID field's Return moves focus
+  # to the password field and the password's Return fires Login. Fewer blind clicks,
+  # and no way to press "connect" with an empty field (which is what the client's own
+  # "ID not entered" dialog was reporting).
   ClickAt 405 249
-  Start-Sleep -Milliseconds 600
+  Start-Sleep -Milliseconds 900
   [Kbd]::Type($AccountId)
   Start-Sleep -Milliseconds 500
-  ClickAt 405 284
-  Start-Sleep -Milliseconds 600
+  [Kbd]::Key(0x0D)
+  Start-Sleep -Milliseconds 700
   [Kbd]::Type($AccountPw)
   Start-Sleep -Milliseconds 500
   Shot "04-typed-credentials"
-  ClickAt 369 309
+  [Kbd]::Key(0x0D)
+  Start-Sleep -Milliseconds 800
   Start-Sleep -Seconds 2
   try {
     $conns = Get-NetTCPConnection -OwningProcess $proc.Id -ErrorAction SilentlyContinue | Where-Object { $_.RemoteAddress -ne '0.0.0.0' }
