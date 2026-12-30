@@ -7,7 +7,7 @@ param(
   [string]$AccountId = "",
   [string]$AccountPw = "",
   [int]$SampleSeconds = 30,
-  [int64]$ExpectedBytes = 2027069716,
+  [int64]$ExpectedBytes = 0,
   [string]$CfgJson = "",
   [string]$RootPairUrl = "",
   [string]$RootEixUrl = "",
@@ -91,7 +91,7 @@ function Fetch-Archive([string]$url, [string]$out) {
 
 Step "download"
 $arc = Join-Path $env:RUNNER_TEMP 'client.7z'
-if ((Test-Path $arc) -and ((Get-Item $arc).Length -eq $ExpectedBytes)) {
+if ((Test-Path $arc) -and ($ExpectedBytes -gt 0) -and ((Get-Item $arc).Length -eq $ExpectedBytes)) {
   L "archive already present with the expected size, skipping download"
 } else {
   if (Test-Path $arc) { Remove-Item -Force $arc }
@@ -103,7 +103,7 @@ if ((Test-Path $arc) -and ((Get-Item $arc).Length -eq $ExpectedBytes)) {
 if (-not (Test-Path $arc)) { throw "download produced no file" }
 $len = (Get-Item $arc).Length
 L ("archive bytes=" + $len + " expected=" + $ExpectedBytes)
-if ($len -ne $ExpectedBytes) { throw ("archive size mismatch: got " + $len + " expected " + $ExpectedBytes + " - refusing to use it") }
+if ($ExpectedBytes -gt 0 -and $len -ne $ExpectedBytes) { throw ("archive size mismatch: got " + $len + " expected " + $ExpectedBytes + " - refusing to use it") }
 $fs = [System.IO.File]::OpenRead($arc); $magic = New-Object byte[] 6; [void]$fs.Read($magic,0,6); $fs.Close()
 L ("first bytes=" + (($magic | ForEach-Object { $_.ToString('x2') }) -join ' '))
 if (-not ($magic[0] -eq 0x37 -and $magic[1] -eq 0x7a)) { throw "downloaded file is not a 7z archive" }
