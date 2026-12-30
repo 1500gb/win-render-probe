@@ -834,12 +834,20 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       Shot "film-00-start"
       $walkCount = 8; $walkGap = 200; $hitCount = 6
       if ($Film -eq 2) { $walkCount = 40; $walkGap = 320; $hitCount = 10 }
-      if ($Film -ge 3) { $walkCount = 60; $walkGap = 350; $hitCount = 10 }
+      if ($Film -eq 3) { $walkCount = 60; $walkGap = 350; $hitCount = 10 }
+      if ($Film -ge 4) { $walkCount = 50; $walkGap = 320; $hitCount = 10 }
       L ("film: walking forward with the left button held (" + $walkCount + " frames)")
       [Win]::SetCursorPos(400, 300) | Out-Null
       Start-Sleep -Milliseconds 250
       [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero)
-      for ($i = 1; $i -le $walkCount; $i++) { Start-Sleep -Milliseconds $walkGap; Shot ("film-01-walk-" + ("{0:d2}" -f $i)) }
+      # holding the button only walks the character to the cursor, and the cursor sits
+      # right in front of it - that is why film=3 barely moved. film=4 re-clicks a point
+      # far up the screen every other frame so the character keeps walking.
+      for ($i = 1; $i -le $walkCount; $i++) {
+        if ($Film -ge 4 -and ($i % 2 -eq 1)) { ClickAt 400 160 }
+        Start-Sleep -Milliseconds $walkGap
+        Shot ("film-01-walk-" + ("{0:d2}" -f $i))
+      }
       [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
       Start-Sleep -Milliseconds 400
       L "film: swinging the camera with the right button held"
