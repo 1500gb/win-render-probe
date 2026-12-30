@@ -41,7 +41,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: client-test-${{ inputs.tester }}
+  # every run logs in as the same character (agent1), so runs must never overlap:
+  # one shared group, whatever the tester. Evidence stays separate via results_branch.
+  group: client-test
   cancel-in-progress: false
 
 jobs:
@@ -61,7 +63,7 @@ jobs:
           RESULTS_BRANCH: ${{ inputs.results_branch || format('results-{0}', inputs.tester) }}
         run: |
           if (-not $env:CFG) { throw "secret CFG is not set" }
-          ./scripts/client-test.ps1 -ClientUrl $env:IN_URL -Mode $env:IN_MODE -ChatCommands $env:IN_COMMANDS -SampleSeconds ([int]$env:IN_SECONDS)
+          ./scripts/client-test.ps1 -ClientUrl $env:IN_URL -Mode $env:IN_MODE -CfgJson $env:CFG -ChatCommands $env:IN_COMMANDS -SampleSeconds ([int]$env:IN_SECONDS)
       - name: keep the evidence
         if: always()
         uses: actions/upload-artifact@v4
