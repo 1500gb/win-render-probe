@@ -62,6 +62,7 @@ if ($Mode -like '*|*') {
   if ($parts.Count -gt 1) { $ChatCommands = ($parts[1..($parts.Count - 1)] -join ';') }
 }
 if ($Mode -match '^(.*)/lang=([A-Za-z]{2})$') { $Lang = $Matches[2]; $Mode = $Matches[1] }
+if ($Mode -match '^lang[:=]([A-Za-z]{2})$') { $Lang = $Matches[1]; $Mode = 'lang' }
 if ($Lang) { L ("ui language requested: " + $Lang) }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
@@ -531,9 +532,16 @@ Start-Sleep -Seconds 6
 Shot "01-after-launch"
 if ($Lang -ne "") {
   Start-Sleep -Seconds 4
-  Shot "01b-login-lang"
-  Start-Sleep -Seconds 3
+  Shot "01b-login-lang-dialog"
+  # the client boots into the server-select dialog. Its OK button is where the Turkish
+  # build has it only while the UI is Turkish: the Arabic layout mirrors the dialog and
+  # puts it on the left, so a 517,519 click hits nothing and the dialog stays open.
+  L "closing the server-select dialog with the mirrored (Arabic) OK button at 293,520"
+  ClickAt 293 520
+  Start-Sleep -Seconds 4
   Shot "01c-login-lang"
+  Start-Sleep -Seconds 2
+  Shot "01d-login-lang"
 }
 # the client's own error log: a pack pair from another build shows up here, not in any exit code
 $syserr = Get-ChildItem -Recurse -File $workdir -Filter 'syserr*' -ErrorAction SilentlyContinue | Select-Object -First 3
