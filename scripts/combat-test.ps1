@@ -732,6 +732,11 @@ foreach ($a in ($Steps -split ';')) {
   if ($proc.HasExited) { L ("client exited before step " + $a); break }
   [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
   Start-Sleep -Milliseconds 250
+  # keyboard focus: click the window's title bar (chrome, not the game area) so the
+  # next keystroke reaches the client. No Esc here on purpose - in this client Esc with
+  # no chat line open raises the system menu, which would swallow the following click.
+  ClickAt 300 15
+  Start-Sleep -Milliseconds 250
   $tag = ("s{0:d2}" -f $stepIdx)
   if ($a -like 'cmd:*') {
     $c = $a.Substring(4).Trim()
