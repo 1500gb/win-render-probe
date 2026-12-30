@@ -70,6 +70,14 @@ if ($Mode -match '^lang[:=]([A-Za-z]{2})$') { $Lang = $Matches[1]; $Mode = 'lang
 if ($Mode -match '^(.*)/mob=1$') { $Mob = 1; $Mode = $Matches[1] }
 if ($Mode -match '^(.*)/respawn=1$') { $Respawn = 1; $Mode = $Matches[1] }
 if ($Mode -match '^(.*)/film=(\d)$') { $Film = [int]$Matches[2]; $Mode = $Matches[1] }
+# A lang:xx token in the step list selects the client UI language before launch. The
+# combat workflow passes -Mode login with no way to add a locale, so the step list is
+# the only channel a dispatch has; the token is removed from the steps themselves.
+if (-not $Lang -and $Steps -match '(?:^|;)\s*lang:([A-Za-z]{2})\s*(?:;|$)') {
+  $Lang = $Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*lang:[A-Za-z]{2}\s*(?=;|$)', '').Trim(';')
+  L ("ui language from steps: " + $Lang + " | steps now: " + $Steps.Substring(0,[Math]::Min(120,$Steps.Length)))
+}
 if ($Lang) { L ("ui language requested: " + $Lang) }
 if ($Steps -and $Respawn -eq 0 -and $Mode -eq 'login') { $Respawn = 1; L "combat driver: respawn=1 forced, the character may be dead between runs" }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
