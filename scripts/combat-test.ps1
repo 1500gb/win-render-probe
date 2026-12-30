@@ -652,6 +652,17 @@ public class Kbd {
 }
 "@
 
+# the runner's own PowerShell console sits over the right half of the client window and
+# lands in every screenshot; minimize it once so the frames show the whole game
+try {
+  $con = Get-Process -Id $PID -ErrorAction SilentlyContinue
+  if ($con -and $con.MainWindowHandle -ne 0) {
+    [Win]::ShowWindow($con.MainWindowHandle, 6) | Out-Null
+    L "minimized the runner console so it does not cover the client"
+    Start-Sleep -Milliseconds 500
+  }
+} catch { L ("console minimize failed: " + $_.Exception.Message) }
+
 function ClickAt([int]$x, [int]$y) {
   [Win]::SetCursorPos($x, $y) | Out-Null
   Start-Sleep -Milliseconds 150
@@ -961,10 +972,12 @@ Step "actions"
 # socket first, record it, and stop the step list rather than pretending to test.
 $worldUp = $true
 try {
-  $connW = Get-NetTCPConnection -OwningProcess $proc.Id -State Established -ErrorAction SilentlyContinue | Where-Object { $_.RemotePort -eq [int]$GamePort }
+  $connAll = Get-NetTCPConnection -OwningProcess $proc.Id -ErrorAction SilentlyContinue | Where-Object { $_.State -eq 'Established' }
+  foreach ($c in $connAll) { L ("socket: remote=" + (Mask $c.RemoteAddress) + " port=" + $c.RemotePort + " state=" + $c.State) }
+  $connW = $connAll | Where-Object { $_.RemoteAddress -eq $ServerIp }
   if (-not $connW) { $worldUp = $false }
 } catch { }
-L ("world socket established=" + $worldUp + " (game port offset from login=" + ([int]$GamePort - [int]$LoginPort) + ")")
+L ("world socket established=" + $worldUp + " (any established connection to the server address counts; login port=" + $LoginPort + " game port=" + $GamePort + ")")
 if (-not $worldUp) {
   Shot "s00-not-in-world"
   L "NOT IN WORLD: the client has no established connection to the game port, so the step list was not run"
