@@ -890,7 +890,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       } elseif ($kind -eq 'type') {
         [Kbd]::Type($arg)
         L ($tag + " type '" + $arg + "'")
-      } elseif ($kind -eq 'lclick' -or $kind -eq 'rclick' -or $kind -eq 'dclick' -or $kind -eq 'rhold' -or $kind -eq 'skclick') {
+      } elseif ($kind -eq 'lclick' -or $kind -eq 'rclick' -or $kind -eq 'dclick' -or $kind -eq 'rhold' -or $kind -eq 'skclick' -or $kind -eq 'skhold' -or $kind -eq 'skdrag') {
         $nums = $arg.Split(',')
         $x = [int]$nums[0]; $y = [int]$nums[1]
         if ($kind -eq 'lclick') { ClickAt $x $y }
