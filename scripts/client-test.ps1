@@ -366,6 +366,21 @@ if ($Lang -ne "") {
   Set-Content -Path $lc -Value $line -NoNewline -Encoding ASCII
   L ("loca.cfg after: " + (Get-Content $lc -Raw).Trim())
 }
+Step "config: snow off"
+# The client ships SNOW_MODE_ON 1 and SNOW_TEXTURE_MODE 1 in metin2.cfg, so every map
+# gets snow textures - Yongan renders as a white field with a green minimap on top, which
+# is a config default, not a missing asset. Turn both off before launch so the frames show
+# the real ground; the report records what the values were.
+$snowCfg = Join-Path $gameDir.FullName 'metin2.cfg'
+if (Test-Path $snowCfg) {
+  $sraw = Get-Content $snowCfg -Raw
+  L ("metin2.cfg snow before: " + ((($sraw -split "`n") | Where-Object { $_ -match 'SNOW' }) -join ' | '))
+  $sraw = $sraw -replace '(?m)^\s*SNOW_MODE_ON\s+\d+', 'SNOW_MODE_ON 0'
+  $sraw = $sraw -replace '(?m)^\s*SNOW_TEXTURE_MODE\s+\d+', 'SNOW_TEXTURE_MODE 0'
+  Set-Content -Path $snowCfg -Value $sraw -NoNewline
+  L ("metin2.cfg snow after: " + ((($sraw -split "`n") | Where-Object { $_ -match 'SNOW' }) -join ' | '))
+} else { L "metin2.cfg not found next to the exe - snow mode left as shipped" }
+
 
 Step "inventory: executables"
 Get-ChildItem -Recurse -File -Include *.exe $clientRoot | Sort-Object Length -Descending | Select-Object -First 20 | ForEach-Object { L ($_.FullName.Replace($clientRoot,'') + " " + $_.Length) }
