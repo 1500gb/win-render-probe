@@ -530,14 +530,19 @@ public class Kbd {
       System.Threading.Thread.Sleep(60);
     }
   }
+  // The client reads modifiers through DirectInput, which wants the scan code, not just
+  // the virtual key: shift sent as wVk only never registered, so a shift+click behaved
+  // like a plain click (the stack was picked up instead of the quantity dialog opening).
   public static void Down(ushort vk) {
+    uint scan = MapVirtualKey(vk, 0);
     INPUT[] a = new INPUT[1];
-    a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0;
+    a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.wScan = (ushort)scan; a[0].ki.dwFlags = 0x0008;
     SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
   }
   public static void Up(ushort vk) {
+    uint scan = MapVirtualKey(vk, 0);
     INPUT[] a = new INPUT[1];
-    a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0x0002;
+    a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.wScan = (ushort)scan; a[0].ki.dwFlags = 0x0008 | 0x0002;
     SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
   }
   // Modifiers the way a DirectInput client reads them: as scan codes, not virtual keys.
