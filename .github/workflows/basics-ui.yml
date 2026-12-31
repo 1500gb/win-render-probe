@@ -4,14 +4,11 @@ name: basics ui
 # "client test", then a step list that drives the live client with real keys,
 # clicks and mouse drags and shoots a frame around every step.
 #
-# Step syntax (semicolon separated):
-#   cmd:/level 40          type a chat command (Enter, type, Enter)
-#   key:0x1B               press and release a key
-#   hold:0x57,1400         hold a key down for ms
-#   lclick:x,y  rclick:x,y  rhold:x,y,ms
-#   rdrag:x1,y1,x2,y2      right-button drag (camera)
-#   wheel:120              mouse wheel (zoom)
-#   move:x,y   wait:ms   shot:name
+# Step verbs are parsed by scripts/basics-driver.ps1, not by this file. Read the
+# comment block above its step loop for the current list - do not keep a copy
+# here, because a copy drifts and a stale one already cost a round trip. That
+# block also documents char:<slot> and card:<row>, which the driver strips out
+# of the step string before the loop runs, and walk:/rwalk:/dclick:/combo:.
 #
 # Own concurrency group and own results branch, so it neither queues behind nor
 # overwrites the other testers. Address, ports, account and the pack-pair URLs
