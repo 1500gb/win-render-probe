@@ -735,6 +735,8 @@ Start-Sleep -Milliseconds 800
 #   lclick:x,y  rclick:x,y  rhold:x,y,ms
 #   rdrag:x1,y1,x2,y2      right-button drag (camera)
 #   wheel:120              mouse wheel (zoom)
+#   walk:x,y,ms            hold the LEFT button on the ground, shots at 0/1/2/3s
+#   rwalk:x,y,ms           same with the RIGHT button
 #   move:x,y   wait:ms   shot:name
 $stepIdx = 0
 foreach ($a in ($Steps -split ';')) {
@@ -764,6 +766,26 @@ foreach ($a in ($Steps -split ';')) {
       KeyHold $vk $ms
       L ($tag + " hold key 0x" + $vk.ToString("X2") + " for " + $ms + "ms")
       Start-Sleep -Milliseconds 600; Shot ($tag + "-a")
+    } elseif ($a -like 'walk:*' -or $a -like 'rwalk:*') {
+      # A held mouse button on open ground, shot at 0, 1, 2 and 3 seconds, then after
+      # release. walk: holds the left button (Metin2's move button), rwalk: holds the
+      # right one, so one run can test both if the first produces no movement.
+      $isRight = $a -like 'rwalk:*'
+      $p = ($a.Substring($(if ($isRight) {6} else {5}))).Split(',')
+      $x = [int]$p[0]; $y = [int]$p[1]
+      $ms = 3000; if ($p.Count -gt 2) { $ms = [int]$p[2] }
+      [Win]::SetCursorPos($x, $y) | Out-Null
+      Start-Sleep -Milliseconds 250
+      Shot ($tag + "-t0")
+      if ($isRight) { [Win]::mouse_event(0x0008, 0, 0, 0, [IntPtr]::Zero) }
+      else { [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero) }
+      L ($tag + $(if ($isRight) { " right" } else { " left" }) + " hold at " + $x + "," + $y + " for " + $ms + "ms")
+      Start-Sleep -Milliseconds 1000; Shot ($tag + "-t1")
+      Start-Sleep -Milliseconds 1000; Shot ($tag + "-t2")
+      Start-Sleep -Milliseconds ($ms - 2000); Shot ($tag + "-t3")
+      if ($isRight) { [Win]::mouse_event(0x0010, 0, 0, 0, [IntPtr]::Zero) }
+      else { [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero) }
+      Start-Sleep -Milliseconds 600; Shot ($tag + "-after")
     } elseif ($a -like 'rdrag:*') {
       $p = $a.Substring(6).Split(',')
       RightDrag ([int]$p[0]) ([int]$p[1]) ([int]$p[2]) ([int]$p[3])
