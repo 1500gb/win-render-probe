@@ -614,11 +614,19 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   $slotX = 163
   if ($Lang -eq 'ae') { $slotX = 690 }
   $slotXY = @{ 1 = @($slotX,273); 2 = @($slotX,316); 3 = @($slotX,360); 4 = @($slotX,403) }
+  # The client enters with whichever card was played last, so the slot must be pinned
+  # by hand and the pick must be visible in the report: a frame of the select screen
+  # before the click and one after it, plus the name we expect to find in the world.
+  $expectName = "unknown"
+  if ($CharacterSlot -eq 2) { $expectName = "AgentOne Lv.1" }
+  elseif ($CharacterSlot -eq 1) { $expectName = "AgentTwo Lv.120" }
+  Shot "05d-charselect"
   if ($CharacterSlot -gt 0) {
     $xy = $slotXY[$CharacterSlot]
-    if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
+    if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1] + " - expect " + $expectName + " in the world"); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
     else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
-  }
+  } else { L "no character slot requested - the client will enter with whichever card was played last" }
+  Shot "05e-charpicked"
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
