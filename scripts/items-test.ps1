@@ -701,12 +701,18 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # off AgentOne. Step right once to reach AgentTwo and let 05e prove which card is bright.
   $wantIndex = 1   # 0 = AgentOne (first card), 1 = AgentTwo (second card)
   if ($CharacterSlot -gt 1) { $wantIndex = $CharacterSlot - 1 }
+  # Arrow keys do NOT move this pick: two runs (clamp only, and clamp then one Right)
+  # both left AgentOne bright on the card list and both entered AgentOne Lv 1. Click the
+  # card itself instead. Card centres measured from 05e of run 52937614659: index 0 at
+  # (125,268), index 1 at (125,316), 48 px apart.
+  $cardY = 268 + 48 * $wantIndex
   Shot "05d-charselect"
-  for ($i = 0; $i -lt 6; $i++) { [Kbd]::Key(0x25); Start-Sleep -Milliseconds 250 }
-  for ($i = 0; $i -lt $wantIndex; $i++) { [Kbd]::Key(0x27); Start-Sleep -Milliseconds 250 }
-  Start-Sleep -Milliseconds 400
+  ClickAt 125 $cardY
+  Start-Sleep -Milliseconds 700
+  DoubleClickAt 125 $cardY
+  Start-Sleep -Milliseconds 900
   Shot "05e-charpicked"
-  L ("character select: left x6 then right x" + $wantIndex + " (index " + $wantIndex + ", 1 = AgentTwo)")
+  L ("character select: clicked then double clicked card index " + $wantIndex + " at 125," + $cardY)
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
