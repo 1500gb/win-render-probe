@@ -584,10 +584,22 @@ public class Kbd {
       System.Threading.Thread.Sleep(60);
     }
   }
+  // The client's hotkeys read DirectInput scan codes, not virtual-key codes: a
+  // VK-only press reaches the window and does nothing in the game (the same lesson
+  // shift taught in 6cf7c95, and the reason the basics C and I keys did nothing
+  // while focus was already true). Enter and Esc are the two keys that have always
+  // landed as plain virtual keys - the chat line and closing a window - so they keep
+  // that path untouched and everything else goes out as a scan code.
   public static void Key(ushort vk) {
     INPUT[] a = new INPUT[2];
-    a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0;
-    a[1].type = 1; a[1].ki.wVk = vk; a[1].ki.dwFlags = 0x0002;
+    if (vk == 0x0D || vk == 0x1B) {
+      a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0;
+      a[1].type = 1; a[1].ki.wVk = vk; a[1].ki.dwFlags = 0x0002;
+    } else {
+      ushort sc = (ushort)MapVirtualKey((uint)vk, 0);
+      a[0].type = 1; a[0].ki.wScan = sc; a[0].ki.dwFlags = 0x0008;
+      a[1].type = 1; a[1].ki.wScan = sc; a[1].ki.dwFlags = 0x0008 | 0x0002;
+    }
     SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
   }
 }
