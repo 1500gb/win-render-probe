@@ -53,3 +53,30 @@ and in social `chord:ALT M`.
 - 52856202934: first revive run, clicked before the dialog existed.
 - 52857652741: revive works; character alive, level 120, dies again while idle.
 - 52859698965: combat run whose world guard returned false - steps never ran.
+
+## Building the server on the test box (FreeBSD 14.5)
+- The box is FreeBSD, so `make` is bmake and it cannot read the owsap Makefile at all:
+  `make` dies on line 15 (`ifeq`), then on `$(shell ...)`, then on every continuation
+  line, and stops with "Fatal errors encountered". It looks like a broken Makefile.
+  It is not. Use `gmake` (/usr/local/bin/gmake, GNU make 4.4). With gmake the game
+  server builds with clang++ 21.1.8, -m32, -std=c++20, in seconds for a one-file change:
+  `cd /tmp/owsap-build/Srcs/Server/game/src && gmake -j6` -> "Compiling safebox.cpp",
+  "Linking ../game", binary at /tmp/owsap-build/Srcs/Server/game/game.
+- /tmp/owsap-test/rebuild.sh does a clean rebuild of every lib plus the game and uses
+  gmake throughout - that is the reference, not `make`.
+- Binary identity, so a test can say which build it ran against: the instance that ran
+  until 2026-12-31 03:42 is md5 58761ec28de265691bae71e046682e10 (also saved as
+  /tmp/owsap-test/run/game/game.prepatch-58761ec2). The safebox stack-merge fix build is
+  md5 dddc54e0a2d64735afdda74aa346fd54, staged at /tmp/owsap-test/game-patched-dddc54e0
+  and NOT installed.
+
+## Two harness facts from the items runs (2026-12-31)
+- The client remembers the last character played, so pressing Enter at the select screen
+  is not a choice - it enters whatever was played last. Every dispatch must name its slot:
+  `char:1` is AgentTwo (Lv.120), `char:2` is AgentOne (Lv.1), and the select-screen list
+  sits on the LEFT in the Turkish UI (x 163; slots at y 273 / 316 / 360 / 403).
+- A synthetic double-click needs its two presses closer than ~360 ms apart. The old
+  helper took 150+80+250 ms per click, so the client never saw a double click and an
+  inventory item just stayed put. ~140 ms between presses works.
+- Only one chat command per ~1.2 s: two `cmd:` steps back to back lose the second one
+  (syslog shows a single COMMAND line). The drivers now settle 700 ms after each command.
