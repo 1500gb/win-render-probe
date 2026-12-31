@@ -666,9 +666,6 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   $cardX = 125
   if ($Lang -eq 'ae') { $cardX = 690 }
   $cardY = @{ 1 = 273; 2 = 316; 3 = 360; 4 = 403 }
-  $expectName = "unknown"
-  if ($CharacterSlot -eq 2) { $expectName = "AgentOne Lv.1" }
-  elseif ($CharacterSlot -eq 1) { $expectName = "AgentTwo Lv.120" }
   if (-not $CardRow -and $CharacterSlot -gt 0) {
     $CardRow = $CharacterSlot
     L ("card row not given - falling back to row " + $CardRow + ", which is only right if the card order happens to match; check 05e")
@@ -676,7 +673,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Shot "05d-charselect"
   if ($CardRow -gt 0) {
     $cy = $cardY[$CardRow]
-    if ($cy) { L ("character select: single click " + $cardX + "," + $cy + " (row " + $CardRow + ") - the bright card in 05e should be " + $expectName); ClickAt $cardX $cy; Start-Sleep -Milliseconds 900 }
+    if ($cy) { L ("character select: single click " + $cardX + "," + $cy + " (row " + $CardRow + ") - which card enters is whatever 05e shows highlighted, not what this row number implies; the driver does not read the name, read it off 05e"); ClickAt $cardX $cy; Start-Sleep -Milliseconds 900 }
     else { L ("card row " + $CardRow + " does not exist on the select screen - entering with the last-played character") }
   } else { L "no card row and no character slot given - the client will enter with whichever card was played last" }
   Shot "05e-charpicked"
