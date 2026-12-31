@@ -720,10 +720,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   ClickAt 125 $cardY
   Start-Sleep -Milliseconds 700
   Shot "05h-click"
-  DoubleClickAt 125 $cardY
-  Start-Sleep -Milliseconds 900
-  Shot "05i-dclick"
-  L ("character select staged: focus 400,450; left x6 then right x" + $wantIndex + "; click and double click card index " + $wantIndex + " at 125," + $cardY)
+  L ("character select: single click on card index " + $wantIndex + " at 125," + $cardY + " (this is the pick that works; arrows do nothing here)")
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
