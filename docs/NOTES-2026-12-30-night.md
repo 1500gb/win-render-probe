@@ -80,3 +80,15 @@ and in social `chord:ALT M`.
   inventory item just stayed put. ~140 ms between presses works.
 - Only one chat command per ~1.2 s: two `cmd:` steps back to back lose the second one
   (syslog shows a single COMMAND line). The drivers now settle 700 ms after each command.
+
+## Clicking an NPC: one click is a move, not an interaction (2026-12-31)
+From run 14 (items, 52905772473): `lclick` on Demirci (310,80) and on Satici
+(555,155) from a few metres away made AgentTwo walk up and stop beside them -
+no window, either time. The shop window and the blacksmith window in the
+earlier runs opened because the character was already standing next to the NPC,
+not because one click is an interaction.
+
+So: a click on a distant NPC is a move order. To open a window, click twice -
+once to walk there, once to interact (`lclick:x,y;wait:2500;lclick:x,y`), or
+click an NPC the character is already adjacent to. Runs that "proved" an NPC
+window with a single click from range proved nothing.
