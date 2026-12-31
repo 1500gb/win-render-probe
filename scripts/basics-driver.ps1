@@ -617,21 +617,24 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # The client enters with whichever card was played last, so the slot must be pinned
   # by hand and the pick must be visible in the report: a frame of the select screen
   # before the click and one after it, plus the name we expect to find in the world.
-  # Card order on this select screen, measured from a clean items crop: AgentOne is
-  # FIRST and highlighted, AgentTwo is SECOND. A click on a card does nothing (six
-  # basics runs clicked y=316 and still entered the last-played AgentOne), so the card
-  # is pinned with arrows instead: Left x6 clamps to the first card, then Right as many
-  # times as the target is away from it.
-  $wantIndex = 0            # 0 = AgentOne (first card), 1 = AgentTwo (second card)
-  if ($CharacterSlot -eq 1) { $wantIndex = 1 }
+  # Card order on this select screen: AgentOne is the FIRST card (y=273), AgentTwo the
+  # SECOND (y=316). Arrows do nothing here - a staged run held Left x6 and Right x1 and
+  # the bright card never moved - while a single click on a card does select it: a click
+  # at 125,316 turned AgentTwo bright and the run entered as AgentTwo Lv.120. The click
+  # also has to land on the card itself; x=163 misses it, which is why six basics runs
+  # clicked at 163,316 and still entered the last-played character.
+  $cardX = 125
+  if ($Lang -eq 'ae') { $cardX = 690 }
+  $cardY = @{ 1 = 273; 2 = 316; 3 = 360; 4 = 403 }
   $expectName = "unknown"
-  if ($CharacterSlot -eq 2) { $expectName = "AgentOne Lv.1" }
-  elseif ($CharacterSlot -eq 1) { $expectName = "AgentTwo Lv.120" }
+  if ($CharacterSlot -eq 2) { $expectName = "AgentOne Lv.1 (first card, y=273)" }
+  elseif ($CharacterSlot -eq 1) { $expectName = "AgentTwo Lv.120 (second card, y=316)" }
   Shot "05d-charselect"
-  for ($i = 0; $i -lt 6; $i++) { [Kbd]::Key(0x25); Start-Sleep -Milliseconds 250 }
-  for ($i = 0; $i -lt $wantIndex; $i++) { [Kbd]::Key(0x27); Start-Sleep -Milliseconds 250 }
-  Start-Sleep -Milliseconds 500
-  L ("character select: Left x6 then Right x" + $wantIndex + " - the card that should be bright in 05e is " + $expectName)
+  if ($CharacterSlot -gt 0) {
+    $cy = $cardY[$CharacterSlot]
+    if ($cy) { L ("character select: single click " + $cardX + "," + $cy + " - the bright card in 05e should be " + $expectName); ClickAt $cardX $cy; Start-Sleep -Milliseconds 900 }
+    else { L ("character slot " + $CharacterSlot + " has no card row - entering with the last-played character") }
+  } else { L "no character slot requested - the client will enter with whichever card was played last" }
   Shot "05e-charpicked"
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
