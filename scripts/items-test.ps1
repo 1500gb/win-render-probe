@@ -33,10 +33,29 @@ function Shot($name) {
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+  # crop to the game window once it is up: the runner's console sits beside the client
+  # and would otherwise land in every frame. The crop keeps the client's own 800x600,
+  # so nothing measured against these frames moves.
+  $cropped = $false
+  if ($script:gameHwnd -and $script:gameHwnd -ne [IntPtr]::Zero) {
+    try {
+      $r = New-Object 'Win+RECT'
+      if ([Win]::GetWindowRect($script:gameHwnd, [ref]$r)) {
+        $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
+        if ($w -gt 200 -and $h -gt 200 -and $r.Left -ge 0 -and $r.Top -ge 0 -and ($r.Left + $w) -le $bmp.Width -and ($r.Top + $h) -le $bmp.Height) {
+          $rect = New-Object System.Drawing.Rectangle -ArgumentList $r.Left, $r.Top, $w, $h
+          $c2 = $bmp.Clone($rect, $bmp.PixelFormat)
+          $bmp.Dispose(); $bmp = $c2; $cropped = $true
+        }
+      }
+    } catch { }
+  }
   $p = Join-Path $shotDir ($name + ".png")
   $bmp.Save($p, [System.Drawing.Imaging.ImageFormat]::Png)
   $g.Dispose(); $bmp.Dispose()
-  L ("screenshot " + $p + " " + (Get-Item $p).Length)
+  $tag = " full-desktop"
+  if ($cropped) { $tag = " cropped-to-game" }
+  L ("screenshot " + $p + " " + (Get-Item $p).Length + $tag)
 }
 
 
@@ -521,6 +540,18 @@ public class Kbd {
     a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0x0002;
     SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
   }
+  // Modifiers the way a DirectInput client reads them: as scan codes, not virtual keys.
+  // SendInput with a bare VK for shift is the generic path and this client ignores it.
+  public static void DownSc(ushort scan) {
+    INPUT[] a = new INPUT[1];
+    a[0].type = 1; a[0].ki.wScan = scan; a[0].ki.dwFlags = 0x0008;
+    SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
+  }
+  public static void UpSc(ushort scan) {
+    INPUT[] a = new INPUT[1];
+    a[0].type = 1; a[0].ki.wScan = scan; a[0].ki.dwFlags = 0x0008 | 0x0002;
+    SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
+  }
   public static void Key(ushort vk) {
     INPUT[] a = new INPUT[2];
     a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0;
@@ -529,6 +560,8 @@ public class Kbd {
   }
 }
 "@
+
+$script:gameHwnd = $hwnd
 
 # Pin the window. Its size and position drift between runs (the client is DPI-scaled
 # and Windows places it), and every coordinate we have assumes one fixed geometry: a
@@ -599,12 +632,22 @@ function HoverAt([int]$x, [int]$y) {
 }
 
 function ShiftClickAt([int]$x, [int]$y) {
-  # split a stack: the client opens its quantity dialog on shift+click of a stack
-  [Kbd]::Down(0x10)
-  Start-Sleep -Milliseconds 120
+  # split a stack: the client opens its quantity dialog on shift+click of a stack.
+  # Shift goes down as scan code 0x2A (see Kbd::DownSc) - the VK path is what failed.
+  [Kbd]::DownSc(0x2A)
+  Start-Sleep -Milliseconds 150
   ClickAt $x $y
-  Start-Sleep -Milliseconds 120
-  [Kbd]::Up(0x10)
+  Start-Sleep -Milliseconds 150
+  [Kbd]::UpSc(0x2A)
+  Start-Sleep -Milliseconds 250
+}
+
+function ShiftDragFromTo([int]$x1, [int]$y1, [int]$x2, [int]$y2) {
+  [Kbd]::DownSc(0x2A)
+  Start-Sleep -Milliseconds 150
+  DragFromTo $x1 $y1 $x2 $y2
+  Start-Sleep -Milliseconds 150
+  [Kbd]::UpSc(0x2A)
   Start-Sleep -Milliseconds 250
 }
 
@@ -812,6 +855,26 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
         $x = [int]$nums[0]; $y = [int]$nums[1]
         if ($kind -eq 'lclick') { ClickAt $x $y }
         elseif ($kind -eq 'skclick') { ShiftClickAt $x $y }
+        elseif ($kind -eq 'skhold') {
+          # hold shift as a scan code, frame it while held, then click: this separates
+          # "the client never saw shift" from "the client saw it and this is not the
+          # split gesture"
+          [Kbd]::DownSc(0x2A)
+          Start-Sleep -Milliseconds 400
+          Shot ($tag + "-shiftheld")
+          ClickAt $x $y
+          Start-Sleep -Milliseconds 900
+          Shot ($tag + "-shiftclick")
+          [Kbd]::UpSc(0x2A)
+          Start-Sleep -Milliseconds 400
+          Shot ($tag + "-shiftup")
+          L ($tag + " skhold " + $x + "," + $y + ": shift down as scan code, framed while held, then clicked")
+        }
+        elseif ($kind -eq 'skdrag') {
+          $nums = $arg.Split(',')
+          ShiftDragFromTo ([int]$nums[0]) ([int]$nums[1]) ([int]$nums[2]) ([int]$nums[3])
+          L ($tag + " skdrag " + $arg)
+        }
         elseif ($kind -eq 'rclick') { RightClickAt $x $y }
         elseif ($kind -eq 'dclick') { DoubleClickAt $x $y }
         else {
