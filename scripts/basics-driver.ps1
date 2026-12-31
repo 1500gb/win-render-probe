@@ -408,6 +408,39 @@ public class Win {
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  // SetForegroundWindow from a background process silently fails while another window holds
+  // the foreground lock, and every keystroke then goes to that other window: that is why the
+  // basics key steps did nothing while the log looked clean. Retry, and use the attach-thread
+  // trick, the same routine the items driver uses.
+  public static bool EnsureFocus(IntPtr h) {
+    if (GetForegroundWindow() == h) return true;
+    for (int i = 0; i < 3; i++) {
+      SetForegroundWindow(h);
+      System.Threading.Thread.Sleep(150);
+      if (GetForegroundWindow() == h) return true;
+      IntPtr fg = GetForegroundWindow();
+      if (fg != IntPtr.Zero) {
+        uint ft = GetWindowThreadProcessId(fg, IntPtr.Zero);
+        uint mt = GetCurrentThreadId();
+        if (ft != mt) {
+          AttachThreadInput(mt, ft, true);
+          SetForegroundWindow(h);
+          System.Threading.Thread.Sleep(120);
+          AttachThreadInput(mt, ft, false);
+          if (GetForegroundWindow() == h) return true;
+        }
+      }
+      ShowWindow(h, 9);
+      System.Threading.Thread.Sleep(120);
+      SetForegroundWindow(h);
+      System.Threading.Thread.Sleep(150);
+      if (GetForegroundWindow() == h) return true;
+    }
+    return false;
+  }
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, IntPtr e);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
@@ -720,9 +753,11 @@ foreach ($a in ($Steps -split ';')) {
   $stepIdx++
   $proc.Refresh()
   if ($proc.HasExited) { L ("client exited before step " + $a); break }
-  try { [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null } catch {}
-  Start-Sleep -Milliseconds 300
+  $fok = $false
+  try { $fok = [Win]::EnsureFocus($proc.MainWindowHandle) } catch {}
+  Start-Sleep -Milliseconds 250
   $tag = ("s{0:d2}" -f $stepIdx)
+  L ($tag + " focus=" + $fok + " foreground=" + [Win]::GetForegroundWindow() + " target=" + $proc.MainWindowHandle)
   try {
     if ($a -like 'cmd:*') {
       $c = $a.Substring(4).Trim()
