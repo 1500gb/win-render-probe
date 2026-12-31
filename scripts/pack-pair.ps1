@@ -75,7 +75,8 @@ function Invoke-PackPair {
     [Parameter(Mandatory=$true)][string]$ServerIp,
     [string]$ServerName = "",
     [string]$Mode = "login",
-    [string]$Lang = ""
+    [string]$Lang = "",
+    [string]$ItemVnum = "on"
   )
   $clientRoot = $ClientRoot
   $rebuilt = $false
@@ -204,6 +205,32 @@ SERVER01_CHANNEL_DICT[5] = {
     $exeVer = Get-ChildItem -Recurse -File $clientRoot -Include 'Metin2Release.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($exeVer) { L ("client exe version=" + $exeVer.VersionInfo.FileVersion + " product=" + $exeVer.VersionInfo.ProductVersion) }
   } else { L "packed serverinfo.py not found after unpack" }
+  # Item tooltip vnum: the packed root's osfinfo.py carries
+  #   SHOW_ITEM_VNUM_TOOTIP = True   # Show the item vnum
+  # and the archive ships it ON, so every tooltip ends with "VNUM:<n>". Test runs
+  # want it on (the testers identify items by vnum in frames); trailer captures
+  # want it off. Pin it either way and log before/after - a future archive must
+  # not be able to flip a shipped frame's look.
+  $osf = Join-Path $work 'root\osfinfo.py'
+  if (-not (Test-Path $osf)) {
+    $fo = Get-ChildItem -Recurse -File $work -Filter 'osfinfo.py' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($fo) { $osf = $fo.FullName }
+  }
+  if (Test-Path $osf) {
+    $wantVnum = 'True'
+    if ($ItemVnum -eq 'off') { $wantVnum = 'False' }
+    L ("tooltip vnum: wanted=" + $wantVnum + " (ItemVnum=" + $ItemVnum + ") file=" + $osf.Replace($work,''))
+    L ("tooltip vnum before: " + (((Select-String -Path $osf -Pattern 'SHOW_ITEM_VNUM' -ErrorAction SilentlyContinue) | Select-Object -First 3 | ForEach-Object { $_.Line.Trim() }) -join ' | '))
+    $ov = Get-Content $osf -Raw
+    $nv = [regex]::Replace($ov, '(?m)^(\s*SHOW_ITEM_VNUM_TOOTIP\s*=\s*)(True|False)', ('${1}' + $wantVnum))
+    if ($nv -eq $ov) {
+      if ($ov -match 'SHOW_ITEM_VNUM_TOOTIP') { L "tooltip vnum: line present but did not match the True/False pattern, file untouched" }
+      else { $nv = $ov.TrimEnd() + "`r`nSHOW_ITEM_VNUM_TOOTIP = " + $wantVnum + "`r`n"; L "tooltip vnum: no SHOW_ITEM_VNUM_TOOTIP line in osfinfo.py, appended one" }
+    }
+    if ($nv -ne $ov) { Set-Content -Path $osf -Value $nv -NoNewline; L "tooltip vnum: rewrote the switch" }
+    L ("tooltip vnum after: " + (((Select-String -Path $osf -Pattern 'SHOW_ITEM_VNUM' -ErrorAction SilentlyContinue) | Select-Object -First 3 | ForEach-Object { $_.Line.Trim() }) -join ' | '))
+  } else { L "tooltip vnum: osfinfo.py not found in the packed root, left as shipped" }
+
   $pk = (& $pmlExe --parallel --nolog -p root 2>&1 | Out-String)
   L ("pack rc=" + $LASTEXITCODE)
   ($pk -split "`n" | Select-Object -Last 10) | ForEach-Object { L ("  pack| " + $_) }

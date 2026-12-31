@@ -17,6 +17,7 @@
   [string]$ChatCommands = "",
   [int]$CharacterSlot = 0,
   [string]$Lang = "",
+  [string]$ItemVnum = "on",
   [string]$ServerName = "mt2ar",
   [int]$Film = 0,
   [int]$Mob = 0,
@@ -210,7 +211,7 @@ if ($Mob -eq 1) {
 
 if ($Mode -eq 'pack' -or $Mode -eq 'login') {
   . (Join-Path $PSScriptRoot 'pack-pair.ps1')
-  $packStatus = Invoke-PackPair -ClientRoot $clientRoot -ServerIp $ServerIp -ServerName $ServerName -Mode $Mode -Lang $Lang
+  $packStatus = Invoke-PackPair -ClientRoot $clientRoot -ServerIp $ServerIp -ServerName $ServerName -Mode $Mode -Lang $Lang -ItemVnum $ItemVnum
   if ($packStatus -eq 'nopml') { exit 0 }
   if ($packStatus -ne 'ok') { L "pack mode: rebuild failed, stopping before launch"; exit 1 }
   $RootEixUrl = ""
