@@ -173,6 +173,28 @@ function Invoke-PackPair {
     if ($ttHits) { $ttHits | ForEach-Object { L ("tooltip| " + $_.Path.Replace($work,'') + ":" + $_.LineNumber + " " + $_.Line.Trim()) } }
     else { L "tooltip| no 'tooltip' string in any packed root .py" }
   } else { L "no unpacked root directory to probe for the tooltip python" }
+  # Diagnostic: the mailbox write window crashes in __BindEvent on
+  # SetHyperLinkImpossible, so log the code around it (and its definition) from the
+  # pack that is about to be repacked. Temporary - remove once the call is fixed.
+  $mbFiles = Get-ChildItem -Recurse -File $work -Filter 'uiMailBox.py' -ErrorAction SilentlyContinue
+  foreach ($mb in $mbFiles) {
+    L ("mbdump| " + $mb.FullName.Replace($work,'') + " lines=" + ((Get-Content $mb.FullName).Count))
+    $ln = 0
+    foreach ($line in (Get-Content $mb.FullName)) {
+      $ln++
+      if ($ln -ge 820 -and $ln -le 930) { L ("mbdump| " + $ln + ": " + (Mask $line)) }
+    }
+  }
+  $uiFiles = Get-ChildItem -Recurse -File $work -Filter 'ui.py' -ErrorAction SilentlyContinue
+  foreach ($u in $uiFiles) {
+    $ln = 0
+    $hits = @()
+    foreach ($line in (Get-Content $u.FullName)) {
+      $ln++
+      if ($line -match 'SetHyperLinkImpossible') { $hits += ("uidump| " + $ln + ": " + (Mask $line)) }
+    }
+    if ($hits.Count -gt 0) { L ("uidump| " + $u.FullName.Replace($work,'')); $hits | ForEach-Object { L $_ } }
+  }
   $siPath = Join-Path $work 'root\serverinfo.py'
   if (-not (Test-Path $siPath)) {
     $found = Get-ChildItem -Recurse -File $work -Filter 'serverinfo.py' -ErrorAction SilentlyContinue | Select-Object -First 1
