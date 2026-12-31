@@ -14,7 +14,15 @@ frames".
 - The game window only. No desktop, no taskbar, no runner console in shot.
 - 16:9. The client currently runs 800x600 (4:3) and the drivers crop to 816x639
   for the window frame, so a 16:9 shot needs the client itself at 16:9 first -
-  a resolution change (config.exe / metin2.cfg), not a crop.
+  a resolution change, not a crop. Decided: 1024x576 windowed, inside the capture
+  run only. It is exactly 16:9 and fits the runner's 1024x768 desktop; a windowed
+  1280x720 does not fit that desktop, and fullscreen 1280x720 depends on a
+  Hyper-V display mode nobody has tested, so it is a second attempt only if the
+  1024x576 frames come back visibly soft.
+  The capture run therefore also needs: metin2.cfg WIDTH 1024 / HEIGHT 576 /
+  WINDOWED 1, its own pin rect, recorder offsets for 1024x576, and a remap of the
+  few clicks that matter (mob click, attack holds) from the 800x600 frame - at
+  1024x576 that is x1.28 across and x0.96 down.
 - Game UI is acceptable if it cannot be hidden. Say which UI is on screen so the
   edit can work around it.
 
