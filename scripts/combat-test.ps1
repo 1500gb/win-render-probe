@@ -18,6 +18,7 @@ param(
   [string]$Steps = "",
   [int]$CharacterSlot = 0,
   [string]$Lang = "",
+  [string]$ServerName = "mt2ar",
   [int]$Film = 0,
   [int]$Mob = 0,
   [int]$Respawn = 0
@@ -264,6 +265,30 @@ if ($Mode -eq 'pack' -or $Mode -eq 'login') {
     $orig = Get-Content $siPath -Raw
     $new = [regex]::Replace($orig, '\b(?:\d{1,3}\.){3}\d{1,3}\b', $ServerIp)
     if ($new -ne $orig) { Set-Content -Path $siPath -Value $new -Encoding ascii -NoNewline; L "rewrote every IPv4 literal in the packed serverinfo.py" } else { L "no IPv4 literal found in the packed serverinfo.py" }
+
+    # server name: REGION_DICT[<region>][<key>]["name"] is the label intrologin.py
+    # puts on the server-select entry and the string uiminimap.py reads back with
+    # net.GetServerInfo(); there is no server-side display name, so the pack is the
+    # only place it lives. Change just the first name entry under REGION_DICT - the
+    # channel names ("CH1   " ...) sit in SERVER01_CHANNEL_DICT above it and stay.
+    if ($ServerName) {
+      $cur = Get-Content $siPath -Raw
+      $ri = $cur.IndexOf('REGION_DICT')
+      if ($ri -lt 0) { L "server name: REGION_DICT not found in the packed serverinfo.py" }
+      else {
+        $head = $cur.Substring(0, $ri)
+        $tail = $cur.Substring($ri)
+        $rx = New-Object System.Text.RegularExpressions.Regex '"name"\s*:\s*"[^"]*"'
+        $mm = $rx.Match($tail)
+        if ($mm.Success) {
+          $oldName = $mm.Value
+          $tail2 = $rx.Replace($tail, ('"name" : "' + $ServerName + '"'), 1)
+          Set-Content -Path $siPath -Value ($head + $tail2) -Encoding ascii -NoNewline
+          L ("server name: " + $oldName + " -> " + ('"name" : "' + $ServerName + '"'))
+          (Get-Content $siPath | Select-String -Pattern 'REGION_DICT|"name"' | Select-Object -First 8) | ForEach-Object { L ("namechk| " + $_.LineNumber + " " + $_.Line.Trim()) }
+        } else { L "server name: no name entry found under REGION_DICT" }
+      }
+    } else { L "server name: not requested (ServerName empty), pack left as shipped" }
     # the dungeon lives on channel 99 (game port 12901) and the client's channel list
     # only knows CH1-CH4, so a channel switch for map 353 has nowhere to go and the
     # client bounces to the login screen. Append the entry the list is missing.
@@ -302,6 +327,10 @@ SERVER01_CHANNEL_DICT[5] = {
     L ("rebuilt pair: root.eix=" + (Get-Item $newEix).Length + " root.epk=" + (Get-Item $newEpk).Length)
     L ("rebuilt sha eix=" + (Get-FileHash $newEix -Algorithm SHA256).Hash.Substring(0,16) + " epk=" + (Get-FileHash $newEpk -Algorithm SHA256).Hash.Substring(0,16))
     if ($epk) {
+      $origEix = Join-Path $epk.DirectoryName 'root.eix.orig'
+      $origEpk = Join-Path $epk.DirectoryName 'root.epk.orig'
+      if (-not (Test-Path $origEix)) { Copy-Item (Join-Path $epk.DirectoryName 'root.eix') $origEix -Force; L ("backed up " + $origEix) } else { L ("backup already present " + $origEix) }
+      if (-not (Test-Path $origEpk)) { Copy-Item $epk.FullName $origEpk -Force; L ("backed up " + $origEpk) } else { L ("backup already present " + $origEpk) }
       Copy-Item $newEix (Join-Path $epk.DirectoryName 'root.eix') -Force
       Copy-Item $newEpk $epk.FullName -Force
       L "installed the rebuilt pair into the client pack"
