@@ -833,6 +833,7 @@ Start-Sleep -Milliseconds 800
 # Step list, semicolon separated. Every step shoots frames around itself, so the
 # log and the screenshots say what each input actually did.
 #   cmd:/level 40          type a chat command (Enter, type, Enter)
+#   type:AgentOne          type text into the focused field (no Enter)
 #   key:0x1B               press and release a key
 #   hold:0x57,1400         hold a key down for ms
 #   lclick:x,y  rclick:x,y  rhold:x,y,ms
@@ -863,6 +864,13 @@ foreach ($a in ($Steps -split ';')) {
       L ($tag + " chat command: " + $c)
       Start-Sleep -Seconds 2; Shot ($tag + "-a")
       Start-Sleep -Seconds 2; Shot ($tag + "-b")
+    } elseif ($a -like 'type:*') {
+      # Type text into whatever field has focus (a mailbox compose box, not the chat
+      # line): no Enter, so the run can wait and shoot before it submits.
+      $t = $a.Substring(5)
+      [Kbd]::Type($t)
+      L ($tag + " type text: " + $t)
+      Start-Sleep -Milliseconds 600; Shot ($tag + "-a")
     } elseif ($a -like 'hold:*') {
       $p = $a.Substring(5).Split(',')
       $vk = [Convert]::ToInt32($p[0], 16); $ms = [int]$p[1]
