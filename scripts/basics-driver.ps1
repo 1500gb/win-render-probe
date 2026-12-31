@@ -631,16 +631,27 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # the login window sits centred: click the id field, type, tab, type, enter
   $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
   $cx = [int]($b.Width / 2); $cy = [int]($b.Height / 2)
-  # server select: click the OK ("Tamam") button, then wait for the login box
-  ClickAt 517 519
+  # server select: click the OK button, then wait for the login box. The button is
+  # labelled "Tamam" in Turkish and "موافق" in Arabic, and it sits on the other side
+  # of the dialog, so the position follows the UI language: 517,519 measured on the
+  # Turkish server-select dialog, 281,527 on the Arabic one (run 53044905649,
+  # 03-before-login).
+  $okX = 517; $okY = 519
+  $idX = 405; $idY = 249
+  if ($Lang -eq 'ae') { $okX = 281; $okY = 527; $idX = 0; $idY = 0 }
+  ClickAt $okX $okY
   Start-Sleep -Seconds 6
   Shot "03a-after-server-ok"
   # one click, then keyboard only: in loginwindow.py the ID field's Return moves focus
   # to the password field and the password's Return fires Login. Fewer blind clicks,
   # and no way to press "connect" with an empty field (which is what the client's own
   # "ID not entered" dialog was reporting).
-  ClickAt 405 249
-  Start-Sleep -Milliseconds 900
+  if ($idX -gt 0) {
+    ClickAt $idX $idY
+    Start-Sleep -Milliseconds 900
+  } else {
+    L "login: no field click (Arabic layout) - typing into the field the window focuses on open"
+  }
   [Kbd]::Type($AccountId)
   Start-Sleep -Milliseconds 500
   [Kbd]::Key(0x0D)
