@@ -535,13 +535,17 @@ function RightDrag([int]$x1, [int]$y1, [int]$x2, [int]$y2) {
   Start-Sleep -Milliseconds 300
 }
 function KeyHold([int]$vk, [int]$ms) {
+  # A held key needs the same scan-code path as Kbd::Key: a VK-only hold reaches the
+  # window and the client ignores it, so a hold: step (the walk control in the basics
+  # key test) would prove nothing even with delivery working.
   $n = [System.Runtime.InteropServices.Marshal]::SizeOf([type]'Kbd+INPUT')
+  $sc = [uint16][Kbd]::MapVirtualKey([uint32]$vk, 0)
   $a = New-Object Kbd+INPUT[] 1
-  $a[0].type = 1; $a[0].ki.wVk = [uint16]$vk; $a[0].ki.dwFlags = 0
+  $a[0].type = 1; $a[0].ki.wVk = [uint16]$vk; $a[0].ki.wScan = $sc; $a[0].ki.dwFlags = 0x0008
   [Kbd]::SendInput(1, $a, $n) | Out-Null
   Start-Sleep -Milliseconds $ms
   $b = New-Object Kbd+INPUT[] 1
-  $b[0].type = 1; $b[0].ki.wVk = [uint16]$vk; $b[0].ki.dwFlags = 0x0002
+  $b[0].type = 1; $b[0].ki.wVk = [uint16]$vk; $b[0].ki.wScan = $sc; $b[0].ki.dwFlags = 0x000A
   [Kbd]::SendInput(1, $b, $n) | Out-Null
   Start-Sleep -Milliseconds 150
 }
