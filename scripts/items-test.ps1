@@ -694,10 +694,12 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # played AgentOne Lv 1 and every click landed on the wrong character).
   # Clamp the card highlight to the first card with Left (it stops there), then step
   # right to the wanted index, and frame the screen so the pick is visible afterwards.
-  # Card order on this account: index 0 is AgentTwo Lv 120, index 1 is AgentOne Lv 1.
-  # Basics clicked the second card (y=316) six times and always entered as AgentOne Lv 1,
-  # so the first card (y=273) is AgentTwo. Clamp to index 0 and do not step right.
-  $wantIndex = 0   # 0 = AgentTwo, 1 = AgentOne
+  # Card order, measured from the 05e frame of run 52937614659 (crop 30,240-220,360):
+  # AgentOne Lv 1 is the FIRST card (centre about 125,268), AgentTwo Lv 120 is the SECOND
+  # (centre about 125,316). The selected card is the bright one, and in that run AgentOne
+  # was bright and the run entered as AgentOne, so clamping alone does not move the pick
+  # off AgentOne. Step right once to reach AgentTwo and let 05e prove which card is bright.
+  $wantIndex = 1   # 0 = AgentOne (first card), 1 = AgentTwo (second card)
   if ($CharacterSlot -gt 1) { $wantIndex = $CharacterSlot - 1 }
   Shot "05d-charselect"
   for ($i = 0; $i -lt 6; $i++) { [Kbd]::Key(0x25); Start-Sleep -Milliseconds 250 }
