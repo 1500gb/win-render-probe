@@ -42,6 +42,15 @@ function Shot($name) {
 
 if (-not $CfgJson -and $env:CFG) { $CfgJson = $env:CFG }
 if (-not $CharacterSlot -and $env:CHARACTER) { $CharacterSlot = [int]$env:CHARACTER }
+# A char:<n> token in the step list picks the character slot explicitly, the same way the
+# combat driver does: the client remembers the last character played, so Enter alone is not
+# a choice. Measured on the Turkish select screen (run 52874311997 frame): the list is on
+# the LEFT at x 163, slot 1 AgentTwo Lv.120 at y 273, slot 2 AgentOne Lv.1 at y 316.
+if (-not $CharacterSlot -and $Steps -match '(?:^|;)\s*char:(\d)\s*(?:;|$)') {
+  $CharacterSlot = [int]$Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*char:\d\s*(?=;|$)', '').Trim(';')
+  L ("character slot from steps: " + $CharacterSlot)
+}
 if ($CfgJson) {
   $c = $CfgJson | ConvertFrom-Json
   if ($c.ip) { $ServerIp = $c.ip }
@@ -661,8 +670,9 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # character select: slot 1 is what Enter already picks. Other slots need the
   # select screen's own coordinates, which are only known once a run has reached it
   # and a frame has been measured - never guessed.
-  $slotXY = @{ 2 = @(0,0); 3 = @(0,0); 4 = @(0,0) }
-  if ($CharacterSlot -gt 1) {
+  $slotX = 163   # Turkish UI: the character list is on the left; Arabic would be 690
+  $slotXY = @{ 1 = @($slotX,273); 2 = @($slotX,316); 3 = @($slotX,360); 4 = @($slotX,403) }
+  if ($CharacterSlot -ge 1) {
     $xy = $slotXY[$CharacterSlot]
     if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
     else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
