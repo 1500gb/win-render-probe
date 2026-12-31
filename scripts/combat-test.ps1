@@ -771,7 +771,13 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # character select: slot 1 is what Enter already picks. Other slots need the
   # select screen's own coordinates, which are only known once a run has reached it
   # and a frame has been measured - never guessed.
-  $slotXY = @{ 1 = @(690,273); 2 = @(690,316); 3 = @(690,360); 4 = @(690,403) }
+  # The select screen mirrors with the UI language: in Turkish the character list is on
+  # the LEFT (x~163) and in Arabic on the RIGHT (x~690). Run 52867189582 clicked 690,316
+  # in Turkish and landed on the description panel, so the client entered the default
+  # slot instead of AgentOne - both layouts are measured from real frames now.
+  $slotX = 163
+  if ($Lang -eq 'ae') { $slotX = 690 }
+  $slotXY = @{ 1 = @($slotX,273); 2 = @($slotX,316); 3 = @($slotX,360); 4 = @($slotX,403) }
   if ($CharacterSlot -ge 1) {
     $xy = $slotXY[$CharacterSlot]
     if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
