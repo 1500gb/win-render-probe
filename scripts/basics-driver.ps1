@@ -452,21 +452,24 @@ public class Kbd {
       a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0;
       a[1].type = 1; a[1].ki.wVk = vk; a[1].ki.dwFlags = 0x0002;
     } else {
+      // Carry wVk as well as wScan. Scan-only presses rotate the character (the
+      // DirectInput path) but still open no window, while a key that carries both
+      // has never failed, so the hotkey path is the one that wants the virtual key.
       ushort sc = (ushort)MapVirtualKey((uint)vk, 0);
-      a[0].type = 1; a[0].ki.wScan = sc; a[0].ki.dwFlags = 0x0008;
-      a[1].type = 1; a[1].ki.wScan = sc; a[1].ki.dwFlags = 0x0008 | 0x0002;
+      a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.wScan = sc; a[0].ki.dwFlags = 0x0008;
+      a[1].type = 1; a[1].ki.wVk = vk; a[1].ki.wScan = sc; a[1].ki.dwFlags = 0x0008 | 0x0002;
     }
     SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
   }
   public static void Combo(ushort mod, ushort vk) {
     INPUT[] m = new INPUT[1];
-    m[0].type = 1; m[0].ki.wScan = (ushort)MapVirtualKey((uint)mod, 0); m[0].ki.dwFlags = 0x0008;
+    m[0].type = 1; m[0].ki.wVk = mod; m[0].ki.wScan = (ushort)MapVirtualKey((uint)mod, 0); m[0].ki.dwFlags = 0x0008;
     SendInput(1, m, Marshal.SizeOf(typeof(INPUT)));
     System.Threading.Thread.Sleep(70);
     Key(vk);
     System.Threading.Thread.Sleep(70);
     INPUT[] u = new INPUT[1];
-    u[0].type = 1; u[0].ki.wScan = (ushort)MapVirtualKey((uint)mod, 0); u[0].ki.dwFlags = 0x0008 | 0x0002;
+    u[0].type = 1; u[0].ki.wVk = mod; u[0].ki.wScan = (ushort)MapVirtualKey((uint)mod, 0); u[0].ki.dwFlags = 0x0008 | 0x0002;
     SendInput(1, u, Marshal.SizeOf(typeof(INPUT)));
   }
 }
