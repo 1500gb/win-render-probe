@@ -62,10 +62,9 @@ if ($Mode -like '*|*') {
   if ($parts.Count -gt 1) { $ChatCommands = ($parts[1..($parts.Count - 1)] -join ';') }
 }
 # char:<n> in the step list picks the character slot, so a run does not need a new
-# workflow input: the basics workflow passes no slot argument and workflow files cannot
-# be pushed with the contents-scope token. Coordinates measured from the Arabic select
-# frame in run 52863421452: slot 1 AgentTwo Lv.120 at 690,273 and slot 2 AgentOne Lv.1
-# at 690,316, with the two empty slots below them.
+# workflow input (workflow files cannot be pushed with the contents-scope token).
+# Coordinates are measured from real select frames: Turkish puts the character list on
+# the LEFT at x=163, Arabic on the RIGHT at x=690.
 if (-not $CharacterSlot -and $Steps -match '(?:^|;)\s*char:(\d)\s*(?:;|$)') {
   $CharacterSlot = [int]$Matches[1]
   $Steps = ($Steps -replace '(?:^|;)\s*char:\d\s*(?=;|$)', '').Trim(';')
@@ -507,6 +506,17 @@ public class Kbd {
     a[1].type = 1; a[1].ki.wVk = vk; a[1].ki.dwFlags = 0x0002;
     SendInput(2, a, Marshal.SizeOf(typeof(INPUT)));
   }
+  public static void Combo(ushort mod, ushort vk) {
+    INPUT[] m = new INPUT[1];
+    m[0].type = 1; m[0].ki.wVk = mod; m[0].ki.dwFlags = 0;
+    SendInput(1, m, Marshal.SizeOf(typeof(INPUT)));
+    System.Threading.Thread.Sleep(70);
+    Key(vk);
+    System.Threading.Thread.Sleep(70);
+    INPUT[] u = new INPUT[1];
+    u[0].type = 1; u[0].ki.wVk = mod; u[0].ki.dwFlags = 0x0002;
+    SendInput(1, u, Marshal.SizeOf(typeof(INPUT)));
+  }
 }
 "@
 
@@ -618,14 +628,12 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # character select: slot 1 is what Enter already picks. Other slots need the
   # select screen's own coordinates, which are only known once a run has reached it
   # and a frame has been measured - never guessed.
-  # The select screen mirrors with the UI language: in Turkish the character list is on
-  # the LEFT (x~163) and in Arabic on the RIGHT (x~690). Run 52867189582 clicked 690,316
-  # in Turkish and landed on the description panel, so the client entered the default
-  # slot instead of AgentOne - both layouts are measured from real frames now.
+  # measured on the select screen (desktop pixels, 1024x768, game window at 0,0):
+  # slot 1 is the default that Enter picks; the rest are clicked before the Enter.
   $slotX = 163
   if ($Lang -eq 'ae') { $slotX = 690 }
   $slotXY = @{ 1 = @($slotX,273); 2 = @($slotX,316); 3 = @($slotX,360); 4 = @($slotX,403) }
-  if ($CharacterSlot -ge 1) {
+  if ($CharacterSlot -gt 0) {
     $xy = $slotXY[$CharacterSlot]
     if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
     else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
@@ -804,6 +812,14 @@ foreach ($a in ($Steps -split ';')) {
       }
       Start-Sleep -Milliseconds 700; Shot ($tag + "-a")
       Start-Sleep -Milliseconds 1500; Shot ($tag + "-b")
+    } elseif ($a -like 'combo:*') {
+      $p = $a.Substring(6).Split(',')
+      $mod = [Convert]::ToInt32($p[0], 16); $vk = [Convert]::ToInt32($p[1], 16)
+      Shot ($tag + "-before")
+      [Kbd]::Combo([uint16]$mod, [uint16]$vk)
+      L ($tag + " combo mod 0x" + $mod.ToString("X2") + " + key 0x" + $vk.ToString("X2"))
+      Start-Sleep -Milliseconds 900; Shot ($tag + "-a")
+      Start-Sleep -Milliseconds 900; Shot ($tag + "-b")
     } elseif ($a -like 'key:*') {
       $vk = [Convert]::ToInt32($a.Substring(4), 16)
       Shot ($tag + "-before")
@@ -872,8 +888,13 @@ $se = Get-ChildItem -Recurse -Directory $clientRoot -Filter 'syserr' -ErrorActio
 if ($se) {
   $newest = Get-ChildItem -File $se.FullName | Sort-Object LastWriteTime -Descending | Select-Object -First 3
   foreach ($nf in $newest) {
-    L ("--- newest syserr " + $nf.Name + " (" + $nf.Length + " bytes, " + $nf.LastWriteTime + ")")
-    Get-Content $nf.FullName -TotalCount 60 | ForEach-Object { L ("    " + (Mask $_)) }
+    $seLines = @(Get-Content $nf.FullName -ErrorAction SilentlyContinue)
+    L ("--- newest syserr " + $nf.Name + " (" + $nf.Length + " bytes on disk, " + $seLines.Count + " lines, " + $nf.LastWriteTime + ")")
+    $shown = 0
+    foreach ($ln in $seLines) {
+      if ($shown -ge 600) { L ("    ... truncated at 600 lines"); break }
+      L ("    " + (Mask $ln)); $shown++
+    }
   }
 } else { L "no syserr directory found" }
 if (-not $proc.HasExited) { try { Stop-Process -Id $proc.Id -Force } catch {} ; L "client stopped" }
