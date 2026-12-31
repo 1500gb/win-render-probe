@@ -751,11 +751,19 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   if ($Lang -eq 'ae') { $slotX = 690; $slotY = @(307,350,393,436) }
   $slotXY = @{}
   for ($i = 1; $i -le 4; $i++) { $slotXY[$i] = @($slotX, $slotY[$i - 1]) }
+  # The client enters with whichever card was played last and that state is shared
+  # across every test agent, so a bare Enter is not a choice. Pin the card and prove
+  # it: frame the select screen before and after, and name what should be in the world.
+  if ($CharacterSlot -lt 1) { $CharacterSlot = 1 }
+  $expectName = "AgentTwo Lv.120"
+  if ($CharacterSlot -ne 1) { $expectName = "unknown" }
+  Shot "05d-charselect"
   if ($CharacterSlot -ge 1) {
     $xy = $slotXY[$CharacterSlot]
-    if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
-    else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
+    if ($xy -and $xy[0] -ne 0) { L ("character pin: clicking slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1] + " - expect " + $expectName + " in the world (card 0 is AgentTwo, card 1 is AgentOne)"); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
+    else { L ("character pin: slot " + $CharacterSlot + " has no measured select-screen coordinates - the pin cannot be made") }
   }
+  Shot "05e-charpicked"
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"

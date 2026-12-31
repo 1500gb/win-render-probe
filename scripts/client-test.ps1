@@ -25,6 +25,7 @@
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'win-focus.ps1')
+. (Join-Path $PSScriptRoot 'char-select.ps1')
 $ProgressPreference = 'SilentlyContinue'
 $rep = Join-Path $env:RUNNER_TEMP 'report.txt'
 $shotDir = Join-Path $env:RUNNER_TEMP 'shots'
@@ -684,12 +685,8 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # character select: slot 1 is what Enter already picks. Other slots need the
   # select screen's own coordinates, which are only known once a run has reached it
   # and a frame has been measured - never guessed.
-  $slotXY = @{ 2 = @(0,0); 3 = @(0,0); 4 = @(0,0) }
-  if ($CharacterSlot -gt 1) {
-    $xy = $slotXY[$CharacterSlot]
-    if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
-    else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
-  }
+  # the character must be pinned and the pick proven, never left to Enter
+  Invoke-CharacterPin -Slot $CharacterSlot -Shot { param($n) Shot $n } -Log { param($m) L $m } | Out-Null
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
