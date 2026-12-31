@@ -119,6 +119,23 @@ function Invoke-PackPair {
     Copy-Item (Join-Path $epk.DirectoryName 'root.eix') $work -Force
     Copy-Item $epk.FullName $work -Force
   }
+  # A test pack pair can replace the archive's own pair as the source for the
+  # rebuild: set ROOT_PAIR_OVERRIDE to a directory URL holding root.eix and
+  # root.epk. The rewrite and repack below still run, so the test pair gets the
+  # server address, name and channel 99 like every other run. Empty (the normal
+  # case) leaves the archive's pair in place.
+  if ($env:ROOT_PAIR_OVERRIDE) {
+    $base = $env:ROOT_PAIR_OVERRIDE.Trim()
+    if (-not $base.EndsWith('/')) { $base = $base + '/' }
+    L ("pair override base=" + (Mask $base))
+    foreach ($n in @('root.eix','root.epk')) {
+      $dst = Join-Path $work $n
+      try {
+        Invoke-WebRequest -Uri ($base + $n) -OutFile $dst -UseBasicParsing -TimeoutSec 180
+        L ("pair override " + $n + " bytes=" + (Get-Item $dst).Length + " sha=" + (Get-FileHash $dst -Algorithm SHA256).Hash.Substring(0,16))
+      } catch { L ("pair override download failed for " + $n + ": " + (Mask $_.Exception.Message)) }
+    }
+  }
   L ("work dir files=" + ((Get-ChildItem -File $work | ForEach-Object { $_.Name }) -join ","))
   Push-Location $work
   $un = (& $pmlExe --parallel --nolog -u root 2>&1 | Out-String)
