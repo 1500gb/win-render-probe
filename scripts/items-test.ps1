@@ -558,6 +558,12 @@ function DoubleClickAt([int]$x, [int]$y) {
   ClickAt $x $y
 }
 
+function HoverAt([int]$x, [int]$y) {
+  # park the cursor on a slot so the tooltip renders for the next screenshot
+  [Win]::SetCursorPos($x, $y) | Out-Null
+  Start-Sleep -Milliseconds 900
+}
+
 function ShiftClickAt([int]$x, [int]$y) {
   # split a stack: the client opens its quantity dialog on shift+click of a stack
   [Kbd]::Down(0x10)
@@ -730,7 +736,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Start-Sleep -Milliseconds 400
   Shot "11-world-c"
 
-  # ---- step engine: cmd: key: type: lclick: rclick: dclick: skclick: drag: wheel: rhold: wait: shot: ----
+  # ---- step engine: cmd: key: type: press: hover: lclick: rclick: dclick: skclick: drag: wheel: rhold: wait: shot: ----
   if ($Steps) {
     $stepIdx = 0
     foreach ($a in ($Steps -split ';')) {
@@ -755,6 +761,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
         [Kbd]::Key(0x0D)
         Start-Sleep -Milliseconds 300
         [Kbd]::Key(0x1B)   # close the chat line so the next key press is not typed into it
+        Start-Sleep -Milliseconds 700
         L ($tag + " chat command: " + $arg.Trim())
         $shotDelay = 1800
       } elseif ($kind -eq 'key') {
@@ -787,6 +794,14 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
         $nums = $arg.Split(',')
         WheelAt ([int]$nums[0]) ([int]$nums[1]) ([int]$nums[2])
         L ($tag + " wheel " + $nums[2] + " at " + $nums[0] + "," + $nums[1])
+      } elseif ($kind -eq 'press') {
+        $vk = [Convert]::ToInt32($arg, 16)
+        [Kbd]::Key([uint16]$vk)
+        L ($tag + " press 0x" + $vk.ToString("X2"))
+      } elseif ($kind -eq 'hover') {
+        $nums = $arg.Split(',')
+        HoverAt ([int]$nums[0]) ([int]$nums[1])
+        L ($tag + " hover " + $nums[0] + "," + $nums[1])
       } elseif ($kind -eq 'wait') {
         Start-Sleep -Milliseconds ([int]$arg)
         L ($tag + " wait " + $arg + "ms")
