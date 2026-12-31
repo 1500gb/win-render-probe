@@ -48,6 +48,20 @@ function Set-ClientConfig {
     L ("snow after: " + ((((Get-Content $cfgPath -Raw) -split "`n") | Where-Object { $_ -match 'SNOW' }) -join ' | '))
   } else { L "metin2.cfg not found under the client root - snow settings left as shipped" }
 
+  # Which locales the client actually carries. locale_list.txt can name a language the
+  # client has no data for, so list the locale directories beside the exe every run.
+  $lgd = $ClientRoot
+  if ($cfgPath) { $lgd = Split-Path $cfgPath -Parent }
+  foreach ($cand in @((Join-Path $lgd 'locale'), (Join-Path (Split-Path $lgd -Parent) 'locale'))) {
+    if (Test-Path $cand) {
+      $ldirs = Get-ChildItem -Directory $cand -ErrorAction SilentlyContinue
+      L ("locale dir=" + $cand + " subdirs=" + (($ldirs | ForEach-Object { $_.Name }) -join ","))
+      foreach ($d in $ldirs) {
+        $lf = Get-ChildItem -Recurse -File $d.FullName -ErrorAction SilentlyContinue
+        L ("  locale " + $d.Name + " files=" + $lf.Count + " bytes=" + ($lf | Measure-Object Length -Sum).Sum)
+      }
+    }
+  }
   if ($Lang) {
     $gd = $ClientRoot
     if ($cfgPath) { $gd = Split-Path $cfgPath -Parent }

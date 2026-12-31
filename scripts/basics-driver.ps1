@@ -96,6 +96,14 @@ if (-not $CharacterSlot -and $Steps -match '(?:^|;)\s*char:(\d)\s*(?:;|$)') {
 # card order is NOT fixed: the most recently played character is listed first, so the
 # row for AgentOne is 1 on one run and 2 on the next. The caller reads it off the 05d
 # frame and passes it, and 05e proves what was actually picked.
+# lang:<code> picks the client's UI language from locale_list.txt (en, tr, ae, ...).
+# Without it the run uses whatever loca.cfg the archive ships (Turkish on owsap).
+# It has to be set before the pack step, which writes loca.cfg.
+if ($Steps -match '(?:^|;)\s*lang:([A-Za-z]{2})\s*(?:;|$)') {
+  $Lang = $Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*lang:[A-Za-z]{2}\s*(?=;|$)', '').Trim(';')
+  L ("ui language from steps: " + $Lang)
+}
 # pack:<name> makes the run rebuild the client pack from a test pair instead of the
 # archive's own: packtest/<name>/root.eix and root.epk in this repository, fetched
 # over raw.githubusercontent. Nothing else changes - the same rewrite and repack
