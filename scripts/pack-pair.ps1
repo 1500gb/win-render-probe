@@ -173,27 +173,59 @@ function Invoke-PackPair {
     if ($ttHits) { $ttHits | ForEach-Object { L ("tooltip| " + $_.Path.Replace($work,'') + ":" + $_.LineNumber + " " + $_.Line.Trim()) } }
     else { L "tooltip| no 'tooltip' string in any packed root .py" }
   } else { L "no unpacked root directory to probe for the tooltip python" }
-  # Diagnostic: the mailbox write window crashes in __BindEvent on
-  # SetHyperLinkImpossible, so log the code around it (and its definition) from the
-  # pack that is about to be repacked. Temporary - remove once the call is fixed.
-  $mbFiles = Get-ChildItem -Recurse -File $work -Filter 'uiMailBox.py' -ErrorAction SilentlyContinue
-  foreach ($mb in $mbFiles) {
-    L ("mbdump| " + $mb.FullName.Replace($work,'') + " lines=" + ((Get-Content $mb.FullName).Count))
+  # Diagnostic: the mailbox write window crashed with a TypeError in
+  # uiMailBox.py __BindEvent (SetHyperLinkImpossible called with one argument).
+  # Find every copy of that file that can reach the client - loose on disk in the
+  # client tree, inside the pair we are about to repack, and inside the client's own
+  # original pair (kept as root.epk.orig) - so the report says which version the
+  # client actually runs and how its call site differs.
+  $mbProbe = {
+    param($label, $file)
+    if (-not $file) { L ("mbprobe| " + $label + ": not found"); return }
+    $sha = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.Substring(0,16)
+    L ("mbprobe| " + $label + " path=" + $file.FullName + " size=" + $file.Length + " sha=" + $sha + " mtime=" + $file.LastWriteTime)
     $ln = 0
-    foreach ($line in (Get-Content $mb.FullName)) {
+    foreach ($line in (Get-Content $file.FullName -ErrorAction SilentlyContinue)) {
       $ln++
-      if ($ln -ge 820 -and $ln -le 930) { L ("mbdump| " + $ln + ": " + (Mask $line)) }
+      if ($line -match 'SetHyperLinkImpossible') { L ("mbprobe| " + $label + ":" + $ln + " " + (Mask $line)) }
     }
   }
-  $uiFiles = Get-ChildItem -Recurse -File $work -Filter 'ui.py' -ErrorAction SilentlyContinue
-  foreach ($u in $uiFiles) {
-    $ln = 0
-    $hits = @()
-    foreach ($line in (Get-Content $u.FullName)) {
-      $ln++
-      if ($line -match 'SetHyperLinkImpossible') { $hits += ("uidump| " + $ln + ": " + (Mask $line)) }
+  $uiProbe = {
+    param($label, $root)
+    $uif = Get-ChildItem -Recurse -File $root -Filter 'ui.py' -ErrorAction SilentlyContinue
+    foreach ($u in $uif) {
+      $ln = 0
+      foreach ($line in (Get-Content $u.FullName -ErrorAction SilentlyContinue)) {
+        $ln++
+        if ($line -match 'def SetHyperLinkImpossible') { L ("uiprobe| " + $label + ":" + $ln + " " + (Mask $line)) }
+      }
     }
-    if ($hits.Count -gt 0) { L ("uidump| " + $u.FullName.Replace($work,'')); $hits | ForEach-Object { L $_ } }
+  }
+  $loose = Get-ChildItem -Recurse -File $clientRoot -Filter 'uiMailBox.py' -ErrorAction SilentlyContinue
+  if ($loose) { foreach ($f in $loose) { & $mbProbe "loose" $f } } else { L "mbprobe| loose: no uiMailBox.py anywhere in the client tree" }
+  $inpack = Get-ChildItem -Recurse -File $work -Filter 'uiMailBox.py' -ErrorAction SilentlyContinue
+  if ($inpack) { foreach ($f in $inpack) { & $mbProbe "work" $f } } else { L "mbprobe| work: no uiMailBox.py in the unpacked pair" }
+  & $uiProbe "work" $work
+  if ($epk) {
+    $origEpk = Join-Path $epk.DirectoryName 'root.epk.orig'
+    $origEix = Join-Path $epk.DirectoryName 'root.eix.orig'
+    if ((Test-Path $origEpk) -and (Test-Path $origEix)) {
+      $ow = "C:\packwork-orig"
+      if (Test-Path $ow) { Remove-Item -Recurse -Force $ow }
+      New-Item -ItemType Directory -Force -Path $ow | Out-Null
+      Copy-Item $pmlExe $ow -Force
+      if ($pmlJson) { Copy-Item $pmlJson.FullName $ow -Force }
+      Copy-Item $origEpk (Join-Path $ow 'root.epk') -Force
+      Copy-Item $origEix (Join-Path $ow 'root.eix') -Force
+      Push-Location $ow
+      $oun = (& (Join-Path $ow 'PackMakerLite.exe') --parallel --nolog -u root 2>&1 | Out-String)
+      $orc = $LASTEXITCODE
+      Pop-Location
+      L ("mbprobe| origpack unpack rc=" + $orc)
+      $of = Get-ChildItem -Recurse -File $ow -Filter 'uiMailBox.py' -ErrorAction SilentlyContinue
+      if ($of) { foreach ($f in $of) { & $mbProbe "origpack" $f } } else { L "mbprobe| origpack: no uiMailBox.py in the original client pair" }
+      & $uiProbe "origpack" $ow
+    } else { L "mbprobe| origpack: no root.epk.orig/root.eix.orig beside the client pack" }
   }
   $siPath = Join-Path $work 'root\serverinfo.py'
   if (-not (Test-Path $siPath)) {
