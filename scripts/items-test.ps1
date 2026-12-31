@@ -694,13 +694,17 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # played AgentOne Lv 1 and every click landed on the wrong character).
   # Clamp the card highlight to the first card with Left (it stops there), then step
   # right to the wanted index, and frame the screen so the pick is visible afterwards.
-  # Card order, measured from the 05e frame of run 52937614659 (crop 30,240-220,360):
-  # AgentOne Lv 1 is the FIRST card (centre about 125,268), AgentTwo Lv 120 is the SECOND
-  # (centre about 125,316). The selected card is the bright one, and in that run AgentOne
-  # was bright and the run entered as AgentOne, so clamping alone does not move the pick
-  # off AgentOne. Step right once to reach AgentTwo and let 05e prove which card is bright.
-  $wantIndex = 1   # 0 = AgentOne (first card), 1 = AgentTwo (second card)
+  # Card order is NOT fixed. The client lists the character played LAST first, and the
+  # first card is already selected when the screen opens (it is bright before any click).
+  # Run 52941607695 played AgentTwo, so at 52947862965 AgentTwo Lv 120 was the TOP card and
+  # AgentOne Lv 1 the bottom; the fixed click on the second card entered AgentOne and the
+  # whole run tested nothing (05d and 05h of run 52947862965 prove it).
+  # So the row is chosen per run: a leading card:N token in -Steps picks it (1 = first card,
+  # 2 = second card). -CharacterSlot still works as a fallback, and with neither the pick
+  # falls back to the second card.
+  $wantIndex = 1   # 0-based: 0 = first card, 1 = second card
   if ($CharacterSlot -gt 1) { $wantIndex = $CharacterSlot - 1 }
+  if ($Steps -match '(?:^|;)\s*card:([12])') { $wantIndex = [int]$Matches[1] - 1 }
   # Two runs proved arrows do not move this pick from this driver (clamp only, and clamp
   # then one Right, both left AgentOne bright and both entered AgentOne Lv 1). The likely
   # cause is that the keys were sent with nothing focused, so stage the pick and frame each
@@ -720,7 +724,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   ClickAt 125 $cardY
   Start-Sleep -Milliseconds 700
   Shot "05h-click"
-  L ("character select: single click on card index " + $wantIndex + " at 125," + $cardY + " (this is the pick that works; arrows do nothing here)")
+  L ("character select: single click on card index " + $wantIndex + " (1-based card " + ($wantIndex + 1) + ") at 125," + $cardY + "; arrows do nothing here, the click is the pick")
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
@@ -796,6 +800,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     foreach ($a in ($Steps -split ';')) {
       $a = $a.Trim()
       if (-not $a) { continue }
+      if ($a -match '^card:[12]$') { continue }   # consumed by the character pick above
       $stepIdx++
       $proc.Refresh()
       if ($proc.HasExited) { L ("client exited before step " + $a); break }
