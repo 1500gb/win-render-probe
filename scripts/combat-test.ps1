@@ -110,6 +110,14 @@ if (-not $CharacterSlot -and $Steps -match '(?:^|;)\s*char:(\d)\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*char:\d\s*(?=;|$)', '').Trim(';')
   L ("character slot from steps: " + $CharacterSlot)
 }
+# card:<row> in the step list says which card row to click. The order follows the
+# last-played character, so the row is read off the select frame, never assumed.
+$CardRow = 0
+if ($Steps -match '(?:^|;)\s*card:(\d)\s*(?:;|$)') {
+  $CardRow = [int]$Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*card:\d\s*(?=;|$)', '').Trim(';')
+  L ("card row from steps: " + $CardRow)
+}
 if ($Lang) { L ("ui language requested: " + $Lang) }
 if ($Steps -and $Respawn -eq 0 -and $Mode -eq 'login') { $Respawn = 1; L "combat driver: respawn=1 forced, the character may be dead between runs" }
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
@@ -752,17 +760,27 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   $slotXY = @{}
   for ($i = 1; $i -le 4; $i++) { $slotXY[$i] = @($slotX, $slotY[$i - 1]) }
   # The client enters with whichever card was played last and that state is shared
-  # across every test agent, so a bare Enter is not a choice. Pin the card and prove
-  # it: frame the select screen before and after, and name what should be in the world.
-  if ($CharacterSlot -lt 1) { $CharacterSlot = 1 }
-  $expectName = "AgentTwo Lv.120"
-  if ($CharacterSlot -ne 1) { $expectName = "unknown" }
-  Shot "05d-charselect"
-  if ($CharacterSlot -ge 1) {
-    $xy = $slotXY[$CharacterSlot]
-    if ($xy -and $xy[0] -ne 0) { L ("character pin: clicking slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1] + " - expect " + $expectName + " in the world (card 0 is AgentTwo, card 1 is AgentOne)"); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
-    else { L ("character pin: slot " + $CharacterSlot + " has no measured select-screen coordinates - the pin cannot be made") }
+  # across every test agent, so a bare Enter is not a choice. The card ORDER follows the
+  # last-played character - the one entered last is listed first - so the row is read off
+  # the select frame (card:<row>), never assumed from a name. A single click on the card
+  # selects it; x=163 misses the card and clicks the row instead.
+  $cardX = 125
+  if ($Lang -eq 'ae') { $cardX = 690 }
+  $rowY = $slotY
+  if (-not $CardRow -and $CharacterSlot -gt 0) {
+    $CardRow = $CharacterSlot
+    L ("card row not given - falling back to row " + $CardRow + ", which is only right if the card order happens to match; check 05e")
   }
+  $expectName = "unknown"
+  if ($CharacterSlot -eq 1) { $expectName = "AgentTwo Lv.120" }
+  elseif ($CharacterSlot -eq 2) { $expectName = "AgentOne Lv.1" }
+  Shot "05d-charselect"
+  if ($CardRow -ge 1 -and $CardRow -le 4) {
+    $cy = $rowY[$CardRow - 1]
+    L ("character pin: single click row " + $CardRow + " at " + $cardX + "," + $cy + " - the bright card in 05e should be " + $expectName)
+    ClickAt $cardX $cy
+    Start-Sleep -Milliseconds 900
+  } else { L "no card row and no character slot given - the client will enter with whichever card was played last" }
   Shot "05e-charpicked"
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8

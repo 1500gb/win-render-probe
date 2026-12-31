@@ -575,7 +575,15 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # select screen's own coordinates, which are only known once a run has reached it
   # and a frame has been measured - never guessed.
   # the character must be pinned and the pick proven, never left to Enter
-  Invoke-CharacterPin -Slot $CharacterSlot -Shot { param($n) Shot $n } -Log { param($m) L $m } | Out-Null
+  # card:<row> in the step list is the row to click on the select screen. The order
+  # follows the last-played character, so the row is read off the 05d frame, never assumed.
+  $CardRow = 0
+  if ($Steps -match '(?:^|;)\s*card:(\d)\s*(?:;|$)') {
+    $CardRow = [int]$Matches[1]
+    $Steps = ($Steps -replace '(?:^|;)\s*card:\d\s*(?=;|$)', '').Trim(';')
+    L ("card row from steps: " + $CardRow)
+  }
+  Invoke-CharacterPin -Row $CardRow -Slot $CharacterSlot -Lang $Lang -Click { param($x, $y) ClickAt $x $y } -Shot { param($n) Shot $n } -Log { param($m) L $m } | Out-Null
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
