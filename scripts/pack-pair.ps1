@@ -303,6 +303,16 @@ SERVER01_CHANNEL_DICT[5] = {
       Copy-Item $newEix (Join-Path $epk.DirectoryName 'root.eix') -Force
       Copy-Item $newEpk $epk.FullName -Force
       L "installed the rebuilt pair into the client pack"
+      # A run that used a test pair also publishes the pair it actually built, so the
+      # pack can be taken out of the artifact and committed back to packtest/ once a
+      # fix in it has been proven.
+      if ($env:ROOT_PAIR_OVERRIDE) {
+        $outDir = Join-Path (Join-Path $env:RUNNER_TEMP 'shots') 'pack-out'
+        New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+        Copy-Item $newEix (Join-Path $outDir 'root.eix') -Force
+        Copy-Item $newEpk (Join-Path $outDir 'root.epk') -Force
+        L ("published rebuilt pair to " + $outDir + " eix=" + (Get-Item (Join-Path $outDir 'root.eix')).Length + " epk=" + (Get-Item (Join-Path $outDir 'root.epk')).Length)
+      }
       $rebuilt = $true
     }
   } else { L "rebuild produced no root.eix/root.epk" }
