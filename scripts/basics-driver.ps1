@@ -627,12 +627,15 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # The client enters with whichever card was played last, so the slot must be pinned
   # by hand and the pick must be visible in the report: a frame of the select screen
   # before the click and one after it, plus the name we expect to find in the world.
-  # Card order on this select screen: AgentOne is the FIRST card (y=273), AgentTwo the
-  # SECOND (y=316). Arrows do nothing here - a staged run held Left x6 and Right x1 and
-  # the bright card never moved - while a single click on a card does select it: a click
-  # at 125,316 turned AgentTwo bright and the run entered as AgentTwo Lv.120. The click
-  # also has to land on the card itself; x=163 misses it, which is why six basics runs
-  # clicked at 163,316 and still entered the last-played character.
+  # The card order is NOT fixed: the client lists the character played last FIRST, so a
+  # y value is a ROW and never a character. Read the order off the 05d frame and pass the
+  # row in card:; a row guessed from a name pins whatever was played last. Arrows do
+  # nothing on this screen - a staged run held Left x6 and Right x1 and the bright card
+  # never moved - while a single click on the card itself selects it: basics-13 (run 14)
+  # clicked 125,316 on row 2 and entered as AgentOne Lv.1, with 05d showing AgentTwo Lv.120
+  # first and 05e showing AgentOne bright and its model loaded in the preview. The click
+  # also has to land on the card, not the row: x=163 misses it, which is why six earlier
+  # runs clicked at 163,316 and still entered the last-played character.
   $cardX = 125
   if ($Lang -eq 'ae') { $cardX = 690 }
   $cardY = @{ 1 = 273; 2 = 316; 3 = 360; 4 = 403 }
@@ -708,9 +711,18 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   }
   Measure-Frames 200 200 8 "idle-200,200"
   Measure-Frames 480 360 8 "idle-480,360"
+  # A key cannot be the movement this sampler brackets: no hotkey has ever reached this
+  # client (docs/KNOWN-LIMITATIONS.md), so a key press measures an idle screen under a
+  # walking label - run 14 did exactly that and read 0.2 updates_per_second while the
+  # character was walking on a click in the same run. Movement is a ground click, so the
+  # click is the movement and the sampler spans it.
   [Kbd]::Key(0x27)
   Start-Sleep -Milliseconds 300
-  Measure-Frames 200 200 6 "walking-200,200"
+  Ensure-Focus $proc.MainWindowHandle | Out-Null
+  L "frame counter: right arrow pressed first, which this client ignores - the movement under test is the ground click at 300,430"
+  ClickAt 300 430
+  Start-Sleep -Milliseconds 200
+  Measure-Frames 200 200 6 "walking-after-ground-click-200,200"
   [Kbd]::Key(0x25)
   Start-Sleep -Milliseconds 300
   Shot "09-world-a"
