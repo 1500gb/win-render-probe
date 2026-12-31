@@ -694,7 +694,10 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # played AgentOne Lv 1 and every click landed on the wrong character).
   # Clamp the card highlight to the first card with Left (it stops there), then step
   # right to the wanted index, and frame the screen so the pick is visible afterwards.
-  $wantIndex = 1   # 0 = AgentOne, 1 = AgentTwo
+  # Card order on this account: index 0 is AgentTwo Lv 120, index 1 is AgentOne Lv 1.
+  # Basics clicked the second card (y=316) six times and always entered as AgentOne Lv 1,
+  # so the first card (y=273) is AgentTwo. Clamp to index 0 and do not step right.
+  $wantIndex = 0   # 0 = AgentTwo, 1 = AgentOne
   if ($CharacterSlot -gt 1) { $wantIndex = $CharacterSlot - 1 }
   Shot "05d-charselect"
   for ($i = 0; $i -lt 6; $i++) { [Kbd]::Key(0x25); Start-Sleep -Milliseconds 250 }
