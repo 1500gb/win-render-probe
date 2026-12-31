@@ -589,6 +589,24 @@ public class Kbd {
     a[0].type = 1; a[0].ki.wScan = scan; a[0].ki.dwFlags = 0x0008 | 0x0002;
     SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
   }
+  // Scan-code-only typing: the quantity dialog's edit line captures input through the
+  // client IME, and plain virtual-key characters never reached it. A scancode-only event
+  // is what a DirectInput/IME captured control reads.
+  public static void TypeSc(string s) {
+    foreach (char c in s) {
+      short vk = VkKeyScanA((byte)c);
+      byte vkCode = (byte)(vk & 0xff);
+      uint scan = MapVirtualKey(vkCode, 0);
+      INPUT[] d = new INPUT[1];
+      d[0].type = 1; d[0].ki.wScan = (ushort)scan; d[0].ki.dwFlags = 0x0008;
+      SendInput(1, d, Marshal.SizeOf(typeof(INPUT)));
+      System.Threading.Thread.Sleep(60);
+      INPUT[] u = new INPUT[1];
+      u[0].type = 1; u[0].ki.wScan = (ushort)scan; u[0].ki.dwFlags = 0x0008 | 0x0002;
+      SendInput(1, u, Marshal.SizeOf(typeof(INPUT)));
+      System.Threading.Thread.Sleep(80);
+    }
+  }
   public static void Key(ushort vk) {
     INPUT[] a = new INPUT[2];
     a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0;
@@ -890,6 +908,9 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       } elseif ($kind -eq 'type') {
         [Kbd]::Type($arg)
         L ($tag + " type '" + $arg + "'")
+      } elseif ($kind -eq 'typesc') {
+        [Kbd]::TypeSc($arg)
+        L ($tag + " typesc '" + $arg + "'")
       } elseif ($kind -eq 'lclick' -or $kind -eq 'rclick' -or $kind -eq 'dclick' -or $kind -eq 'rhold' -or $kind -eq 'skclick' -or $kind -eq 'skhold' -or $kind -eq 'skdrag') {
         $nums = $arg.Split(',')
         $x = [int]$nums[0]; $y = [int]$nums[1]
