@@ -486,6 +486,38 @@ public class Win {
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  // SetForegroundWindow from a background process silently fails while another window holds
+  // the foreground lock, and the keystrokes then go to that window: that is how two chat
+  // commands in the last run never reached the server. Retry, and use the attach-thread trick.
+  public static bool EnsureFocus(IntPtr h) {
+    if (GetForegroundWindow() == h) return true;
+    for (int i = 0; i < 3; i++) {
+      SetForegroundWindow(h);
+      System.Threading.Thread.Sleep(150);
+      if (GetForegroundWindow() == h) return true;
+      IntPtr fg = GetForegroundWindow();
+      if (fg != IntPtr.Zero) {
+        uint ft = GetWindowThreadProcessId(fg, IntPtr.Zero);
+        uint mt = GetCurrentThreadId();
+        if (ft != mt) {
+          AttachThreadInput(mt, ft, true);
+          SetForegroundWindow(h);
+          System.Threading.Thread.Sleep(120);
+          AttachThreadInput(mt, ft, false);
+          if (GetForegroundWindow() == h) return true;
+        }
+      }
+      ShowWindow(h, 9);
+      System.Threading.Thread.Sleep(120);
+      SetForegroundWindow(h);
+      System.Threading.Thread.Sleep(150);
+      if (GetForegroundWindow() == h) return true;
+    }
+    return false;
+  }
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, IntPtr e);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
@@ -827,15 +859,18 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       $stepIdx++
       $proc.Refresh()
       if ($proc.HasExited) { L ("client exited before step " + $a); break }
-      [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
-      Start-Sleep -Milliseconds 250
       $tag = ("s{0:d2}" -f $stepIdx)
+      $fok = [Win]::EnsureFocus($proc.MainWindowHandle)
+      Start-Sleep -Milliseconds 200
+      if (-not $fok) { L ($tag + " WARNING could not focus the client window, foreground=" + [Win]::GetForegroundWindow()) }
       $parts = $a.Split(':')
       $kind = $parts[0]
       $arg = ""
       if ($parts.Count -gt 1) { $arg = ($parts[1..($parts.Count - 1)] -join ':') }
       $shotDelay = 900
       if ($kind -eq 'cmd') {
+        [Win]::EnsureFocus($proc.MainWindowHandle) | Out-Null
+        L ($tag + " cmd foreground=" + [Win]::GetForegroundWindow() + " target=" + $proc.MainWindowHandle)
         [Kbd]::Key(0x0D)
         Start-Sleep -Milliseconds 700
         [Kbd]::Type($arg.Trim())
