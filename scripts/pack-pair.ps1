@@ -142,12 +142,39 @@ function Invoke-PackPair {
     $base = $env:ROOT_PAIR_OVERRIDE.Trim()
     if (-not $base.EndsWith('/')) { $base = $base + '/' }
     L ("pair override base=" + (Mask $base))
-    foreach ($n in @('root.eix','root.epk')) {
-      $dst = Join-Path $work $n
-      try {
-        Invoke-WebRequest -Uri ($base + $n) -OutFile $dst -UseBasicParsing -TimeoutSec 180
-        L ("pair override " + $n + " bytes=" + (Get-Item $dst).Length + " sha=" + (Get-FileHash $dst -Algorithm SHA256).Hash.Substring(0,16))
-      } catch { L ("pair override download failed for " + $n + ": " + (Mask $_.Exception.Message)) }
+    # A test pair can also arrive as one root.rar (RAR5). Fetch it and let 7-Zip
+    # unpack it into the work dir, which leaves root.eix/root.epk ready for the
+    # unpack below. Falls back to the two loose files when the base has no rar.
+    $rarDst = Join-Path $work 'root.rar'
+    $gotRar = $false
+    try {
+      Invoke-WebRequest -Uri ($base + 'root.rar') -OutFile $rarDst -UseBasicParsing -TimeoutSec 180
+      L ("pair override root.rar bytes=" + (Get-Item $rarDst).Length + " sha=" + (Get-FileHash $rarDst -Algorithm SHA256).Hash.Substring(0,16))
+      $gotRar = $true
+    } catch { L "pair override: no root.rar at the base, using the loose pair" }
+    if ($gotRar) {
+      $sevenZip = @("C:\Program Files\7-Zip\7z.exe","C:\Program Files (x86)\7-Zip\7z.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+      if (-not $sevenZip) { $sevenZip = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source }
+      if ($sevenZip) {
+        L ("pair override 7z=" + $sevenZip)
+        $zx = (& $sevenZip x -y ("-o" + $work) $rarDst 2>&1 | Out-String)
+        $zrc = $LASTEXITCODE
+        L ("pair override 7z rc=" + $zrc)
+        ($zx -split "`n" | Select-Object -Last 12) | ForEach-Object { L ("  7z| " + $_) }
+        foreach ($n in @('root.eix','root.epk')) {
+          $p = Join-Path $work $n
+          if (Test-Path $p) { L ("pair override " + $n + " bytes=" + (Get-Item $p).Length + " sha=" + (Get-FileHash $p -Algorithm SHA256).Hash.Substring(0,16)) }
+          else { L ("pair override " + $n + " MISSING after 7z") }
+        }
+      } else { L "pair override: 7-Zip not found on the runner, cannot extract root.rar" }
+    } else {
+      foreach ($n in @('root.eix','root.epk')) {
+        $dst = Join-Path $work $n
+        try {
+          Invoke-WebRequest -Uri ($base + $n) -OutFile $dst -UseBasicParsing -TimeoutSec 180
+          L ("pair override " + $n + " bytes=" + (Get-Item $dst).Length + " sha=" + (Get-FileHash $dst -Algorithm SHA256).Hash.Substring(0,16))
+        } catch { L ("pair override download failed for " + $n + ": " + (Mask $_.Exception.Message)) }
+      }
     }
   }
   L ("work dir files=" + ((Get-ChildItem -File $work | ForEach-Object { $_.Name }) -join ","))
