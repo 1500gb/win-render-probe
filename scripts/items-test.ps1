@@ -701,18 +701,29 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # off AgentOne. Step right once to reach AgentTwo and let 05e prove which card is bright.
   $wantIndex = 1   # 0 = AgentOne (first card), 1 = AgentTwo (second card)
   if ($CharacterSlot -gt 1) { $wantIndex = $CharacterSlot - 1 }
-  # Arrow keys do NOT move this pick: two runs (clamp only, and clamp then one Right)
-  # both left AgentOne bright on the card list and both entered AgentOne Lv 1. Click the
-  # card itself instead. Card centres measured from 05e of run 52937614659: index 0 at
-  # (125,268), index 1 at (125,316), 48 px apart.
+  # Two runs proved arrows do not move this pick from this driver (clamp only, and clamp
+  # then one Right, both left AgentOne bright and both entered AgentOne Lv 1). The likely
+  # cause is that the keys were sent with nothing focused, so stage the pick and frame each
+  # stage: focus click, then arrows, then a single click on the card, then a double click.
+  # Card centres measured from 05e of run 52937614659: index 0 at (125,268), the wanted
+  # index 1 at (125,316), 48 px apart. The neutral point is the character model, not a
+  # button: the start button sits at about (380,580).
   $cardY = 268 + 48 * $wantIndex
   Shot "05d-charselect"
+  ClickAt 400 450
+  Start-Sleep -Milliseconds 700
+  Shot "05f-focus"
+  for ($i = 0; $i -lt 6; $i++) { [Kbd]::Key(0x25); Start-Sleep -Milliseconds 220 }
+  for ($i = 0; $i -lt $wantIndex; $i++) { [Kbd]::Key(0x27); Start-Sleep -Milliseconds 220 }
+  Start-Sleep -Milliseconds 400
+  Shot "05g-arrows"
   ClickAt 125 $cardY
   Start-Sleep -Milliseconds 700
+  Shot "05h-click"
   DoubleClickAt 125 $cardY
   Start-Sleep -Milliseconds 900
-  Shot "05e-charpicked"
-  L ("character select: clicked then double clicked card index " + $wantIndex + " at 125," + $cardY)
+  Shot "05i-dclick"
+  L ("character select staged: focus 400,450; left x6 then right x" + $wantIndex + "; click and double click card index " + $wantIndex + " at 125," + $cardY)
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
