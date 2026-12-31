@@ -617,15 +617,21 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # The client enters with whichever card was played last, so the slot must be pinned
   # by hand and the pick must be visible in the report: a frame of the select screen
   # before the click and one after it, plus the name we expect to find in the world.
+  # Card order on this select screen, measured from a clean items crop: AgentOne is
+  # FIRST and highlighted, AgentTwo is SECOND. A click on a card does nothing (six
+  # basics runs clicked y=316 and still entered the last-played AgentOne), so the card
+  # is pinned with arrows instead: Left x6 clamps to the first card, then Right as many
+  # times as the target is away from it.
+  $wantIndex = 0            # 0 = AgentOne (first card), 1 = AgentTwo (second card)
+  if ($CharacterSlot -eq 1) { $wantIndex = 1 }
   $expectName = "unknown"
   if ($CharacterSlot -eq 2) { $expectName = "AgentOne Lv.1" }
   elseif ($CharacterSlot -eq 1) { $expectName = "AgentTwo Lv.120" }
   Shot "05d-charselect"
-  if ($CharacterSlot -gt 0) {
-    $xy = $slotXY[$CharacterSlot]
-    if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1] + " - expect " + $expectName + " in the world"); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
-    else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
-  } else { L "no character slot requested - the client will enter with whichever card was played last" }
+  for ($i = 0; $i -lt 6; $i++) { [Kbd]::Key(0x25); Start-Sleep -Milliseconds 250 }
+  for ($i = 0; $i -lt $wantIndex; $i++) { [Kbd]::Key(0x27); Start-Sleep -Milliseconds 250 }
+  Start-Sleep -Milliseconds 500
+  L ("character select: Left x6 then Right x" + $wantIndex + " - the card that should be bright in 05e is " + $expectName)
   Shot "05e-charpicked"
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
@@ -809,6 +815,18 @@ foreach ($a in ($Steps -split ';')) {
       [Win]::SetCursorPos([int]$p[0], [int]$p[1]) | Out-Null
       L ($tag + " move " + $p[0] + "," + $p[1])
       Start-Sleep -Milliseconds 500; Shot ($tag + "-a")
+    } elseif ($a -like 'dclick:*') {
+      $p = $a.Substring(7).Split(',')
+      $x = [int]$p[0]; $y = [int]$p[1]
+      Shot ($tag + "-before")
+      [Win]::SetCursorPos($x, $y) | Out-Null
+      Start-Sleep -Milliseconds 150
+      [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 40
+      [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 120
+      [Win]::mouse_event(0x0002, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 40
+      [Win]::mouse_event(0x0004, 0, 0, 0, [IntPtr]::Zero)
+      L ($tag + " double click " + $x + "," + $y)
+      Start-Sleep -Milliseconds 700; Shot ($tag + "-a")
     } elseif ($a -like 'lclick:*' -or $a -like 'rclick:*' -or $a -like 'rhold:*') {
       $parts = $a.Split(':')
       $kind = $parts[0]

@@ -7,14 +7,16 @@
 # a run that plays the wrong character does not fail, it quietly tests nothing.
 #
 # So every run pins its card by hand and proves it with a select-screen frame
-# before it does anything else. The card order is measured, not assumed: the
-# FIRST card is AgentTwo (Lv.120) and the SECOND is AgentOne (Lv.1) - six basics
-# runs that clicked the second row came in as AgentOne.
+# before it does anything else. The card order is measured, not assumed: run
+# 52937614659's 05e frame shows AgentOne Lv.1 as the FIRST card (bright) and
+# AgentTwo Lv.120 as the SECOND (dark). A click on a card does not select it -
+# six basics runs clicked the right row and still entered whatever was played
+# last - so the pin is arrows plus a frame, never a click.
 #
 # Left clamps the highlight to the first card and stops there, so the pin is
 # "Left x6, then Right n times".
-$script:CharCards = @{ 'AgentTwo' = 0; 'AgentOne' = 1 }
-$script:CharNames = @{ 0 = 'AgentTwo Lv.120'; 1 = 'AgentOne Lv.1' }
+$script:CharCards = @{ 'AgentOne' = 0; 'AgentTwo' = 1 }
+$script:CharNames = @{ 0 = 'AgentOne Lv.1'; 1 = 'AgentTwo Lv.120' }
 
 function Invoke-CharacterPin {
   param(
