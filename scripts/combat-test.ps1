@@ -1062,6 +1062,20 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   }
 } else { L ("login skipped: mode=" + $Mode + " account='" + $AccountId + "'") }
 
+function CloseOverlays([string]$tag) {
+  # Esc closes the topmost dialog, or the chat line if one is open; with nothing open
+  # the first Esc raises the client's own system menu and the second closes it, so the
+  # pair is a no-op. Both frames are kept: if a dialog was up before, the postclose
+  # frame shows whether it went away.
+  Shot ($tag + "-preclose")
+  [Kbd]::Key(0x1B)
+  Start-Sleep -Milliseconds 600
+  [Kbd]::Key(0x1B)
+  Start-Sleep -Milliseconds 600
+  Shot ($tag + "-postclose")
+  L ($tag + " close: Esc twice, compare the preclose and postclose frames")
+}
+
 Step "actions"
 # if the client reset to the login window, clicks and chat land nowhere useful and a
 # typed command produces the client's own "ID not entered" dialog. Check the game
@@ -1077,6 +1091,13 @@ L ("world socket established=" + $worldUp + " (any established connection to the
 if (-not $worldUp) {
   Shot "s00-not-in-world"
   L "NOT IN WORLD: the client has no established connection to the game port, so the step list was not run"
+}
+# clear whatever the client opened on its own (welcome dialogs, a chat window, the
+# system menu) before the first world click, so a run never starts on top of a dialog
+if ($worldUp) {
+  [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+  Start-Sleep -Milliseconds 300
+  CloseOverlays "s00"
 }
 $stepIdx = 0
 foreach ($a in ($Steps -split ';')) {
@@ -1123,6 +1144,8 @@ foreach ($a in ($Steps -split ';')) {
     [Kbd]::Key(0x1B)
     Start-Sleep -Milliseconds 400
     L ($tag + " esc to close the chat line")
+  } elseif ($a -like 'close:*' -or $a -eq 'close') {
+    CloseOverlays $tag
   } elseif ($a -like 'lclick:*' -or $a -like 'rclick:*' -or $a -like 'rhold:*') {
     $parts = $a.Split(':')
     $kind = $parts[0]
