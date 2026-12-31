@@ -631,25 +631,6 @@ while ((Get-Date) -lt $deadline) {
 }
 L ("main window handle=" + $hwnd)
 $script:gameHwnd = $hwnd
-# Pin the window. Its size and position drift between runs (the client is DPI-scaled
-# and Windows places it), and every coordinate we have assumes one fixed geometry: a
-# 30px drift is the difference between hitting the character button and hitting the
-# chat gear. MoveWindow to a known rect and log what the client actually got, so the
-# frames and the click map describe the same window every run.
-try {
-  [Win]::ShowWindow($hwnd, 9) | Out-Null
-  Start-Sleep -Milliseconds 400
-  [Win]::MoveWindow($hwnd, 0, 0, 816, 639, $true) | Out-Null
-  Start-Sleep -Milliseconds 1200
-  $pr = New-Object 'Win+RECT'
-  [Win]::GetWindowRect($hwnd, [ref]$pr) | Out-Null
-  $cr = New-Object 'Win+RECT'
-  [Win]::GetClientRect($hwnd, [ref]$cr) | Out-Null
-  $cp = New-Object 'Win+POINT'
-  $cp.X = 0; $cp.Y = 0
-  [Win]::ClientToScreen($hwnd, [ref]$cp) | Out-Null
-  L ("window pinned: rect=" + $pr.Left + "," + $pr.Top + " " + ($pr.Right - $pr.Left) + "x" + ($pr.Bottom - $pr.Top) + " client=" + ($cr.Right - $cr.Left) + "x" + ($cr.Bottom - $cr.Top) + " clientorigin=" + $cp.X + "," + $cp.Y)
-} catch { L ("window pin failed: " + $_.Exception.Message) }
 Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | ForEach-Object { L ("window title='" + $_.MainWindowTitle + "' responding=" + $_.Responding) }
 Start-Sleep -Seconds 6
 Shot "01-after-launch"
@@ -728,6 +709,26 @@ public class Kbd {
   }
 }
 "@
+
+# Pin the window. Its size and position drift between runs (the client is DPI-scaled
+# and Windows places it), and every coordinate we have assumes one fixed geometry: a
+# 30px drift is the difference between hitting the character button and hitting the
+# chat gear. MoveWindow to a known rect and log what the client actually got, so the
+# frames and the click map describe the same window every run.
+try {
+  [Win]::ShowWindow($hwnd, 9) | Out-Null
+  Start-Sleep -Milliseconds 400
+  [Win]::MoveWindow($hwnd, 0, 0, 816, 639, $true) | Out-Null
+  Start-Sleep -Milliseconds 1200
+  $pr = New-Object 'Win+RECT'
+  [Win]::GetWindowRect($hwnd, [ref]$pr) | Out-Null
+  $cr = New-Object 'Win+RECT'
+  [Win]::GetClientRect($hwnd, [ref]$cr) | Out-Null
+  $cp = New-Object 'Win+POINT'
+  $cp.X = 0; $cp.Y = 0
+  [Win]::ClientToScreen($hwnd, [ref]$cp) | Out-Null
+  L ("window pinned: rect=" + $pr.Left + "," + $pr.Top + " " + ($pr.Right - $pr.Left) + "x" + ($pr.Bottom - $pr.Top) + " client=" + ($cr.Right - $cr.Left) + "x" + ($cr.Bottom - $cr.Top) + " clientorigin=" + $cp.X + "," + $cp.Y)
+} catch { L ("window pin failed: " + $_.Exception.Message) }
 
 function ClickAt([int]$x, [int]$y) {
   [Win]::SetCursorPos($x, $y) | Out-Null
