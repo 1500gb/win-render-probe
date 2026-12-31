@@ -1169,6 +1169,18 @@ foreach ($a in ($Steps -split ';')) {
     L ($tag + " esc to close the chat line")
   } elseif ($a -like 'close:*' -or $a -eq 'close') {
     CloseOverlays $tag
+  } elseif ($a -like 'toggle:*') {
+    # click a HUD icon, frame it, click the same icon again: in this client Esc does not
+    # close a HUD window, but its own button does, and that is the only reliable close.
+    $nums = $a.Substring(7).Split(',')
+    $x = [int]$nums[0]; $y = [int]$nums[1]
+    ClickAt $x $y
+    Start-Sleep -Milliseconds 900
+    Shot ($tag + "-opened")
+    ClickAt $x $y
+    Start-Sleep -Milliseconds 900
+    Shot ($tag + "-closed")
+    L ($tag + " toggle " + $x + "," + $y + ": clicked twice with a frame after each")
   } elseif ($a -like 'lclick:*' -or $a -like 'rclick:*' -or $a -like 'rhold:*') {
     $parts = $a.Split(':')
     $kind = $parts[0]
