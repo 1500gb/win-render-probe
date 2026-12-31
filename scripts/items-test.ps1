@@ -688,15 +688,20 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Shot "05b-connecting-6s"
   Start-Sleep -Seconds 4
   Shot "05c-connecting-10s"
-  # character select: slot 1 is what Enter already picks. Other slots need the
-  # select screen's own coordinates, which are only known once a run has reached it
-  # and a frame has been measured - never guessed.
-  $slotXY = @{ 2 = @(0,0); 3 = @(0,0); 4 = @(0,0) }
-  if ($CharacterSlot -gt 1) {
-    $xy = $slotXY[$CharacterSlot]
-    if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
-    else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
-  }
+  # character select: a bare Enter is NOT deterministic. The client enters with
+  # whichever character was played last, so once another tester has played the other
+  # character, the next run of this test silently plays theirs (items run 52935025590
+  # played AgentOne Lv 1 and every click landed on the wrong character).
+  # Clamp the card highlight to the first card with Left (it stops there), then step
+  # right to the wanted index, and frame the screen so the pick is visible afterwards.
+  $wantIndex = 1   # 0 = AgentOne, 1 = AgentTwo
+  if ($CharacterSlot -gt 1) { $wantIndex = $CharacterSlot - 1 }
+  Shot "05d-charselect"
+  for ($i = 0; $i -lt 6; $i++) { [Kbd]::Key(0x25); Start-Sleep -Milliseconds 250 }
+  for ($i = 0; $i -lt $wantIndex; $i++) { [Kbd]::Key(0x27); Start-Sleep -Milliseconds 250 }
+  Start-Sleep -Milliseconds 400
+  Shot "05e-charpicked"
+  L ("character select: left x6 then right x" + $wantIndex + " (index " + $wantIndex + ", 1 = AgentTwo)")
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
   Shot "06-after-start"
