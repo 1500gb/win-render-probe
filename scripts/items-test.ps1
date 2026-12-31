@@ -129,22 +129,47 @@ function Fetch-Archive([string]$url, [string]$out) {
 
 Step "download"
 $arc = Join-Path $env:RUNNER_TEMP 'client.7z'
-if ((Test-Path $arc) -and ($ExpectedBytes -gt 0) -and ((Get-Item $arc).Length -eq $ExpectedBytes)) {
-  L "archive already present with the expected size, skipping download"
-} else {
-  if (Test-Path $arc) { Remove-Item -Force $arc }
-  $sw = [Diagnostics.Stopwatch]::StartNew()
-  Fetch-Archive $ClientUrl $arc
-  $sw.Stop()
-  L ("download finished in " + [int]$sw.Elapsed.TotalSeconds + "s")
+$ready = Join-Path $clientRoot '.client-ready'
+$mirror = ""
+foreach ($mf in @((Join-Path $PSScriptRoot '..\mirror.txt'), (Join-Path $PSScriptRoot 'mirror.txt'))) {
+  if (($mirror -eq "") -and (Test-Path $mf)) {
+    foreach ($line in (Get-Content $mf)) {
+      $t = "$line".Trim()
+      if (($t -ne "") -and (-not $t.StartsWith('#'))) { $mirror = $t; break }
+    }
+  }
 }
-if (-not (Test-Path $arc)) { throw "download produced no file" }
-$len = (Get-Item $arc).Length
-L ("archive bytes=" + $len + " expected=" + $ExpectedBytes)
-if ($ExpectedBytes -gt 0 -and $len -ne $ExpectedBytes) { throw ("archive size mismatch: got " + $len + " expected " + $ExpectedBytes + " - refusing to use it") }
-$fs = [System.IO.File]::OpenRead($arc); $magic = New-Object byte[] 6; [void]$fs.Read($magic,0,6); $fs.Close()
-L ("first bytes=" + (($magic | ForEach-Object { $_.ToString('x2') }) -join ' '))
-if (-not ($magic[0] -eq 0x37 -and $magic[1] -eq 0x7a)) { throw "downloaded file is not a 7z archive" }
+if ($mirror -ne "") { L ("mirror configured: " + $mirror) } else { L "mirror configured: none" }
+if (Test-Path $ready) {
+  L ("client restored from cache: skipping download, archive checks and extract (" + $clientRoot + ")")
+} else {
+  $sources = @()
+  if ($mirror -ne "") { $sources += @{ name = 'mirror'; url = $mirror } }
+  $sources += @{ name = 'primary'; url = $ClientUrl }
+  $got = $false
+  foreach ($src in $sources) {
+    if ($got) { break }
+    if (Test-Path $arc) { Remove-Item -Force $arc }
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    try {
+      Fetch-Archive $src.url $arc
+      $sw.Stop()
+      if (-not (Test-Path $arc)) { throw "no file produced" }
+      $len = (Get-Item $arc).Length
+      $fs = [System.IO.File]::OpenRead($arc); $magic = New-Object byte[] 6; [void]$fs.Read($magic,0,6); $fs.Close()
+      if (-not ($magic[0] -eq 0x37 -and $magic[1] -eq 0x7a)) { throw "downloaded file is not a 7z archive" }
+      if (($ExpectedBytes -gt 0) -and ($len -ne $ExpectedBytes)) { throw ("archive size mismatch: got " + $len + " expected " + $ExpectedBytes) }
+      L ("archive bytes=" + $len + " expected=" + $ExpectedBytes)
+      L ("first bytes=" + (($magic | ForEach-Object { $_.ToString('x2') }) -join ' '))
+      L ("download finished in " + [int]$sw.Elapsed.TotalSeconds + "s source=" + $src.name + " url=" + $src.url)
+      $got = $true
+    } catch {
+      $sw.Stop()
+      L ("download source=" + $src.name + " failed after " + [int]$sw.Elapsed.TotalSeconds + "s url=" + $src.url + " error=" + $_.Exception.Message)
+    }
+  }
+  if (-not $got) { throw "every download source failed" }
+}
 
 Step "verify"
 $seven = "C:\Program Files\7-Zip\7z.exe"
@@ -156,8 +181,8 @@ if (-not (Test-Path $seven)) {
 }
 if (-not (Test-Path $seven)) { throw "7-Zip not available" }
 L ("7z=" + $seven)
-& $seven t $arc | Select-Object -Last 6 | ForEach-Object { L $_ }
-if ($LASTEXITCODE -ne 0) { throw "7z integrity test failed" }
+if (-not (Test-Path $ready)) { & $seven t $arc | Select-Object -Last 6 | ForEach-Object { L $_ } }
+if ((Test-Path $ready) -eq $false) { if ($LASTEXITCODE -ne 0) { throw "7z integrity test failed" } }
 
 Step "extract"
 if (-not (Test-Path $clientRoot)) {
@@ -167,6 +192,8 @@ if (-not (Test-Path $clientRoot)) {
 } else { L "already extracted" }
 $all = Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue
 L ("extracted files=" + $all.Count + " bytes=" + ($all | Measure-Object Length -Sum).Sum)
+if (-not (Test-Path $ready)) { Set-Content -Path $ready -Value (Get-Date -Format o) }
+L ("client marker: " + $ready)
 
 if ($Mode -eq 'pack' -or $Mode -eq 'login') {
   . (Join-Path $PSScriptRoot 'pack-pair.ps1')

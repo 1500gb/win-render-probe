@@ -1,0 +1,10 @@
+# Optional mirror for the client archive.
+# The test scripts read the first non-comment line here and try it BEFORE the
+# client_url input (dosya.co), falling back to client_url if the mirror fails,
+# is not a 7z, or has the wrong size. Every run logs which source it used and
+# how long it took ("download finished in Ns source=mirror|primary url=...").
+#
+# One URL per line. Leave the file with no URL and nothing changes.
+#
+# Example (do not enable until the file is actually served there):
+# https://example.invalid/owsap-6-4-2.7z
