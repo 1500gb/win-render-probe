@@ -1,4 +1,4 @@
-﻿param(
+param(
   [Parameter(Mandatory=$true)][string]$ClientUrl,
   [string]$Mode = "recon",
   [string]$ServerIp = "",
@@ -96,6 +96,17 @@ if (-not $CharacterSlot -and $Steps -match '(?:^|;)\s*char:(\d)\s*(?:;|$)') {
 # card order is NOT fixed: the most recently played character is listed first, so the
 # row for AgentOne is 1 on one run and 2 on the next. The caller reads it off the 05d
 # frame and passes it, and 05e proves what was actually picked.
+# pack:<name> makes the run rebuild the client pack from a test pair instead of the
+# archive's own: packtest/<name>/root.eix and root.epk in this repository, fetched
+# over raw.githubusercontent. Nothing else changes - the same rewrite and repack
+# still run. No workflow input is needed, so a test pack can never leak into
+# another tester's run: only the run whose step list carries the tag uses it.
+if ($Steps -match '(?:^|;)\s*pack:([A-Za-z0-9_-]+)\s*(?:;|$)') {
+  $packName = $Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*pack:[A-Za-z0-9_-]+\s*(?=;|$)', '').Trim(';')
+  $env:ROOT_PAIR_OVERRIDE = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/' + $packName + '/'
+  L ("pack override from steps: " + $packName + " -> " + $env:ROOT_PAIR_OVERRIDE)
+}
 $CardRow = 0
 if ($Steps -match '(?:^|;)\s*card:(\d)\s*(?:;|$)') {
   $CardRow = [int]$Matches[1]
