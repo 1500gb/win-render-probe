@@ -126,6 +126,21 @@ function Invoke-PackPair {
   $tree = Get-ChildItem -Recurse $work -ErrorAction SilentlyContinue | Select-Object -First 25
   L ("tree after unpack: " + (($tree | ForEach-Object { $_.FullName.Replace($work, '') }) -join " | "))
   L ("files under work=" + (Get-ChildItem -Recurse -File $work -ErrorAction SilentlyContinue).Count)
+  # Where does the item tooltip's VNUM line come from? That is client-side Python
+  # inside the root pack, not the repo's PowerShell, and a hand edit on the packed
+  # copy dies with the runner. Look for it every pack step so the report says which
+  # file carries it (and whether the archive already has the line).
+  $rootPy = Join-Path $work 'root'
+  if (Test-Path $rootPy) {
+    $pys = Get-ChildItem -Recurse -File $rootPy -Filter '*.py' -ErrorAction SilentlyContinue
+    L ("root python files=" + $pys.Count)
+    $vnumHits = $pys | Select-String -Pattern 'VNUM' -SimpleMatch -List -ErrorAction SilentlyContinue | Select-Object -First 10
+    if ($vnumHits) { $vnumHits | ForEach-Object { L ("vnum| " + $_.Path.Replace($work,'') + ":" + $_.LineNumber + " " + $_.Line.Trim()) } }
+    else { L "vnum| no 'VNUM' string in any packed root .py" }
+    $ttHits = $pys | Select-String -Pattern 'tooltip' -SimpleMatch -List -ErrorAction SilentlyContinue | Select-Object -First 10
+    if ($ttHits) { $ttHits | ForEach-Object { L ("tooltip| " + $_.Path.Replace($work,'') + ":" + $_.LineNumber + " " + $_.Line.Trim()) } }
+    else { L "tooltip| no 'tooltip' string in any packed root .py" }
+  } else { L "no unpacked root directory to probe for the tooltip python" }
   $siPath = Join-Path $work 'root\serverinfo.py'
   if (-not (Test-Path $siPath)) {
     $found = Get-ChildItem -Recurse -File $work -Filter 'serverinfo.py' -ErrorAction SilentlyContinue | Select-Object -First 1
