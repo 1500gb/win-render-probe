@@ -103,8 +103,10 @@ if (-not $Lang -and $Steps -match '(?:^|;)\s*lang:([A-Za-z]{2})\s*(?:;|$)') {
 }
 # A char:<n> token in the step list picks the character slot before launch, the same
 # way lang: picks the locale: the combat workflow passes no slot argument. Coordinates
-# come from the Arabic select frame in run 52863421452 (1024x768 desktop), which showed
-# slot 1 AgentTwo Lv.120 at 690,273 and slot 2 AgentOne Lv.1 at 690,316.
+# come from the Arabic select frame in run 52863421452 (1024x768 desktop): rows at
+# 690,273 and 690,316. A slot is a position on that screen, never a character name -
+# which card sits on which row changes with whoever played last, so the names are read
+# from the run's own 05e frame, not from this slot number.
 if (-not $CharacterSlot -and $Steps -match '(?:^|;)\s*char:(\d)\s*(?:;|$)') {
   $CharacterSlot = [int]$Matches[1]
   $Steps = ($Steps -replace '(?:^|;)\s*char:\d\s*(?=;|$)', '').Trim(';')
@@ -798,13 +800,10 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     $CardRow = $CharacterSlot
     L ("card row not given - falling back to row " + $CardRow + ", which is only right if the card order happens to match; check 05e")
   }
-  $expectName = "unknown"
-  if ($CharacterSlot -eq 1) { $expectName = "AgentTwo Lv.120" }
-  elseif ($CharacterSlot -eq 2) { $expectName = "AgentOne Lv.1" }
   Shot "05d-charselect"
   if ($CardRow -ge 1 -and $CardRow -le 4) {
     $cy = $rowY[$CardRow - 1]
-    L ("character pin: single click row " + $CardRow + " at " + $cardX + "," + $cy + " - the bright card in 05e should be " + $expectName)
+    L ("character pin: single click row " + $CardRow + " at " + $cardX + "," + $cy + " - the card that enters is whichever one 05e shows highlighted; read the name and level off that frame, the row number does not name a character")
     ClickAt $cardX $cy
     Start-Sleep -Milliseconds 900
   } else { L "no card row and no character slot given - the client will enter with whichever card was played last" }

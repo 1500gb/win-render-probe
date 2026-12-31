@@ -17,22 +17,19 @@
 #     moved - so this helper clicks and never presses a key.
 #
 # So the pin is a ROW, chosen by the caller from the select frame it just read. The helper
-# frames the select screen before and after the click and says which card must be bright,
-# so the claim is checkable from the run's own frames.
+# frames the select screen before and after the click and logs that the card which enters
+# is whichever one 05e shows highlighted - no row is turned into a character name here,
+# because that mapping is exactly what goes stale when somebody else plays last.
 function Invoke-CharacterPin {
   param(
     [int]$Row = 0,             # 1-based card row; 0 = no row given
-    [int]$Slot = 0,            # legacy character slot: 1 = AgentTwo, 2 = AgentOne
-    [string]$Expect = "",      # character the bright card in 05e must show
+    [int]$Slot = 0,            # legacy character slot index: a row fallback only, it names no character
+    [string]$Expect = "",      # optional explicit expectation, checked against 05e - never derived from the slot
     [string]$Lang = "",
     [scriptblock]$Click = $null,
     [scriptblock]$Shot = $null,
     [scriptblock]$Log = $null
   )
-  if (-not $Expect) {
-    if ($Slot -eq 1) { $Expect = "AgentTwo Lv.120" }
-    elseif ($Slot -eq 2) { $Expect = "AgentOne Lv.1" }
-  }
   $cardX = 125
   $rowY = @(273, 316, 360, 403)
   if ($Lang -eq 'ae') { $cardX = 690; $rowY = @(307, 350, 393, 436) }
@@ -40,9 +37,9 @@ function Invoke-CharacterPin {
   if ($Shot) { & $Shot '05d-charselect' }
   if ($Row -ge 1 -and $Row -le 4) {
     $cy = $rowY[$Row - 1]
-    $want = 'the character the caller named'
-    if ($Expect) { $want = $Expect }
-    if ($Log) { & $Log ("character pin: single click row " + $Row + " at " + $cardX + "," + $cy + " - the bright card in 05e must be " + $want + "; if it is not, this run tested nothing") }
+    $msg = "character pin: single click row " + $Row + " at " + $cardX + "," + $cy + " - the card that enters is whichever one 05e shows highlighted; read the name and level off that frame"
+    if ($Expect) { $msg = $msg + " (caller expected " + $Expect + " - check it against 05e)" }
+    if ($Log) { & $Log $msg }
     if ($Click) { & $Click $cardX $cy }
     Start-Sleep -Milliseconds 900
   } elseif ($Log) {
