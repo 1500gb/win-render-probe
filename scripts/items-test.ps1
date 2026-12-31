@@ -507,6 +507,16 @@ public class Kbd {
       System.Threading.Thread.Sleep(60);
     }
   }
+  public static void Down(ushort vk) {
+    INPUT[] a = new INPUT[1];
+    a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0;
+    SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
+  }
+  public static void Up(ushort vk) {
+    INPUT[] a = new INPUT[1];
+    a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0x0002;
+    SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
+  }
   public static void Key(ushort vk) {
     INPUT[] a = new INPUT[2];
     a[0].type = 1; a[0].ki.wVk = vk; a[0].ki.dwFlags = 0;
@@ -546,6 +556,16 @@ function DoubleClickAt([int]$x, [int]$y) {
   ClickAt $x $y
   Start-Sleep -Milliseconds 130
   ClickAt $x $y
+}
+
+function ShiftClickAt([int]$x, [int]$y) {
+  # split a stack: the client opens its quantity dialog on shift+click of a stack
+  [Kbd]::Down(0x10)
+  Start-Sleep -Milliseconds 120
+  ClickAt $x $y
+  Start-Sleep -Milliseconds 120
+  [Kbd]::Up(0x10)
+  Start-Sleep -Milliseconds 250
 }
 
 function DragFromTo([int]$x1, [int]$y1, [int]$x2, [int]$y2) {
@@ -710,7 +730,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Start-Sleep -Milliseconds 400
   Shot "11-world-c"
 
-  # ---- step engine: cmd: key: type: lclick: rclick: dclick: drag: wheel: rhold: wait: shot: ----
+  # ---- step engine: cmd: key: type: lclick: rclick: dclick: skclick: drag: wheel: rhold: wait: shot: ----
   if ($Steps) {
     $stepIdx = 0
     foreach ($a in ($Steps -split ';')) {
@@ -746,10 +766,11 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       } elseif ($kind -eq 'type') {
         [Kbd]::Type($arg)
         L ($tag + " type '" + $arg + "'")
-      } elseif ($kind -eq 'lclick' -or $kind -eq 'rclick' -or $kind -eq 'dclick' -or $kind -eq 'rhold') {
+      } elseif ($kind -eq 'lclick' -or $kind -eq 'rclick' -or $kind -eq 'dclick' -or $kind -eq 'rhold' -or $kind -eq 'skclick') {
         $nums = $arg.Split(',')
         $x = [int]$nums[0]; $y = [int]$nums[1]
         if ($kind -eq 'lclick') { ClickAt $x $y }
+        elseif ($kind -eq 'skclick') { ShiftClickAt $x $y }
         elseif ($kind -eq 'rclick') { RightClickAt $x $y }
         elseif ($kind -eq 'dclick') { DoubleClickAt $x $y }
         else {
