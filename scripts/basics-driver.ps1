@@ -719,10 +719,16 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   [Kbd]::Key(0x27)
   Start-Sleep -Milliseconds 300
   Ensure-Focus $proc.MainWindowHandle | Out-Null
-  L "frame counter: right arrow pressed first, which this client ignores - the movement under test is the ground click at 300,430"
+  # One click right after Ensure-Focus does not move the character: run 15 clicked once, the
+  # sampler read 0.5 updates_per_second against 0.1 idle, and the world frame taken afterwards
+  # shows the character had moved - so the walk happened at the step's own click, after the
+  # sample. Click once to settle the focus, click again to walk, and sample the second click
+  # for 8 seconds with no sleep in front of it.
+  L "frame counter: right arrow pressed first, which this client ignores - the movement under test is the second ground click at 300,430"
   ClickAt 300 430
-  Start-Sleep -Milliseconds 200
-  Measure-Frames 200 200 6 "walking-after-ground-click-200,200"
+  Start-Sleep -Milliseconds 700
+  ClickAt 300 430
+  Measure-Frames 200 200 8 "walking-after-ground-click-200,200"
   [Kbd]::Key(0x25)
   Start-Sleep -Milliseconds 300
   Shot "09-world-a"
