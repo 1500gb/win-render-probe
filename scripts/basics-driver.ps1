@@ -470,6 +470,10 @@ using System;
 using System.Runtime.InteropServices;
 public class Win {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
+  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, ref RECT r);
+  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
@@ -519,6 +523,26 @@ public class Kbd {
   }
 }
 "@
+
+# Pin the window. Its size and position drift between runs (the client is DPI-scaled
+# and Windows places it), and every coordinate we have assumes one fixed geometry: a
+# 30px drift is the difference between hitting the character button and hitting the
+# chat gear. MoveWindow to a known rect and log what the client actually got, so the
+# frames and the click map describe the same window every run.
+try {
+  [Win]::ShowWindow($hwnd, 9) | Out-Null
+  Start-Sleep -Milliseconds 400
+  [Win]::MoveWindow($hwnd, 0, 0, 816, 639, $true) | Out-Null
+  Start-Sleep -Milliseconds 1200
+  $pr = New-Object 'Win+RECT'
+  [Win]::GetWindowRect($hwnd, [ref]$pr) | Out-Null
+  $cr = New-Object 'Win+RECT'
+  [Win]::GetClientRect($hwnd, [ref]$cr) | Out-Null
+  $cp = New-Object 'Win+POINT'
+  $cp.X = 0; $cp.Y = 0
+  [Win]::ClientToScreen($hwnd, [ref]$cp) | Out-Null
+  L ("window pinned: rect=" + $pr.Left + "," + $pr.Top + " " + ($pr.Right - $pr.Left) + "x" + ($pr.Bottom - $pr.Top) + " client=" + ($cr.Right - $cr.Left) + "x" + ($cr.Bottom - $cr.Top) + " clientorigin=" + $cp.X + "," + $cp.Y)
+} catch { L ("window pin failed: " + $_.Exception.Message) }
 
 function ClickAt([int]$x, [int]$y) {
   [Win]::SetCursorPos($x, $y) | Out-Null
