@@ -92,6 +92,16 @@ if (-not $CharacterSlot -and $Steps -match '(?:^|;)\s*char:(\d)\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*char:\d\s*(?=;|$)', '').Trim(';')
   L ("character slot from steps: " + $CharacterSlot)
 }
+# card:<row> in the step list says which card row to click on the select screen. The
+# card order is NOT fixed: the most recently played character is listed first, so the
+# row for AgentOne is 1 on one run and 2 on the next. The caller reads it off the 05d
+# frame and passes it, and 05e proves what was actually picked.
+$CardRow = 0
+if ($Steps -match '(?:^|;)\s*card:(\d)\s*(?:;|$)') {
+  $CardRow = [int]$Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*card:\d\s*(?=;|$)', '').Trim(';')
+  L ("card row from steps: " + $CardRow)
+}
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
 $clientRoot = "C:\client"
@@ -627,14 +637,18 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   if ($Lang -eq 'ae') { $cardX = 690 }
   $cardY = @{ 1 = 273; 2 = 316; 3 = 360; 4 = 403 }
   $expectName = "unknown"
-  if ($CharacterSlot -eq 2) { $expectName = "AgentOne Lv.1 (first card, y=273)" }
-  elseif ($CharacterSlot -eq 1) { $expectName = "AgentTwo Lv.120 (second card, y=316)" }
+  if ($CharacterSlot -eq 2) { $expectName = "AgentOne Lv.1" }
+  elseif ($CharacterSlot -eq 1) { $expectName = "AgentTwo Lv.120" }
+  if (-not $CardRow -and $CharacterSlot -gt 0) {
+    $CardRow = $CharacterSlot
+    L ("card row not given - falling back to row " + $CardRow + ", which is only right if the card order happens to match; check 05e")
+  }
   Shot "05d-charselect"
-  if ($CharacterSlot -gt 0) {
-    $cy = $cardY[$CharacterSlot]
-    if ($cy) { L ("character select: single click " + $cardX + "," + $cy + " - the bright card in 05e should be " + $expectName); ClickAt $cardX $cy; Start-Sleep -Milliseconds 900 }
-    else { L ("character slot " + $CharacterSlot + " has no card row - entering with the last-played character") }
-  } else { L "no character slot requested - the client will enter with whichever card was played last" }
+  if ($CardRow -gt 0) {
+    $cy = $cardY[$CardRow]
+    if ($cy) { L ("character select: single click " + $cardX + "," + $cy + " (row " + $CardRow + ") - the bright card in 05e should be " + $expectName); ClickAt $cardX $cy; Start-Sleep -Milliseconds 900 }
+    else { L ("card row " + $CardRow + " does not exist on the select screen - entering with the last-played character") }
+  } else { L "no card row and no character slot given - the client will enter with whichever card was played last" }
   Shot "05e-charpicked"
   [Kbd]::Key(0x0D)
   Start-Sleep -Seconds 8
