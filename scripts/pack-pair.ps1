@@ -12,16 +12,75 @@
 # the other three quietly rebuilt the pair back to the vendor name, so a run's
 # minimap said "Omega" again. Keep the rewrites here and nowhere else.
 #
+# Client-side settings that are not in the pair but decide what the frames show.
+# These lived in two of the five drivers (client-test and combat-test) and were
+# silently missing from the other three, so an items run rendered Yongan as a
+# white snowfield: the same trap as the name rewrite, one layer up. Every driver
+# goes through Invoke-PackPair, so the guarantee lives here and nowhere else.
+#
+#   - metin2.cfg: SNOW_MODE_ON and SNOW_TEXTURE_MODE forced to 0, so the ground
+#     is the real ground and not the winter overlay the client ships by default.
+#   - loca.cfg: "<codepage> <code>" for -Lang (e.g. ae -> "1256 ae"), the switch
+#     that makes the client come up in Arabic. Skipped when -Lang is empty.
+function Set-ClientConfig {
+  param(
+    [Parameter(Mandatory=$true)][string]$ClientRoot,
+    [string]$Lang = ""
+  )
+  Step "config: client settings (shared)"
+  $cfgPath = $null
+  $exe = Get-ChildItem -Recurse -File $ClientRoot -Filter 'Metin2Release.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($exe) { $cfgPath = Join-Path $exe.DirectoryName 'metin2.cfg' }
+  if (-not ($cfgPath -and (Test-Path $cfgPath))) {
+    $found = Get-ChildItem -Recurse -File $ClientRoot -Filter 'metin2.cfg' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($found) { $cfgPath = $found.FullName }
+  }
+  if ($cfgPath -and (Test-Path $cfgPath)) {
+    $raw = Get-Content $cfgPath -Raw
+    L ("metin2.cfg=" + $cfgPath + " size=" + (Get-Item $cfgPath).Length)
+    L ("snow before: " + ((($raw -split "`n") | Where-Object { $_ -match 'SNOW' }) -join ' | '))
+    $new = $raw -replace '(?m)^\s*SNOW_MODE_ON\s+\d+', 'SNOW_MODE_ON 0'
+    $new = $new -replace '(?m)^\s*SNOW_TEXTURE_MODE\s+\d+', 'SNOW_TEXTURE_MODE 0'
+    if ($new -notmatch '(?m)^\s*SNOW_MODE_ON\s+0') { $new = $new.TrimEnd() + "`r`nSNOW_MODE_ON 0`r`n"; L "snow: no SNOW_MODE_ON line in the file, appended SNOW_MODE_ON 0" }
+    if ($new -notmatch '(?m)^\s*SNOW_TEXTURE_MODE\s+0') { $new = $new.TrimEnd() + "`r`nSNOW_TEXTURE_MODE 0`r`n"; L "snow: no SNOW_TEXTURE_MODE line in the file, appended SNOW_TEXTURE_MODE 0" }
+    if ($new -ne $raw) { Set-Content -Path $cfgPath -Value $new -NoNewline; L "snow: wrote SNOW_MODE_ON 0 and SNOW_TEXTURE_MODE 0" }
+    else { L "snow: already off, file untouched" }
+    L ("snow after: " + ((((Get-Content $cfgPath -Raw) -split "`n") | Where-Object { $_ -match 'SNOW' }) -join ' | '))
+  } else { L "metin2.cfg not found under the client root - snow settings left as shipped" }
+
+  if ($Lang) {
+    $gd = $ClientRoot
+    if ($cfgPath) { $gd = Split-Path $cfgPath -Parent }
+    $lc = Join-Path $gd 'loca.cfg'
+    $line = ""
+    $listFile = Join-Path $gd 'locale_list.txt'
+    if (Test-Path $listFile) {
+      foreach ($row in (Get-Content $listFile -ErrorAction SilentlyContinue)) {
+        $fields = (($row -split '\s+') | Where-Object { $_ })
+        if ($fields.Count -ge 2 -and $fields[-1] -eq $Lang) { $line = $fields[-2] + " " + $fields[-1] }
+      }
+    }
+    if (-not $line) { $line = "1256 " + $Lang }
+    L ("loca.cfg before: " + $(if (Test-Path $lc) { (Get-Content $lc -Raw).Trim() } else { "missing" }))
+    Set-Content -Path $lc -Value $line -NoNewline -Encoding ASCII
+    L ("loca.cfg after: " + (Get-Content $lc -Raw).Trim())
+  } else { L "ui language: not requested (-Lang empty), loca.cfg left as shipped" }
+  return "ok"
+}
+
 # Returns "ok", "failed", or "nopml" (no PackMakerLite.exe in the archive).
 function Invoke-PackPair {
   param(
     [Parameter(Mandatory=$true)][string]$ClientRoot,
     [Parameter(Mandatory=$true)][string]$ServerIp,
     [string]$ServerName = "",
-    [string]$Mode = "login"
+    [string]$Mode = "login",
+    [string]$Lang = ""
   )
   $clientRoot = $ClientRoot
   $rebuilt = $false
+  # client-side settings first: they must be right whichever way the pack step ends
+  Set-ClientConfig -ClientRoot $clientRoot -Lang $Lang | Out-Null
   Step "pack probe"
   $pml = Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
   if (-not $pml) { L "PackMakerLite.exe not found in the archive"; Shot "pack-nopml"; return "nopml" }

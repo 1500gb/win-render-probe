@@ -17,6 +17,7 @@
   [string]$RootEpkSha = "",
   [string]$ChatCommands = "",
   [int]$CharacterSlot = 0,
+  [string]$Lang = "",
   [string]$Steps = ""
 )
 $ErrorActionPreference = 'Stop'
@@ -175,7 +176,7 @@ L ("extracted files=" + $all.Count + " bytes=" + ($all | Measure-Object Length -
 
 if ($Mode -eq 'pack' -or $Mode -eq 'login') {
   . (Join-Path $PSScriptRoot 'pack-pair.ps1')
-  $packStatus = Invoke-PackPair -ClientRoot $clientRoot -ServerIp $ServerIp -ServerName $ServerName -Mode $Mode
+  $packStatus = Invoke-PackPair -ClientRoot $clientRoot -ServerIp $ServerIp -ServerName $ServerName -Mode $Mode -Lang $Lang
   if ($packStatus -eq 'nopml') { exit 0 }
   if ($packStatus -ne 'ok') { L "pack mode: rebuild failed, stopping before launch"; exit 1 }
   $RootEixUrl = ""
