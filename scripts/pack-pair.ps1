@@ -224,7 +224,9 @@ SERVER01_CHANNEL_DICT[5] = {
     $ov = Get-Content $osf -Raw
     $nv = [regex]::Replace($ov, '(?m)^(\s*SHOW_ITEM_VNUM_TOOTIP\s*=\s*)(True|False)', ('${1}' + $wantVnum))
     if ($nv -eq $ov) {
-      if ($ov -match 'SHOW_ITEM_VNUM_TOOTIP') { L "tooltip vnum: line present but did not match the True/False pattern, file untouched" }
+      # the replacement can be identical to what is already there; say which case it is
+      if ([regex]::IsMatch($ov, '(?m)^\s*SHOW_ITEM_VNUM_TOOTIP\s*=\s*(True|False)')) { L ("tooltip vnum: already " + $wantVnum + ", file untouched") }
+      elseif ($ov -match 'SHOW_ITEM_VNUM_TOOTIP') { L "tooltip vnum: line present but not in the True/False form, file untouched" }
       else { $nv = $ov.TrimEnd() + "`r`nSHOW_ITEM_VNUM_TOOTIP = " + $wantVnum + "`r`n"; L "tooltip vnum: no SHOW_ITEM_VNUM_TOOTIP line in osfinfo.py, appended one" }
     }
     if ($nv -ne $ov) { Set-Content -Path $osf -Value $nv -NoNewline; L "tooltip vnum: rewrote the switch" }
