@@ -26,6 +26,7 @@
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'win-focus.ps1')
+. (Join-Path $PSScriptRoot 'recorder.ps1')
 $ProgressPreference = 'SilentlyContinue'
 $rep = Join-Path $env:RUNNER_TEMP 'report.txt'
 $shotDir = Join-Path $env:RUNNER_TEMP 'shots'
@@ -1105,9 +1106,19 @@ foreach ($a in ($Steps -split ';')) {
     L ($tag + " wait " + $ms + "ms")
   } elseif ($a -like 'shot:*') {
     Shot ($tag + "-" + $a.Substring(5))
+  } elseif ($a -like 'record:*') {
+    # real motion for the trailer: capture the pinned client region for N seconds
+    # while the run carries on. Only a step asks for this, so nothing else changes.
+    $recSecs = [int]$a.Substring(7)
+    $script:rec = Start-Recorder -Seconds $recSecs -ClientX 8 -ClientY 31 -ClientW 800 -ClientH 600
+    L ($tag + " record " + $recSecs + "s started=" + ($null -ne $script:rec))
   } else {
     L ($tag + " unknown step: " + $a)
   }
+}
+if ($script:rec) {
+  $recPath = Stop-Recorder $script:rec
+  if ($recPath) { Copy-Item $recPath (Join-Path $shotDir 'capture.mp4') -Force; L ("recorder: copied to shots/capture.mp4") }
 }
 L ("actions done, client exited=" + $proc.HasExited)
 
