@@ -61,6 +61,16 @@ if ($Mode -like '*|*') {
   $Mode = $parts[0]
   if ($parts.Count -gt 1) { $ChatCommands = ($parts[1..($parts.Count - 1)] -join ';') }
 }
+# char:<n> in the step list picks the character slot, so a run does not need a new
+# workflow input: the basics workflow passes no slot argument and workflow files cannot
+# be pushed with the contents-scope token. Coordinates measured from the Arabic select
+# frame in run 52863421452: slot 1 AgentTwo Lv.120 at 690,273 and slot 2 AgentOne Lv.1
+# at 690,316, with the two empty slots below them.
+if (-not $CharacterSlot -and $Steps -match '(?:^|;)\s*char:(\d)\s*(?:;|$)') {
+  $CharacterSlot = [int]$Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*char:\d\s*(?=;|$)', '').Trim(';')
+  L ("character slot from steps: " + $CharacterSlot)
+}
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
 $clientRoot = "C:\client"
@@ -608,8 +618,8 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # character select: slot 1 is what Enter already picks. Other slots need the
   # select screen's own coordinates, which are only known once a run has reached it
   # and a frame has been measured - never guessed.
-  $slotXY = @{ 2 = @(0,0); 3 = @(0,0); 4 = @(0,0) }
-  if ($CharacterSlot -gt 1) {
+  $slotXY = @{ 1 = @(690,273); 2 = @(690,316); 3 = @(690,360); 4 = @(690,403) }
+  if ($CharacterSlot -ge 1) {
     $xy = $slotXY[$CharacterSlot]
     if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
     else { L ("character slot " + $CharacterSlot + " requested but its select-screen coordinates are not known yet - entering with the default slot") }
