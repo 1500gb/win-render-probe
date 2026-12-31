@@ -24,6 +24,7 @@
   [string]$ResultsBranch = ""
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'win-focus.ps1')
 $ProgressPreference = 'SilentlyContinue'
 $rep = Join-Path $env:RUNNER_TEMP 'report.txt'
 $shotDir = Join-Path $env:RUNNER_TEMP 'shots'
@@ -518,7 +519,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   $proc.Refresh()
   $h = $proc.MainWindowHandle
   [Win]::ShowWindow($h, 9) | Out-Null
-  [Win]::SetForegroundWindow($h) | Out-Null
+  Ensure-Focus $h | Out-Null
   Start-Sleep -Milliseconds 500
   Start-Sleep -Seconds 2
   L ("foreground=" + [Win]::GetForegroundWindow() + " target=" + $h)
@@ -643,7 +644,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       $n++
       $proc.Refresh()
       if ($proc.HasExited) { L ("client exited before chat command " + $cmd); break }
-      [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+      Ensure-Focus $proc.MainWindowHandle | Out-Null
       Start-Sleep -Milliseconds 300
       [Kbd]::Key(0x0D)
       Start-Sleep -Milliseconds 600
@@ -714,8 +715,8 @@ public class Kbd2 {
   $hwnd2 = [IntPtr]::Zero
   $pos2 = @(0,0)
 
-  function Focus1 { if ($proc.MainWindowHandle -ne [IntPtr]::Zero) { [Win]::ShowWindow($proc.MainWindowHandle, 9) | Out-Null; [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 400 } }
-  function Focus2 { if ($hwnd2 -ne [IntPtr]::Zero) { [Win]::ShowWindow($hwnd2, 9) | Out-Null; [Win]::SetForegroundWindow($hwnd2) | Out-Null; Start-Sleep -Milliseconds 400 } }
+  function Focus1 { if ($proc.MainWindowHandle -ne [IntPtr]::Zero) { [Win]::ShowWindow($proc.MainWindowHandle, 9) | Out-Null; Ensure-Focus $proc.MainWindowHandle | Out-Null; Start-Sleep -Milliseconds 400 } }
+  function Focus2 { if ($hwnd2 -ne [IntPtr]::Zero) { [Win]::ShowWindow($hwnd2, 9) | Out-Null; Ensure-Focus $hwnd2 | Out-Null; Start-Sleep -Milliseconds 400 } }
 
   function DoubleClickAt([int]$x, [int]$y) {
     [Win]::SetCursorPos($x, $y) | Out-Null

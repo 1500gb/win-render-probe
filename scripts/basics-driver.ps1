@@ -22,6 +22,7 @@
   [string]$Steps = ""
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'win-focus.ps1')
 $ProgressPreference = 'SilentlyContinue'
 $rep = Join-Path $env:RUNNER_TEMP 'report.txt'
 $shotDir = Join-Path $env:RUNNER_TEMP 'shots'
@@ -411,36 +412,6 @@ public class Win {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, IntPtr pid);
   [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
   [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
-  // SetForegroundWindow from a background process silently fails while another window holds
-  // the foreground lock, and every keystroke then goes to that other window: that is why the
-  // basics key steps did nothing while the log looked clean. Retry, and use the attach-thread
-  // trick, the same routine the items driver uses.
-  public static bool EnsureFocus(IntPtr h) {
-    if (GetForegroundWindow() == h) return true;
-    for (int i = 0; i < 3; i++) {
-      SetForegroundWindow(h);
-      System.Threading.Thread.Sleep(150);
-      if (GetForegroundWindow() == h) return true;
-      IntPtr fg = GetForegroundWindow();
-      if (fg != IntPtr.Zero) {
-        uint ft = GetWindowThreadProcessId(fg, IntPtr.Zero);
-        uint mt = GetCurrentThreadId();
-        if (ft != mt) {
-          AttachThreadInput(mt, ft, true);
-          SetForegroundWindow(h);
-          System.Threading.Thread.Sleep(120);
-          AttachThreadInput(mt, ft, false);
-          if (GetForegroundWindow() == h) return true;
-        }
-      }
-      ShowWindow(h, 9);
-      System.Threading.Thread.Sleep(120);
-      SetForegroundWindow(h);
-      System.Threading.Thread.Sleep(150);
-      if (GetForegroundWindow() == h) return true;
-    }
-    return false;
-  }
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, IntPtr e);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
@@ -577,7 +548,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   $proc.Refresh()
   $h = $proc.MainWindowHandle
   [Win]::ShowWindow($h, 9) | Out-Null
-  [Win]::SetForegroundWindow($h) | Out-Null
+  Ensure-Focus $h | Out-Null
   Start-Sleep -Milliseconds 500
   Start-Sleep -Seconds 2
   L ("foreground=" + [Win]::GetForegroundWindow() + " target=" + $h)
@@ -706,7 +677,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       $n++
       $proc.Refresh()
       if ($proc.HasExited) { L ("client exited before chat command " + $cmd); break }
-      [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+      Ensure-Focus $proc.MainWindowHandle | Out-Null
       Start-Sleep -Milliseconds 300
       [Kbd]::Key(0x0D)
       Start-Sleep -Milliseconds 600
@@ -754,7 +725,7 @@ foreach ($a in ($Steps -split ';')) {
   $proc.Refresh()
   if ($proc.HasExited) { L ("client exited before step " + $a); break }
   $fok = $false
-  try { $fok = [Win]::EnsureFocus($proc.MainWindowHandle) } catch {}
+  try { $fok = Ensure-Focus $proc.MainWindowHandle } catch {}
   Start-Sleep -Milliseconds 250
   $tag = ("s{0:d2}" -f $stepIdx)
   L ($tag + " focus=" + $fok + " foreground=" + [Win]::GetForegroundWindow() + " target=" + $proc.MainWindowHandle)

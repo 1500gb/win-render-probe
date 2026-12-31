@@ -25,6 +25,7 @@
   [int]$Respawn = 0
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'win-focus.ps1')
 $ProgressPreference = 'SilentlyContinue'
 $rep = Join-Path $env:RUNNER_TEMP 'report.txt'
 $shotDir = Join-Path $env:RUNNER_TEMP 'shots'
@@ -673,7 +674,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   $proc.Refresh()
   $h = $proc.MainWindowHandle
   [Win]::ShowWindow($h, 9) | Out-Null
-  [Win]::SetForegroundWindow($h) | Out-Null
+  Ensure-Focus $h | Out-Null
   Start-Sleep -Milliseconds 500
   Start-Sleep -Seconds 2
   L ("foreground=" + [Win]::GetForegroundWindow() + " target=" + $h)
@@ -756,7 +757,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     # "Şehirde yeniden başla" (restart in town) at 160,140: town is a safe zone, so the
     # character is not left standing next to whatever killed it.
     L "respawn: clicking restart-in-town in case the character is dead"
-    [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+    Ensure-Focus $proc.MainWindowHandle | Out-Null
     Start-Sleep -Milliseconds 400
     # The resurrection dialog does not appear until the map has fully loaded, which is
     # roughly 30s after login (run 52856202934 clicked once at +5s and missed it: the
@@ -864,7 +865,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
       $n++
       $proc.Refresh()
       if ($proc.HasExited) { L ("client exited before chat command " + $cmd); break }
-      [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+      Ensure-Focus $proc.MainWindowHandle | Out-Null
       Start-Sleep -Milliseconds 300
       # keys only reach the client when it has the foreground: click the title bar, never
       # the world (a ground click walks the character) and never Esc (it opens the menu).
@@ -894,7 +895,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     Step "film"
     $proc.Refresh()
     if ($proc.HasExited) { L "film: client exited before filming" } else {
-      [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+      Ensure-Focus $proc.MainWindowHandle | Out-Null
       Start-Sleep -Milliseconds 800
       Shot "film-00-start"
       $walkCount = 8; $walkGap = 200; $hitCount = 6
@@ -982,7 +983,7 @@ if (-not $worldUp) {
 # clear whatever the client opened on its own (welcome dialogs, a chat window, the
 # system menu) before the first world click, so a run never starts on top of a dialog
 if ($worldUp) {
-  [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+  Ensure-Focus $proc.MainWindowHandle | Out-Null
   Start-Sleep -Milliseconds 300
   CloseOverlays "s00"
 }
@@ -994,7 +995,7 @@ foreach ($a in ($Steps -split ';')) {
   $stepIdx++
   $proc.Refresh()
   if ($proc.HasExited) { L ("client exited before step " + $a); break }
-  [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+  Ensure-Focus $proc.MainWindowHandle | Out-Null
   Start-Sleep -Milliseconds 250
   # keyboard focus: click the window's title bar (chrome, not the game area) so the
   # next keystroke reaches the client. No Esc here on purpose - in this client Esc with
@@ -1008,7 +1009,7 @@ foreach ($a in ($Steps -split ';')) {
     # goes somewhere else and the command silently never runs
     L ($tag + " foreground=" + [Win]::GetForegroundWindow() + " game=" + $proc.MainWindowHandle)
     if ([Win]::GetForegroundWindow() -ne $proc.MainWindowHandle) {
-      [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+      Ensure-Focus $proc.MainWindowHandle | Out-Null
       Start-Sleep -Milliseconds 500
       L ($tag + " refocus: foreground now " + [Win]::GetForegroundWindow())
     }
