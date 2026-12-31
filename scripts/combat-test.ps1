@@ -38,10 +38,29 @@ function Shot($name) {
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+  # crop to the game window once it is up: the runner's console sits beside the client
+  # and would otherwise land in every frame. The crop keeps the client's own 800x600,
+  # so nothing measured against these frames moves.
+  $cropped = $false
+  if ($script:gameHwnd -and $script:gameHwnd -ne [IntPtr]::Zero) {
+    try {
+      $r = New-Object 'Win+RECT'
+      if ([Win]::GetWindowRect($script:gameHwnd, [ref]$r)) {
+        $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
+        if ($w -gt 200 -and $h -gt 200 -and $r.Left -ge 0 -and $r.Top -ge 0 -and ($r.Left + $w) -le $bmp.Width -and ($r.Top + $h) -le $bmp.Height) {
+          $rect = New-Object System.Drawing.Rectangle -ArgumentList $r.Left, $r.Top, $w, $h
+          $c2 = $bmp.Clone($rect, $bmp.PixelFormat)
+          $bmp.Dispose(); $bmp = $c2; $cropped = $true
+        }
+      }
+    } catch { }
+  }
   $p = Join-Path $shotDir ($name + ".png")
   $bmp.Save($p, [System.Drawing.Imaging.ImageFormat]::Png)
   $g.Dispose(); $bmp.Dispose()
-  L ("screenshot " + $p + " " + (Get-Item $p).Length)
+  $tag = " full-desktop"
+  if ($cropped) { $tag = " cropped-to-game" }
+  L ("screenshot " + $p + " " + (Get-Item $p).Length + $tag)
 }
 
 
@@ -630,6 +649,7 @@ while ((Get-Date) -lt $deadline) {
   if ($proc.MainWindowHandle -ne 0) { $hwnd = $proc.MainWindowHandle; break }
 }
 L ("main window handle=" + $hwnd)
+$script:gameHwnd = $hwnd
 Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | ForEach-Object { L ("window title='" + $_.MainWindowTitle + "' responding=" + $_.Responding) }
 Start-Sleep -Seconds 6
 Shot "01-after-launch"
@@ -705,15 +725,17 @@ public class Kbd {
 }
 "@
 
-# the runner's own PowerShell console sits over the right half of the client window and
-# lands in every screenshot; minimize it once so the frames show the whole game
+# the runner's console sits beside the client and lands in every desktop screenshot;
+# minimize every console window we can see (the script's own process has no window of
+# its own under WindowsTerminal, so look for the terminal hosts by name)
 try {
-  $con = Get-Process -Id $PID -ErrorAction SilentlyContinue
-  if ($con -and $con.MainWindowHandle -ne 0) {
-    [Win]::ShowWindow($con.MainWindowHandle, 6) | Out-Null
-    L "minimized the runner console so it does not cover the client"
-    Start-Sleep -Milliseconds 500
+  $cons = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.ProcessName -match 'WindowsTerminal|conhost|OpenConsole' }
+  foreach ($c in $cons) {
+    [Win]::ShowWindow($c.MainWindowHandle, 6) | Out-Null
+    L ("minimized console window: " + $c.ProcessName + " pid=" + $c.Id)
+    Start-Sleep -Milliseconds 300
   }
+  if (-not $cons) { L "no console window found to minimize" }
 } catch { L ("console minimize failed: " + $_.Exception.Message) }
 
 function ClickAt([int]$x, [int]$y) {
@@ -819,9 +841,15 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # the LEFT (x~163) and in Arabic on the RIGHT (x~690). Run 52867189582 clicked 690,316
   # in Turkish and landed on the description panel, so the client entered the default
   # slot instead of AgentOne - both layouts are measured from real frames now.
+  # The Arabic panel sits lower than the Turkish one: measured from the Arabic select
+  # frame of run 52875712489, AgentOne's row is centred on y=307 and AgentTwo's on y=350,
+  # while the Turkish list starts at 273. Using the Turkish y on the Arabic screen
+  # clicked above row 1 and left the client on whatever character it remembered.
   $slotX = 163
-  if ($Lang -eq 'ae') { $slotX = 690 }
-  $slotXY = @{ 1 = @($slotX,273); 2 = @($slotX,316); 3 = @($slotX,360); 4 = @($slotX,403) }
+  $slotY = @(273,316,360,403)
+  if ($Lang -eq 'ae') { $slotX = 690; $slotY = @(307,350,393,436) }
+  $slotXY = @{}
+  for ($i = 1; $i -le 4; $i++) { $slotXY[$i] = @($slotX, $slotY[$i - 1]) }
   if ($CharacterSlot -ge 1) {
     $xy = $slotXY[$CharacterSlot]
     if ($xy -and $xy[0] -ne 0) { L ("clicking character slot " + $CharacterSlot + " at " + $xy[0] + "," + $xy[1]); ClickAt $xy[0] $xy[1]; Start-Sleep -Milliseconds 800 }
@@ -1068,10 +1096,21 @@ foreach ($a in ($Steps -split ';')) {
   $tag = ("s{0:d2}" -f $stepIdx)
   if ($a -like 'cmd:*') {
     $c = $a.Substring(4).Trim()
+    # which window has the keyboard: if this is not the client, every keystroke below
+    # goes somewhere else and the command silently never runs
+    L ($tag + " foreground=" + [Win]::GetForegroundWindow() + " game=" + $proc.MainWindowHandle)
+    if ([Win]::GetForegroundWindow() -ne $proc.MainWindowHandle) {
+      [Win]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+      Start-Sleep -Milliseconds 500
+      L ($tag + " refocus: foreground now " + [Win]::GetForegroundWindow())
+    }
     [Kbd]::Key(0x0D)
     Start-Sleep -Milliseconds 700
     [Kbd]::Type($c)
     Start-Sleep -Milliseconds 500
+    # the chat line should show the text at this point; this frame is the evidence that
+    # the keystrokes reached the client at all
+    Shot ($tag + "-typed")
     [Kbd]::Key(0x0D)
     L ($tag + " chat command: " + $c)
     Start-Sleep -Seconds 2

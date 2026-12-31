@@ -37,10 +37,29 @@ function Shot($name) {
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+  # crop to the game window once it is up: the runner's console sits beside the client
+  # and would otherwise land in every frame. The crop keeps the client's own 800x600,
+  # so nothing measured against these frames moves.
+  $cropped = $false
+  if ($script:gameHwnd -and $script:gameHwnd -ne [IntPtr]::Zero) {
+    try {
+      $r = New-Object 'Win+RECT'
+      if ([Win]::GetWindowRect($script:gameHwnd, [ref]$r)) {
+        $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
+        if ($w -gt 200 -and $h -gt 200 -and $r.Left -ge 0 -and $r.Top -ge 0 -and ($r.Left + $w) -le $bmp.Width -and ($r.Top + $h) -le $bmp.Height) {
+          $rect = New-Object System.Drawing.Rectangle -ArgumentList $r.Left, $r.Top, $w, $h
+          $c2 = $bmp.Clone($rect, $bmp.PixelFormat)
+          $bmp.Dispose(); $bmp = $c2; $cropped = $true
+        }
+      }
+    } catch { }
+  }
   $p = Join-Path $shotDir ($name + ".png")
   $bmp.Save($p, [System.Drawing.Imaging.ImageFormat]::Png)
   $g.Dispose(); $bmp.Dispose()
-  L ("screenshot " + $p + " " + (Get-Item $p).Length)
+  $tag = " full-desktop"
+  if ($cropped) { $tag = " cropped-to-game" }
+  L ("screenshot " + $p + " " + (Get-Item $p).Length + $tag)
 }
 
 
@@ -611,6 +630,7 @@ while ((Get-Date) -lt $deadline) {
   if ($proc.MainWindowHandle -ne 0) { $hwnd = $proc.MainWindowHandle; break }
 }
 L ("main window handle=" + $hwnd)
+$script:gameHwnd = $hwnd
 Get-Process -Id $proc.Id -ErrorAction SilentlyContinue | ForEach-Object { L ("window title='" + $_.MainWindowTitle + "' responding=" + $_.Responding) }
 Start-Sleep -Seconds 6
 Shot "01-after-launch"
