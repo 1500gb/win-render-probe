@@ -1,7 +1,7 @@
 diff --git a/Pack/root/game.py b/Pack/root/game.py
 --- a/Pack/root/game.py
 +++ b/Pack/root/game.py
-@@ -1664,3 +1664,14 @@
+@@ -1664,3 +1664,13 @@
  	def OnMouseLeftButtonDown(self):
 +		# ZODIAC_TEMPLE_DEMO_MOUSE - branch-only trigger, remove before install
 +		try:
