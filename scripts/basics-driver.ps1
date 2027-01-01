@@ -115,6 +115,17 @@ if ($Steps -match '(?:^|;)\s*pack:([A-Za-z0-9_-]+)\s*(?:;|$)') {
   $env:ROOT_PAIR_OVERRIDE = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/' + $packName + '/'
   L ("pack override from steps: " + $packName + " -> " + $env:ROOT_PAIR_OVERRIDE)
 }
+# mode:select runs the step list on the character-select screen instead of entering the
+# world. The create-character screen exists nowhere else, so this is the only way to
+# reach it, and it is also how the select screen itself gets shot or clicked. The card
+# pin and the Enter that enters the world are both skipped; the run ends after the
+# steps.
+$SelectMode = $false
+if ($Steps -match '(?:^|;)\s*mode:select\s*(?:;|$)') {
+  $SelectMode = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*mode:select\s*(?=;|$)', '').Trim(';')
+  L "mode: select - steps run on the character-select screen, no card pin and no world entry"
+}
 $CardRow = 0
 if ($Steps -match '(?:^|;)\s*card:(\d)\s*(?:;|$)') {
   $CardRow = [int]$Matches[1]
@@ -701,6 +712,9 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     L ("card row not given - falling back to row " + $CardRow + ", which is only right if the card order happens to match; check 05e")
   }
   Shot "05d-charselect"
+  if ($SelectMode) {
+    L "select mode: staying on the select screen - the step list below runs here"
+  } else {
   if ($CardRow -gt 0) {
     $cy = $cardY[$CardRow]
     if ($cy) { L ("character select: single click " + $cardX + "," + $cy + " (row " + $CardRow + ") - which card enters is whatever 05e shows highlighted, not what this row number implies; the driver does not read the name, read it off 05e"); ClickAt $cardX $cy; Start-Sleep -Milliseconds 900 }
@@ -715,6 +729,7 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   Start-Sleep -Seconds 10
   Shot "08-last"
   L ("hasExited after login attempt=" + $proc.HasExited)
+  }
 
   # frame counter: grab a small patch of the client window in a tight loop and
   # count how many times its pixels change. The sampler runs far faster than the
