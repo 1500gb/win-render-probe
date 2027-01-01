@@ -183,6 +183,33 @@ if ($BuildClient) {
     if (-not $msb) { $g = Get-Command msbuild.exe -ErrorAction SilentlyContinue; if ($g) { $msb = $g.Source } }
     L ("build: msbuild=" + $msb)
     if (-not $msb) { throw "msbuild not found on the runner" }
+    # The prebuilt cryptlib-5.6.1MT.lib carries a /FAILIFMISMATCH _MSC_VER of 1800
+    # (VS2013), which the modern linker turns into 110 LNK2038 errors. cryptopp ships
+    # its sources, so rebuild the same static MT lib with the same toolset the client
+    # uses and drop it over the prebuilt one.
+    $cryptProj = Join-Path $sln.DirectoryName '..\Extern\cryptopp\cryptlib.2008.vcxproj'
+    if (Test-Path $cryptProj) {
+      $cryptOut = Join-Path $env:RUNNER_TEMP 'cryptout'
+      New-Item -ItemType Directory -Force -Path $cryptOut | Out-Null
+      $clog = Join-Path $env:RUNNER_TEMP 'cryptlib.log'
+      $swc = [Diagnostics.Stopwatch]::StartNew()
+      $cout = (& $msb (Resolve-Path $cryptProj).Path /p:Configuration=MT /p:Platform=Win32 /p:PlatformToolset=v143 "/p:OutDir=$cryptOut\" /m /nologo /verbosity:minimal "/flp:logfile=$clog;verbosity=normal" 2>&1 | Out-String)
+      $crc = $LASTEXITCODE
+      $swc.Stop()
+      L ("build: cryptopp rc=" + $crc + " seconds=" + [int]$swc.Elapsed.TotalSeconds)
+      $clines = @(); if (Test-Path $clog) { $clines = Get-Content $clog }
+      $cerrs = @($clines | Select-String -Pattern ': error ')
+      L ("build: cryptopp errors=" + $cerrs.Count)
+      $cerrs | Select-Object -First 15 | ForEach-Object { L ("  crypt-err| " + $_.Line.Trim()) }
+      $newLib = Get-ChildItem -Recurse -File $cryptOut -Filter 'cryptlib.lib' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($newLib) {
+        $target = Join-Path $sln.DirectoryName '..\Extern\lib\cryptlib-5.6.1MT.lib'
+        $target = [IO.Path]::GetFullPath($target)
+        if (-not (Test-Path ($target + '.orig'))) { Copy-Item $target ($target + '.orig') -Force }
+        Copy-Item $newLib.FullName $target -Force
+        L ("build: installed rebuilt cryptlib " + $newLib.Length + " bytes -> " + $target)
+      } else { L "build: cryptopp produced no cryptlib.lib" }
+    } else { L ("build: cryptopp project not found at " + $cryptProj) }
     $log = Join-Path $env:RUNNER_TEMP 'msbuild.log'
     if (Test-Path $log) { Remove-Item $log -Force }
     $sw = [Diagnostics.Stopwatch]::StartNew()
@@ -199,6 +226,7 @@ if ($BuildClient) {
     foreach ($pat in @('auto_ptr','C1083','C2039','C2065','C4996','C2664','C2220','C2440','LNK','register','strcpy')) {
       L ("  count " + $pat + " = " + (@($lines | Select-String -Pattern $pat -SimpleMatch).Count))
     }
+    $errs | Where-Object { $_.Line -match 'LNK2001|LNK2019' } | ForEach-Object { if ($_.Line -match '\(\?([^)]+)\)') { $Matches[1] } } | Sort-Object -Unique | Select-Object -First 25 | ForEach-Object { L ("  unresolved| " + $_) }
     $errs | Select-Object -First 40 | ForEach-Object { L ("  err| " + $_.Line.Trim()) }
     if ($errs.Count -eq 0 -and $rc -ne 0) { ($lines | Select-Object -Last 30) | ForEach-Object { L ("  tail| " + $_) } }
     $outExe = Get-ChildItem -Recurse -File $sln.DirectoryName -Filter 'Metin2Client.exe' -ErrorAction SilentlyContinue | Select-Object -First 3
