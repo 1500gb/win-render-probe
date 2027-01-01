@@ -100,15 +100,11 @@ bool __IS_TEST_SERVER_MODE__=false;
 // #include "PythonuiscriptlibManager.cpp"
 #endif
 
-// BUILD-FIX (mirror only): the client ships a table of expected sizes/CRC32 for the
-// python lib and the Miles dll and exits before the login screen when the data next
-// to the exe is not the exact set it was built against. The owsap 6.4.2 client dir
-// carries its own lib/, so both checks fail ("wrong size 13514 for ./lib/string.pyc")
-// and Setup() returns false with exit code 0. Building without them keeps the weaker
-// filename-only check (CheckPythonLibraryFilenames) and lets the client start on the
-// data it is actually paired with.
-// #define ENABLE_PYLIB_CHECK
-// #define ENABLE_MILES_CHECK
+// BUILD-FIX (mirror only): both self-checks stay enabled. The size/CRC32 tables below
+// are regenerated from the lib/ and Miles files that ship with the paired client, so the
+// check verifies the real files instead of the set this source snapshot was built against.
+#define ENABLE_PYLIB_CHECK
+#define ENABLE_MILES_CHECK
 // #define ENABLE_DAEMONPROTECTION
 
 #ifdef ENABLE_DAEMONPROTECTION
