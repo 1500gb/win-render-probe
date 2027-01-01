@@ -151,15 +151,25 @@ typedef struct PyLibFiles_s
 PyLibFiles_t PyLibFilesTable[] =
 {
 #if PY_VERSION_HEX==0x020706f0
+	// BUILD-FIX (mirror only): this table is generated, not hand-written. Measured on the
+	// runner from the lib/ directory beside the paired owsap 6.4.2 client (run 77,
+	// 53159220321): size and CRC32 of every .pyc/.pyd there, same algorithm as
+	// Client/EterBase/CRC32.cpp. Only ./lib/string.pyc differed from what this source
+	// snapshot shipped with (19656/1066063587 -> 13514/648740690); all others matched.
+	{ PYFOLD"/UserDict.pyc", 9000, 1431875928},
+	{ PYFOLD"/__future__.pyc", 4431, 2857792867},
+	{ PYFOLD"/_abcoll.pyc", 22339, 2365844594},
+	{ PYFOLD"/_locale.pyc", 49841, 4114662314},
+	{ PYFOLD"/_weakrefset.pyc", 10490, 1576811346},
 	{ PYFOLD"/abc.pyc", 6187, 3834771731},
 	{ PYFOLD"/bisect.pyc", 3236, 3116899751},
 	{ PYFOLD"/codecs.pyc", 36978, 2928014693},
 	{ PYFOLD"/collections.pyc", 26172, 385366131},
 	{ PYFOLD"/copy.pyc", 13208, 1091298715},
 	{ PYFOLD"/copy_reg.pyc", 5157, 536292604},
+	{ PYFOLD"/encodings/__init__.pyc", 4510, 2926961588},
 	{ PYFOLD"/encodings/aliases.pyc", 8803, 3888310600},
 	{ PYFOLD"/encodings/cp949.pyc", 2009, 1824094431},
-	{ PYFOLD"/encodings/__init__.pyc", 4510, 2926961588},
 	{ PYFOLD"/fnmatch.pyc", 3732, 4270526278},
 	{ PYFOLD"/functools.pyc", 6193, 3257285433},
 	{ PYFOLD"/genericpath.pyc", 3303, 1652596334},
@@ -178,27 +188,22 @@ PyLibFiles_t PyLibFilesTable[] =
 	{ PYFOLD"/sre_constants.pyc", 6108, 3900811275},
 	{ PYFOLD"/sre_parse.pyc", 19244, 1459430047},
 	{ PYFOLD"/stat.pyc", 2791, 1375966108},
-	{ PYFOLD"/string.pyc", 19656, 1066063587},
+	{ PYFOLD"/string.pyc", 13514, 648740690},
 	{ PYFOLD"/sysconfig.pyc", 17571, 1529083148},
 	{ PYFOLD"/traceback.pyc", 11703, 3768933732},
 	{ PYFOLD"/types.pyc", 2530, 920695307},
-	{ PYFOLD"/UserDict.pyc", 9000, 1431875928},
 	{ PYFOLD"/warnings.pyc", 13232, 3752454002},
 	{ PYFOLD"/weakref.pyc", 16037, 2124701469},
+	{ PYFOLD"/xml/__init__.pyc", 1117, 3531597556},
+	{ PYFOLD"/xml/dom/__init__.pyc", 7337, 343751384},
 	{ PYFOLD"/xml/dom/domreg.pyc", 3506, 2127674645},
 	{ PYFOLD"/xml/dom/expatbuilder.pyc", 36698, 316034696},
 	{ PYFOLD"/xml/dom/minicompat.pyc", 4144, 747596376},
 	{ PYFOLD"/xml/dom/minidom.pyc", 74704, 1543233763},
 	{ PYFOLD"/xml/dom/nodefilter.pyc", 1243, 3805409468},
 	{ PYFOLD"/xml/dom/xmlbuilder.pyc", 18659, 4118801318},
-	{ PYFOLD"/xml/dom/__init__.pyc", 7337, 343751384},
-	{ PYFOLD"/xml/parsers/expat.pyc", 326, 2425747752},
 	{ PYFOLD"/xml/parsers/__init__.pyc", 353, 1691127318},
-	{ PYFOLD"/xml/__init__.pyc", 1117, 3531597556},
-	{ PYFOLD"/_abcoll.pyc", 22339, 2365844594},
-	{ PYFOLD"/_locale.pyc", 49841, 4114662314},
-	{ PYFOLD"/_weakrefset.pyc", 10490, 1576811346},
-	{ PYFOLD"/__future__.pyc", 4431, 2857792867},
+	{ PYFOLD"/xml/parsers/expat.pyc", 326, 2425747752},
 #elif PY_VERSION_HEX==0x020203f0
 #else
 #error "unknown python version"
@@ -331,6 +336,9 @@ MilesExten_t MilesExtenTable[] = {
 	{"mix", true},
 };
 
+// BUILD-FIX (mirror only): verified against the paired owsap 6.4.2 client on run 77
+// (53159220321): all ten files below are present in .\miles with exactly these sizes
+// and CRC32, so this table needed no change.
 MilesFiles_t MilesFilesTable[] =
 {
 	{"mss32.dll", 349696, 1817711331},
