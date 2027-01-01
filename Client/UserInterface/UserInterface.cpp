@@ -20,6 +20,20 @@
 #include "NProtectGameGuard.h"
 #include "WiseLogicXTrap.h"
 
+// BUILD-FIX (mirror only): the prebuilt d3dx8.lib and libjpeg-6bMT.lib were built
+// against an old CRT and reference two symbols the modern CRT renamed or removed.
+// These shims forward to the current CRT so the shipped static libs still link.
+#if _MSC_VER >= 1900
+extern "C" int __cdecl __vsnprintf(char * buf, size_t count, const char * fmt, va_list args)
+{
+	return _vsnprintf(buf, count, fmt, args);
+}
+extern "C" FILE * __cdecl __iob_func(void)
+{
+	return __acrt_iob_func(0);
+}
+#endif
+
 extern "C" {
 extern int _fltused;
 volatile int _AVOID_FLOATING_POINT_LIBRARY_BUG = _fltused;
