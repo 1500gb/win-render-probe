@@ -1111,7 +1111,22 @@ if ($DumpEterpack) {
     }
     L ("dump: eterbase=" + $base.FullName)
   }
+  # the whole EterBase module plus the config headers that carry the XTEA seed macros
+  $ebDst = Join-Path $shotDir 'eterbase'
+  New-Item -ItemType Directory -Force -Path $ebDst | Out-Null
+  if ($base) {
+    Copy-Item -Path (Join-Path $base.FullName '*') -Destination $ebDst -Recurse -Force
+    L ("dump: eterbase full=" + $base.FullName)
+  }
+  $ui = Get-ChildItem -Recurse -File $clientRoot -Filter 'Locale_inc.h' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($ui) { Copy-Item -Path $ui.FullName -Destination (Join-Path $shotDir 'Locale_inc.h') -Force; L ("dump: Locale_inc=" + $ui.FullName) }
+  foreach ($sd in @('service.h','StdAfx.h','LocaleService.h')) {
+    $f2 = Get-ChildItem -Recurse -File $clientRoot -Filter $sd -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Srcs' } | Select-Object -First 2
+    foreach ($x in $f2) { Copy-Item -Path $x.FullName -Destination (Join-Path $shotDir ('cfg_' + $x.Directory.Name + '_' + $x.Name)) -Force }
+  }
   Get-ChildItem -Recurse -File $dst | Sort-Object FullName | ForEach-Object { L ("dump: " + $_.FullName.Replace($dst,'') + " " + $_.Length) }
+  Get-ChildItem -Recurse -File $ebDst | Sort-Object FullName | ForEach-Object { L ("dump-eb: " + $_.Name + " " + $_.Length) }
+  Get-ChildItem -File $shotDir | ForEach-Object { L ("dump-root: " + $_.Name + " " + $_.Length) }
   L "dump:eterpack done"
   exit 0
 }
