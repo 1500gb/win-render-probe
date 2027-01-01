@@ -1034,9 +1034,18 @@ if ($BuildOwsap) {
   if (Test-Path $vswhere) { $msb = (& $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1) }
   if (-not $msb) { $g = Get-Command msbuild.exe -ErrorAction SilentlyContinue; if ($g) { $msb = $g.Source } }
   L ("build:owsap msbuild=" + $msb)
+  $sdkRoot = 'C:\Program Files (x86)\Windows Kits\10\Include'
+  $sdks = @()
+  if (Test-Path $sdkRoot) { $sdks = @(Get-ChildItem -Directory $sdkRoot | Select-Object -ExpandProperty Name | Sort-Object) }
+  L ("build:owsap installed SDKs=" + ($sdks -join ","))
+  $sdk = $null
+  if ($sdks.Count -gt 0) { $sdk = $sdks[$sdks.Count - 1] }
+  L ("build:owsap using SDK=" + $sdk)
   $log = Join-Path $env:RUNNER_TEMP 'owsap-build.log'
+  $buildStart = Get-Date
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  & $msb $sln.FullName /m /nologo /v:m /p:Configuration=Distribute /p:Platform=Win32 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /p:UseEnv=true /flp:LogFile=$log`;Verbosity=normal 2>&1 | ForEach-Object { L ("  build| " + $_) }
+  $sdkArg = @(); if ($sdk) { $sdkArg = @("/p:WindowsTargetPlatformVersion=$sdk") }
+  & $msb $sln.FullName /m /nologo /v:m @sdkArg /p:Configuration=Distribute /p:Platform=Win32 /p:PlatformToolset=v143 /p:UseEnv=true /flp:LogFile=$log`;Verbosity=normal 2>&1 | ForEach-Object { L ("  build| " + $_) }
   $rc = $LASTEXITCODE
   $sw.Stop()
   L ("build:owsap rc=" + $rc + " seconds=" + [int]$sw.Elapsed.TotalSeconds)
@@ -1048,7 +1057,7 @@ if ($BuildOwsap) {
     foreach ($k2 in ($codes.Keys | Sort-Object)) { L ("  count " + $k2 + " = " + $codes[$k2]) }
     $errs | Select-Object -First 30 | ForEach-Object { L ("  err| " + $_.Line.Trim()) }
   }
-  $built = @(Get-ChildItem -Recurse -File $clientRoot -Include metin2client.exe,Metin2Release.exe -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+  $built = @(Get-ChildItem -Recurse -File $clientRoot -Include metin2client.exe,Metin2Release.exe -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $buildStart } | Sort-Object LastWriteTime -Descending)
   $built | Select-Object -First 4 | ForEach-Object { L ("build:owsap exe " + $_.FullName + " " + $_.Length + " " + $_.LastWriteTime) }
   if ($built.Count -gt 0) {
     $script:BuiltExe = $built[0].FullName
