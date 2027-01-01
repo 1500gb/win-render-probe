@@ -376,6 +376,20 @@ if ($ZodiacPrep) {
       $msHits += (Select-String -Path $_.FullName -Pattern 'SetMouse[A-Za-z]+' -AllMatches -ErrorAction SilentlyContinue).Matches | ForEach-Object { $_.Value }
     }
     L ("zodiac SetMouse api names in the client root: " + (($msHits | Sort-Object -Unique) -join ", "))
+    # ground truth for a client-compatible window: the zodiac uiscript the client ships,
+    # and the real signatures in ui.py, so the next rewrite is not another guess
+    $zr = Get-ChildItem -Recurse -File $rootDir -Filter '12zirewardwindow.py' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($zr) {
+      L ("zodiac shipped uiscript: " + $zr.FullName + " " + $zr.Length)
+      Get-Content $zr.FullName -ErrorAction SilentlyContinue | Select-Object -First 90 | ForEach-Object { L ("  uis| " + $_) }
+    } else {
+      L "zodiac shipped uiscript 12zirewardwindow.py not found under the root"
+      Get-ChildItem -Recurse -File $rootDir -Filter '*12zi*' -ErrorAction SilentlyContinue | ForEach-Object { L ("zodiac 12zi file: " + $_.FullName + " " + $_.Length) }
+    }
+    $uipy = Join-Path $rootDir 'ui.py'
+    if (Test-Path $uipy) {
+      Select-String -Path $uipy -Pattern '^class |def SetMouse|def SetEvent|def LoadImage|def SetCloseEvent' -ErrorAction SilentlyContinue | Select-Object -First 70 | ForEach-Object { L ("  ui.py| " + $_.Line.Trim()) }
+    } else { L "zodiac ui.py not found in the unpacked root" }
     L ("zodiac game.py blocks final=" + ((Select-String -Path (Join-Path $rootDir 'game.py') -Pattern 'ZODIAC_TEMPLE_DEMO' -SimpleMatch | Measure-Object).Count))
     L ("zodiac interfacemodule hooks final=" + ((Select-String -Path (Join-Path $rootDir 'interfacemodule.py') -Pattern 'OpenZodiacDemo' -SimpleMatch | Measure-Object).Count))
     L ("zodiac uizodiacwindow.py in root=" + (Test-Path (Join-Path $rootDir 'uizodiacwindow.py')))
