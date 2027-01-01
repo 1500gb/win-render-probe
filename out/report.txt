@@ -1,0 +1,1832 @@
+character slot from steps: 2
+ui language from steps: ae
+pack override from steps: neg3 -> https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/neg3/
+server override from steps: 92.242.189.136 login=11150 game=12101
+card row from steps: 1
+
+=== run info ===
+mode=login url=https://dosya.co/o02ushy7cu6x/owsap-6-4-2.7z.html
+server=<addr> login_port=11150 game_port=12101 account_set=True
+session=2 os=Microsoft Windows Server 2025 Datacenter
+
+=== download ===
+mirror configured: none
+head content-type: text/html; charset=UTF-8
+treating as an interstitial page
+form fields: down_script,dt,id,method_free,method_premium,op,rand,referer
+archive bytes=2027069716 expected=2027069716
+first bytes=37 7a bc af 27 1c
+download finished in 592s source=primary url=https://dosya.co/o02ushy7cu6x/owsap-6-4-2.7z.html
+
+=== verify ===
+7z=C:\Program Files\7-Zip\7z.exe
+Everything is Ok
+
+Folders: 3412
+Files: 36540
+Size:       3240365023
+Compressed: 2027069716
+
+=== extract ===
+Folders: 3412
+Files: 36540
+Size:       3240365023
+Compressed: 2027069716
+extracted files=36540 bytes=3240365023
+client marker: C:\client\.client-ready
+
+=== config: client settings (shared) ===
+metin2.cfg=C:\client\owsap-6-4-2\full_client\metin2.cfg size=384
+snow before: SNOW_MODE_ON	1 | SNOW_TEXTURE_MODE	1
+snow: wrote SNOW_MODE_ON 0 and SNOW_TEXTURE_MODE 0
+snow after: SNOW_MODE_ON 0 | SNOW_TEXTURE_MODE 0
+loca.cfg before: 1254 tr
+loca.cfg after: 1256 ae
+
+=== pack probe ===
+pml=C:\client\owsap-6-4-2\full_client\pack\PackMakerLite.exe size=2452992
+root.epk=C:\client\owsap-6-4-2\full_client\pack\root.epk size=1124352 dir=C:\client\owsap-6-4-2\full_client\pack
+screenshot D:\a\_temp\shots\pack-after-probe.png 258219 full-desktop
+
+=== pack: rebuild root ===
+pml json=C:\client\owsap-6-4-2\full_client\pack\PackMakerLite.json
+pair override base=https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/neg3/
+pair override: no root.rar at the base, using the loose pair
+pair override root.eix bytes=14000 sha=62AACCAC55242404
+pair override root.epk bytes=1167308 sha=D7E7BE1D4CE39EAF
+work dir files=PackMakerLite.exe,PackMakerLite.json,root.eix,root.epk
+unpack rc=0
+  unpack| Elapsed time: 148ms
+  unpack| Unpacking completed.
+  unpack| 
+tree after unpack: \root | \PackMakerLite.exe | \PackMakerLite.json | \root.eix | \root.epk | \root\uiscript | \root\colorinfo.py | \root\consolemodule.py | \root\constinfo.py | \root\debuginfo.py | \root\dragon_soul_refine_settings.py | \root\emotion.py | \root\exception.py | \root\game.py | \root\grpblk.txt | \root\interfacemodule.py | \root\introcreate.py | \root\introempire.py | \root\introloading.py | \root\intrologin.py | \root\intrologo.py | \root\introselect.py | \root\localeinfo.py | \root\mousemodule.py | \root\musicinfo.py
+files under work=372
+root python files=367
+vnum| \root\constinfo.py:275 def GET_ACCESSORY_MATERIAL_VNUM(vnum, subType):
+vnum| \root\game.py:304 # ex) cubeInformation[20383] = [ {"rewordVNUM": 72723, "rewordCount": 1, "materialInfo": "101,1&102,2", "price": 999 }, ... ]
+vnum| \root\interfacemodule.py:1607 def OpenRefineDialog(self, targetItemPos, nextGradeItemVnum, cost, prob, type, apply_random_list, src_vnum):
+vnum| \root\osfinfo.py:32 SHOW_ITEM_VNUM_TOOTIP = True # Show the item vnum
+vnum| \root\playersettingmodule.py:2327 vnum = int(tokens[0])
+vnum| \root\uiacce.py:119 ItemVNum = player.GetItemIndex(attachedSlotPos)
+vnum| \root\uiattr67add.py:48 self.material_item_vnum = -1
+vnum| \root\uiaura.py:103 itemVnum = player.GetItemIndex(attachedSlotWindow, attachedSlotPos)
+vnum| \root\uichangelook.py:164 leftVnum = player.GetChangeLookItemID(self.CHANGELOOK_SLOT_LEFT)
+vnum| \root\uicommon.py:621 if not player.GetChangeLookVnum(wndType, slotIndex) == 0:
+tooltip| \root\game.py:1726 self.interface.MakeHyperlinkTooltip(hyperlink)
+tooltip| \root\interfacemodule.py:28 import uiToolTip
+tooltip| \root\introcreate.py:18 import uiToolTip
+tooltip| \root\introempire.py:13 import uiToolTip
+tooltip| \root\introloading.py:26 import uiToolTip
+tooltip| \root\intrologin.py:129 import uiToolTip
+tooltip| \root\new_introcreate.py:13 import uiToolTip
+tooltip| \root\new_introselect.py:13 import uiToolTip
+tooltip| \root\osfinfo.py:23 SHOW_USE_IMAGE_TEXT_LINE = True # Show use item image text line in tooltip
+tooltip| \root\playersettingmodule.py:2365 item.SetPreName(player.SET_ITEM_SET_VALUE_1, localeInfo.TOOLTIP_SET_ITEM_1)
+mbprobe| loose path=C:\client\owsap-6-4-2\full_client\pack\root\uimailbox.py size=72862 sha=E5145FEBF1DE9E46 mtime=07/20/2026 16:54:16
+mbprobe| loose:911 			self.message_editline.SetHyperLinkImpossible()
+mbprobe| loose path=C:\client\owsap-6-4-2\Pack\root\uimailbox.py size=72862 sha=E5145FEBF1DE9E46 mtime=11/11/2026 17:17:31
+mbprobe| loose:911 			self.message_editline.SetHyperLinkImpossible()
+mbprobe| loose path=C:\client\owsap-6-4-2\Srcs\Client\Binary\pack\root\uiMailBox.py size=72862 sha=E5145FEBF1DE9E46 mtime=11/11/2026 17:17:36
+mbprobe| loose:911 			self.message_editline.SetHyperLinkImpossible()
+mbprobe| work path=C:\packwork\root\uimailbox.py size=73486 sha=F1C915F83747AC37 mtime=01/01/2027 16:44:11
+mbprobe| work:911 			self.message_editline.SetHyperLinkImpossible(True)
+uiprobe| work:997 	def SetHyperLinkImpossible(self, is_possible):
+mbprobe| origpack: no root.epk.orig/root.eix.orig beside the client pack
+mbfix| the pack's own copy already passes True: C:\packwork\root\uimailbox.py
+mbfix| fixed copy size=73486 sha=F1C915F83747AC37
+mbfix| replaced loose copy C:\client\owsap-6-4-2\full_client\pack\root\uimailbox.py E5145FEBF1DE9E46 -> F1C915F83747AC37
+mbfix| replaced loose copy C:\client\owsap-6-4-2\Pack\root\uimailbox.py E5145FEBF1DE9E46 -> F1C915F83747AC37
+mbfix| replaced loose copy C:\client\owsap-6-4-2\Srcs\Client\Binary\pack\root\uiMailBox.py E5145FEBF1DE9E46 -> F1C915F83747AC37
+mbfix| published the fixed file with the run (uimailbox-fixed.py)
+packed serverinfo.py=C:\packwork\root\serverinfo.py size=3136
+  si| import os
+  si| import app
+  si| import localeInfo
+  si| import debugInfo
+  si| 
+  si| CHINA_PORT = 50000
+  si| 
+  si| def BuildServerList(orderList):
+  si| 	retMarkAddrDict = {}
+  si| 	retAuthAddrDict = {}
+  si| 	retRegion0 = {}
+  si| 
+  si| 	ridx = 1
+  si| 	for region, auth, mark, channels in orderList:
+  si| 		cidx = 1
+  si| 		channelDict = {}
+  si| 		for channel in channels:
+  si| 			key = ridx * 10 + cidx
+  si| 			channel["key"] = key
+  si| 			channelDict[cidx] = channel
+  si| 			cidx += 1
+  si| 
+  si| 		region["channel"] = channelDict
+  si| 
+  si| 		retRegion0[ridx] = region
+  si| 		retAuthAddrDict[ridx] = auth
+  si| 		retMarkAddrDict[ridx*10] = mark
+  si| 		ridx += 1
+  si| 
+  si| 	return retRegion0, retAuthAddrDict, retMarkAddrDict
+  si| 
+  si| app.ServerName = None
+  si| 
+  si| SMALL_SERVER_SELECT_LIST = True # 6 Channels
+  si| 
+  si| if app.ENABLE_SERVER_SELECT_RENEWAL:
+  si| 	STATE_NONE = localeInfo.CHANNEL_STATUS_OFFLINE
+  si| 	STATE_DICT = {
+  si| 		0 : localeInfo.CHANNEL_STATUS_OFFLINE,
+  si| 		1 : localeInfo.CHANNEL_STATUS_VACANT,
+  si| 		2 : localeInfo.CHANNEL_STATUS_RECOMMENDED,
+  si| 		3 : localeInfo.CHANNEL_STATUS_BUSY,
+  si| 		4 : localeInfo.CHANNEL_STATUS_FULL,
+  si| 	}
+  si| 
+  si| 	STATE_REVERSE_DICT = {}
+  si| 	STATE_COLOR_DICT = { "..." : 0xffdadada } # �ۺ����ſ��� channel���¿� ...�� �����ϵ� �־ ������ �߻�.
+  si| 	STATE_COLOR_LIST = [ 0xffffffff, 0xffdadada, 0xff00ff00, 0xffffc000, 0xffff0000 ]
+  si| 
+  si| 	idx = 0
+  si| 	for key, value in STATE_DICT.items():
+  si| 		STATE_REVERSE_DICT[value] = key
+  si| 		STATE_COLOR_DICT[value] = STATE_COLOR_LIST[idx % len(STATE_COLOR_LIST)]
+  si| 		idx += 1
+  si| 
+  si| 	SERVER_STATE_DICT = {
+  si| 		"NONE" : 0,
+  si| 		"NEW" : 1,
+  si| 		"SPECIAL" : 2,
+  si| 		"CLOSE" : 3,
+  si| 		"STANDBY" : 4,
+  si| 	}
+  si| 
+  si| if not app.ENABLE_SERVER_SELECT_RENEWAL:
+  si| 	if app.ENABLE_CHANNEL_LIST:
+  si| 		STATE_NONE = "Offline"
+  si| 		STATE_DICT = { 0 : "Offline", 1 : "Available", 2 : "Busy", 3 : "Full" }
+  si| 		STATE_COLOR_DICT = { "Offline" : 0xffdadada, "Available" : 0xff00ff00, "Busy" : 0xffffff00, "Full" : 0xffff0000}
+  si| 	else:
+  si| 		STATE_NONE = "..."
+  si| 
+  si| 		STATE_DICT = {
+  si| 			0 : "....",
+  si| 			1 : "NORM",
+  si| 			2 : "BUSY",
+  si| 			3 : "FULL"
+  si| 		}
+  si| 
+  si| SERVER01_CHANNEL_DICT = {
+  si| 	1 : {
+  si| 		"key" : 11,
+  si| 		"name" : "CH1   ",
+  si| 		"ip" : "<addr>",
+  si| 		"tcp_port" : 12101,
+  si| 		"udp_port" : 12101,
+  si| 		"state" : STATE_NONE,
+  si| 		'count' : 0,
+  si| 	},
+  si| 	2 : {
+  si| 		"key" : 12,
+  si| 		"name" : "CH2   ",
+  si| 		"ip" : "<addr>",
+  si| 		"tcp_port" : 12201,
+  si| 		"udp_port" : 12201,
+  si| 		"state" : STATE_NONE,
+  si| 		'count' : 0,
+  si| 	},
+  si| 	3 : {
+  si| 		"key" : 13,
+  si| 		"name" : "CH3   ",
+  si| 		"ip" : "<addr>",
+  si| 		"tcp_port" : 12301,
+  si| 		"udp_port" : 12301,
+  si| 		"state" : STATE_NONE,
+  si| 		'count' : 0,
+  si| 	},
+  si| 	4 : {
+  si| 		"key" : 14,
+  si| 		"name" : "CH4   ",
+  si| 		"ip" : "<addr>",
+  si| 		"tcp_port" : 12401,
+  si| 		"udp_port" : 12401,
+  si| 		"state" : STATE_NONE,
+  si| 		'count' : 0,
+  si| 	},
+  si| }
+  si| 
+  si| REGION_NAME_DICT = {
+  si| 	0 : "Europe",
+  si| }
+  si| 
+  si| REGION_AUTH_SERVER_DICT = {
+  si| 	0 : {
+  si| 		1 : {
+  si| 			"ip" : "<addr>",
+  si| 			"port" : 11150,
+  si| 		},
+  si| 	}
+  si| }
+  si| 
+  si| REGION_DICT = {
+  si| 	0 : {
+  si| 		1 : {
+  si| 			"name" : "MT2AR",
+  si| 			"channel" : SERVER01_CHANNEL_DICT,
+  si| 			"state" : "SPECIAL",
+  si| 			"flag" : "ALL",
+  si| 		},
+  si| 	},
+  si| }
+  si| 
+  si| MARKADDR_DICT = {
+  si| 	10 : {
+  si| 		"ip" : "<addr>",
+  si| 		"tcp_port" : 12101,
+  si| 		"mark" : "10.tga",
+  si| 		"symbol_path" : "10",
+  si| 	},
+  si| }
+  si| 
+  si| TESTADDR = {
+  si| 	"ip" : "<addr>",
+  si| 	"tcp_port" : 50000,
+  si| 	"udp_port" : 50000,
+  si| }
+no IPv4 literal found in the packed serverinfo.py
+server name: "name" : "MT2AR" -> "name" : "mt2ar"
+namechk| 82 "name" : "CH1   ",
+namechk| 91 "name" : "CH2   ",
+namechk| 100 "name" : "CH3   ",
+namechk| 109 "name" : "CH4   ",
+namechk| 131 REGION_DICT = {
+namechk| 134 "name" : "mt2ar",
+appended a channel 99 entry (12901) to the packed serverinfo.py
+client exe version=Ver. 6.4.2 product=1, 0, 0, 1
+tooltip vnum: wanted=True (ItemVnum=on) file=\root\osfinfo.py
+tooltip vnum before: SHOW_ITEM_VNUM_TOOTIP = True # Show the item vnum
+tooltip vnum: already True, file untouched
+tooltip vnum after: SHOW_ITEM_VNUM_TOOTIP = True # Show the item vnum
+pack rc=0
+  pack| Elapsed time: 132ms
+  pack| Packing completed.
+  pack| 
+rebuilt pair: root.eix=11956 root.epk=1124608
+rebuilt sha eix=45A8530798175C63 epk=F3FC5DCF87785644
+backed up C:\client\owsap-6-4-2\full_client\pack\root.eix.orig
+backed up C:\client\owsap-6-4-2\full_client\pack\root.epk.orig
+installed the rebuilt pair into the client pack
+published rebuilt pair to D:\a\_temp\shots\pack-out eix=11956 epk=1124608
+pack mode: pair rebuilt on the runner; continuing into the normal launch and login flow
+
+=== inventory: layout ===
+DIR  owsap-6-4-2
+FILE .client-ready 35
+game dir=C:\client\owsap-6-4-2\full_client
+
+=== inventory: executables ===
+\owsap-6-4-2\full_client\Metin2Release.exe 3526656
+\owsap-6-4-2\full_client\pack\PackMakerLite.exe 2452992
+\owsap-6-4-2\Tools\PML\PackMakerLite.exe 2452992
+\owsap-6-4-2\full_client\config.exe 2063040
+\owsap-6-4-2\Tools\SDML\7za\x64\7za.exe 1075712
+\owsap-6-4-2\full_client\CrashSender.exe 925696
+\owsap-6-4-2\Tools\SDML\7za\7za.exe 652800
+\owsap-6-4-2\Srcs\Tools\Dump Proto\dump_proto.exe 354816
+\owsap-6-4-2\Patcher\Launcher\7za.exe 264704
+\owsap-6-4-2\Patcher\mt2lz.exe 18944
+
+=== inventory: config and text files ===
+--- \owsap-6-4-2\full_client\config.ini (6080)
+    [Button]
+    CONFIG_STRING_CAPTINO = "Configuration"
+    CONFIG_STRING_APPLY = "OK"
+    CONFIG_STRING_CANCLE = "Cancel"
+    CONFIG_STRING_GRAPHIC = "Display"
+    CONFIG_STRING_WINDOWSETTING = "Window Mode"
+    CONFIG_STRING_IMESETTING = "IME Mode"
+    CONFIG_STRING_GRAPHICSETTING = "Graphics Settings"
+    CONFIG_STRING_SOUND = "Sound"
+    CONFIG_STRING_RESOLUTIN = "Resolution"
+    CONFIG_STRING_FREQUENCY = "Frequency"
+    CONFIG_STRING_GAMMA = "Gamma"
+    CONFIG_STRING_WINDOWMODE = "Windowed"
+    CONFIG_STRING_FULLSCREEN = "Full screen"
+    CONFIG_STRING_GAMEIME = "Game IME"
+    CONFIG_STRING_OUTIME = "External IME"
+    CONFIG_STRING_USESOFTCURSOR = "Software Cursor"
+    CONFIG_STRING_MUSIC = "Music"
+    CONFIG_STRING_SOUNDEFFECT = "Effects"
+    CONFIG_STRING_SIGHT = "Fog"
+    CONFIG_STRING_SHADOW = "Shadows"
+    CONFIG_STRING_NONE = "None"
+    CONFIG_STRING_BG = "Background"
+    CONFIG_STRING_BGSELF = "Background+Character"
+    CONFIG_STRING_ALL = "All"
+    CONFIG_STRING_SPEEDLOW = "This setting may slow down the game!"
+    CONFIG_STRING_NOTIC = "Warning"
+    CONFIG_STRING_SELECTCPU = "The CPU tiling mode can allow the game to run on lower system specifications. Please select GPU tiling mode if this produces errors."
+    CONFIG_STRING_SELECTGPU = "The GPU tiling mode reduces performance if system specifications are too low. Please select CPU tiling mode if this produces errors."
+    CONFIG_STRING_NIGHT_MODE = "Night Mode"
+    CONFIG_STRING_NIGHT_MODE_ON = "On"
+    CONFIG_STRING_NIGHT_MODE_OFF = "Off"
+    CONFIG_STRING_FOG_MODE = "Fog"
+    CONFIG_STRING_FOG_MODE_ON = "On"
+    CONFIG_STRING_FOG_MODE_OFF = "Off"
+    CONFIG_STRING_SNOW_MODE = "Snowfall"
+    CONFIG_STRING_SNOW_MODE_ON = "On"
+    CONFIG_STRING_SNOW_MODE_OFF = "Off"
+    CONFIG_STRING_SNOW_TEXTURE_MODE = "Snow Textures"
+    CONFIG_STRING_SNOW_TEXTURE_MODE_ON = "On"
+    CONFIG_STRING_SNOW_TEXTURE_MODE_OFF = "Off"
+    CONFIG_STRING_LANGUAGE = "Language"
+    CONFIG_STRING_EFFECT = "Effects"
+    CONFIG_STRING_EFFECT_LEVEL1 = "Show All"
+    CONFIG_STRING_EFFECT_LEVEL2 = "Yours & Monsters"
+    CONFIG_STRING_EFFECT_LEVEL3 = "Yours & Others"
+    CONFIG_STRING_EFFECT_LEVEL4 = "Yours"
+    CONFIG_STRING_EFFECT_LEVEL5 = "None"
+    CONFIG_STRING_PRIVATE_SHOP = "Private Shops"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL1 = "Show All"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL2 = "Large Radius"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL3 = "Medium Radius"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL4 = "Small Radius"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL5 = "Immediate Vicinity"
+    CONFIG_STRING_DROP_ITEM = "Item Drops"
+    CONFIG_STRING_DROP_ITEM_LEVEL1 = "Effect & Name"
+    CONFIG_STRING_DROP_ITEM_LEVEL2 = "Hide Effect"
+    CONFIG_STRING_DROP_ITEM_LEVEL3 = "Hide Name"
+    CONFIG_STRING_DROP_ITEM_LEVEL4 = "Hover Only"
+    CONFIG_STRING_DROP_ITEM_LEVEL5 = "Hide All"
+--- \owsap-6-4-2\full_client\crashrpt_lang.ini (8214)
+    [Settings]
+    AuthorName=
+    AuthorEmail=
+    Language=English
+    RTLReading=0
+    CrashRptVersion=1403
+    
+    [MainDlg]
+    DlgCaption=Error Report
+    HeaderText=%s has stopped working
+    SubHeaderText=Please send us this error report (%s) to help fix the problem and improve this software.
+    WhatDoesReportContain=What does this report contain?
+    ProvideAdditionalInfo=Provide additional info about the problem (recommended).
+    YourEmail=Your E-mail:
+    DescribeProblem=Describe in a few words what you were doing when the error occurred:
+    MyConsent=By pressing the “Send report” button, I confirm that I am familiar with the contents of the report and accept the terms of the Privacy Policy.
+    MyConsent2=By pressing the “Send report” button, I confirm that I am familiar with the contents of the report.
+    PrivacyPolicy=Privacy Policy
+    InvalidEmailCaption=Invalid E-mail 
+    InvalidEmailText=Please specify a valid E-mail address, for example, name@hotmail.com.
+    SendReport=Send report
+    CloseTheProgram=Close the program
+    RestartApp=Restart %s after this window is closed.
+    OtherActions=Other actions…
+    SendReportLater=Close the program and send report later
+    
+    [DetailDlg]
+    DlgCaption=Error Report Details
+    DoubleClickAnItem=Double-click an item to open it with an appropriate program.
+    FieldName=Name
+    FieldDescription=Description
+    FieldSize=Size
+    Preview=Preview
+    PrivacyPolicy=Privacy Policy
+    Close=Close
+    Export=Export…
+    NoDataToDisplay=No data to display
+    PreviewAuto=Auto
+    PreviewText=Text
+    PreviewHex=Hex
+    PreviewImage=Image
+    PreviewVideo=Video
+    Encoding=Text encoding
+    DescCrashDump=Crash Minidump
+    DescXML=Crash Description XML
+    DescScreenshot=Desktop Screenshot
+    DescRegKey=Registry Key Dump
+    DescVideo=Desktop Video Capture
+    Open=Open
+    DeleteSelected=Delete Selected File(s)
+    AttachMoreFiles=Attach More File(s)…
+               
+    [ProgressDlg]
+    DlgCaption=%s - Sending Error Report
+    DlgCaption2=%s has stopped working
+    DlgCaptionExport = %s - Exporting Error Report
+    CollectingCrashInfo=Collecting information about the problem…
+    CompressingFiles=Compressing error report files…
+    StatusText= The error report is now being sent (attempt %d of 3)…
+    ConfirmLaunchEmailClient=The error report can be sent using your default E-mail program (%s).\nTo run the E-mail program, Press “OK”, otherwise press “Cancel”.
+--- \owsap-6-4-2\full_client\ErrorLog.txt (6873)
+    Module Name: C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+    Time Stamp: 0x6a50918b - (null)
+    
+    Exception Type: 0xc0000005
+    
+    eax: 0x007fd728	ebx: 0x0537738c
+    ecx: 0x00000068	edx: 0x0427bb58
+    esi: 0x00000068	edi: 0x313e2e58
+    ebp: 0x007fd734	esp: 0x007fd714
+    
+    0x00cdc229	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+    0x00d63832	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+    0x00d57c2f	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+    0x00d5f0ef	C:\Users\borz\Desktop\owsap-6-4-2\full_client\Metin2Release.exe
+    0x1e0a89a7	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eb707	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ea211	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eb784	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e09c601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e086420	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eaffd	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eb795	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e09c601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e086420	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eaffd	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eb795	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e09c601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e086420	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0c2f81	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0c0591	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eaffd	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eb795	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ea211	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eb784	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ea211	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0eb784	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ed98e	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0ee8fa	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e09c601	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e086420	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e07a7dc	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0c2f81	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+    0x1e0c0591	C:\Users\borz\Desktop\owsap-6-4-2\full_client\python27.dll
+--- \owsap-6-4-2\full_client\keyinfo.cfg (500)
+    1	17
+    2	31
+    3	30
+    4	32
+    5	200
+    6	208
+    7	203
+    8	205
+    9	183
+    10	69
+    11	57
+    12	15
+    13	41
+    14	44
+    15	163
+    16	164
+    17	177
+    18	162
+    19	46
+    20	47
+    21	49
+    22	23
+    23	24
+    24	50
+    25	38
+    26	145
+    27	390
+    28	406
+    29	35
+    30	48
+    31	78
+    32	74
+    33	45
+    34	147
+    35	18
+    36	16
+    37	33
+    38	19
+    39	34
+    40	20
+    41	77
+    42	75
+    43	209
+    44	201
+    45	80
+    46	72
+    47	2
+    48	3
+    49	4
+    50	5
+    51	59
+    52	60
+    53	61
+    54	62
+    55	544
+    56	545
+    57	546
+    58	547
+    59	131
+    60	132
+--- \owsap-6-4-2\full_client\loca.cfg (7)
+    1256 ae
+--- \owsap-6-4-2\full_client\locale_list.txt (219)
+    English 1252 en
+    Portuguese 1252 pt
+    Spanish 1252 es
+    French 1252 fr
+    Greek 1253 gr
+    German 1252 de
+    Romanian 1250 ro
+    Polish 1250 pl
+    Italian 1252 it
+    Czech 1250 cz
+    Hungarian 1250 hu
+    Turkish 1254 tr
+    Arabic 1256 ae
+--- \owsap-6-4-2\full_client\locale.cfg (15)
+    10010 1252 en
+--- \owsap-6-4-2\full_client\metin2.cfg (384)
+    WIDTH	800
+    HEIGHT	600
+    BPP	32
+    FREQUENCY	60
+    SOFTWARE_CURSOR	0
+    USE_DEFAULT_IME	1
+    GAMMA 3
+    PRE_LOADING_DELAY_TIME 20
+    WINDOWED	1
+    MUSIC_VOLUME	0.16
+    VOICE_VOLUME	0.55
+    CAMERA_MODE	0
+    VIEW_DISTANCE_SET	1
+    FOG_ON	0
+    NIGHT_MODE_ON	0
+    SNOW_MODE_ON 0
+    SNOW_TEXTURE_MODE 0
+    SHADOW_TARGET_LEVEL	3
+    SHADOW_QUALITY_LEVEL	2
+    EFFECT_LEVEL	0
+    PRIVATE_SHOP_LEVEL	0
+    DROP_ITEM_LEVEL	0
+    FOV	36.89
+--- \owsap-6-4-2\full_client\mouse.cfg (3)
+    2	3
+--- \owsap-6-4-2\full_client\syserr\1786287371.txt (0)
+--- \owsap-6-4-2\full_client\syserr\1786570727.txt (0)
+--- \owsap-6-4-2\full_client\syserr\1786611652.txt (28)
+    0813 :: invalid mark idx 0
+--- \owsap-6-4-2\full_client\syserr\1786630098.txt (28)
+    0813 :: invalid mark idx 0
+--- \owsap-6-4-2\full_client\syserr\1786631685.txt (607)
+    0813 :: invalid mark idx 0
+    0813 :: Cannot find item by 201140
+    0813 :: Cannot find item by 201140
+    0813 :: Cannot find item by 201140
+    0813 :: Cannot find item by 201140
+    0813 :: CEffectManager::RegisterEffect - LoadScript(D:\Ymir Work\effect\pet\pet_fenfire_02.mse) Error
+    0814 :: invalid mark idx 0
+    0814 :: invalid mark idx 0
+    0814 ::  CArea::LoadObject Property(1175413186) Load ERROR
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+--- \owsap-6-4-2\full_client\syserr\1786694918.txt (0)
+--- \owsap-6-4-2\full_client\syserr\1786694923.txt (0)
+--- \owsap-6-4-2\full_client\syserr\1786722139.txt (1096)
+    0814 :: invalid mark idx 0
+    0814 ::  CArea::LoadObject Property(1175413186) Load ERROR
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+    0814 :: Cannot find item by 201140
+--- \owsap-6-4-2\full_client\syserr\1786751983.txt (196)
+    0815 :: invalid mark idx 0
+    0815 ::  CArea::LoadObject Property(1175413186) Load ERROR
+    0815 :: Cannot find item by 201140
+    0815 :: Cannot find item by 201140
+    0815 :: Cannot find item by 201140
+--- \owsap-6-4-2\full_client\syserr\1786827118.txt (88)
+    0815 :: invalid mark idx 0
+    0815 ::  CArea::LoadObject Property(1175413186) Load ERROR
+--- \owsap-6-4-2\full_client\syserr\1786906383.txt (444)
+    0816 :: invalid mark idx 0
+    0816 ::  CArea::LoadObject Property(1175413186) Load ERROR
+    0817 :: invalid mark idx 0
+    0817 ::  CArea::LoadObject Property(1175413186) Load ERROR
+    0817 :: Cannot find item by 201140
+    0817 :: invalid mark idx 0
+    0817 ::  CArea::LoadObject Property(1175413186) Load ERROR
+    0817 :: Cannot find item by 201140
+    0817 :: Cannot find item by 201140
+    0817 :: Cannot find item by 201140
+    0817 :: Cannot find item by 201140
+--- \owsap-6-4-2\full_client\syserr\1786980652.txt (88)
+    0817 :: invalid mark idx 0
+    0817 ::  CArea::LoadObject Property(1175413186) Load ERROR
+--- \owsap-6-4-2\full_client\syserr\1787751732.txt (28)
+    0826 :: invalid mark idx 0
+--- \owsap-6-4-2\full_client\syserr\1787764326.txt (28)
+    0826 :: invalid mark idx 0
+--- \owsap-6-4-2\full_client\syserr\1788191128.txt (88)
+    0831 :: invalid mark idx 0
+    0831 ::  CArea::LoadObject Property(1175413186) Load ERROR
+--- \owsap-6-4-2\full_client\syserr\1788338918.txt (854)
+    0902 :: invalid mark idx 0
+    0902 ::  CArea::LoadObject Property(1175413186) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 ::  CArea::LoadObject Property(206416346) Load ERROR
+    0902 :: invalid mark idx 0
+    0902 :: invalid mark idx 0
+    0902 ::  CArea::LoadObject Property(1175413186) Load ERROR
+    0902 ::  CArea::LoadObject Property(1175413186) Load ERROR
+--- \owsap-6-4-2\full_client\syserr\1788503464.txt (56)
+    0904 :: invalid mark idx 0
+    0904 :: invalid mark idx 0
+--- \owsap-6-4-2\Patcher\make_crclist.py (2684)
+    __author__ = "Owsap"
+    __copyright__ = "Copyright 2023, Owsap Development"
+    
+    import os
+    import subprocess
+    import shutil
+    import zlib
+    import ctypes
+    
+    try:
+    	long
+    except NameError:
+    	long = int
+    
+    CLIENT_FOLDER_NAME = "Client"
+    WEB_FOLDER_NAME = "Web"
+    WEB_CLIENT_VERSION_NAME = "client"
+    CRC_LIST_FILE_NAME = "crclist"
+    
+    ROOT = os.getcwd()
+    CLIENT_DIR = ROOT + os.sep + CLIENT_FOLDER_NAME
+    WEB_DIR = ROOT + os.sep + WEB_FOLDER_NAME
+    WEB_CLIENT_VERSION_DIR = WEB_DIR + os.sep + WEB_CLIENT_VERSION_NAME
+    CRC_LIST_FILE_DIR = WEB_CLIENT_VERSION_DIR + os.sep + CRC_LIST_FILE_NAME
+    
+    LZ_EXE = "mt2lz"
+    LZ_EXTENSION = ".lz"
+    LZ_COMPRESS = True
+    
+    class CRCList:
+    	def GetCRC32(self, file_path):
+    		crc = 0
+    		with open(file_path, "rb") as file:
+    			crc = zlib.crc32(file.read())
+    		return "%x" % (crc & 0xffFFffFF)
+    
+    	def GetMTime(self, file_path):
+    		ll = long(os.path.getmtime(file_path)) * 10000000 + 116444736000000000
+    		return ctypes.c_longlong(ll).value
+    
+    	def GetFileInfo(self, file_path):
+    		# Calculate the CRC32 hash
+    		crc32 = self.GetCRC32(file_path)
+    
+    		# Get the file size
+    		size = os.path.getsize(file_path)
+    
+    		# Get the modification time
+    		mtime = self.GetMTime(file_path)
+    		mtime1 = mtime >> 32
+    		mtime2 = mtime & 0xFFffFFff
+    
+    		# Return the file path after the client path
+    		file_path_after_client = file_path.replace(CLIENT_DIR + os.sep, "")
+    
+    		# Return the file info as a tuple
+    		return crc32, size, mtime1, mtime2, file_path_after_client
+    
+    	def Make(self):
+    		#try:
+--- \owsap-6-4-2\Patcher\Web\metin2torrent.config.xml (517)
+    <torrent_config
+    	run_path="metin2client.bin"
+    	run_path_enable="1"
+    
+    	bandwidth_range=""
+    
+    	notice_ver="0"
+    	notice_url="http://example.com/metin2_accept/"
+    	notice_width="671"
+    	notice_height="600"
+    
+    	cur_patcher_path="metin2launch.exe"
+    	new_patcher_path="metin2launch.bin"
+    	new_patcher_crc32="0x8C90BA16"
+    	new_patcher_url="http://example.com/metin2launch.exe">
+    
+    	<foreground_patch crcpatch_url="http://example.com" crcversion="client"/>
+    
+    	<!-- <delete_info path="errorlog.exe" /> -->
+    </torrent_config>
+--- \owsap-6-4-2\Scripts\crc32_table_gen.py (3014)
+    # Generates UserInterface/CRC32_inc.h with filename, CRC32 and size entries.
+    # Must be executed from the Binary directory.
+    
+    import sys
+    import os
+    import zlib
+    import fnmatch
+    
+    OUTPUT_FILE = os.path.normpath("../UserInterface/CRC32_inc.h")
+    
+    # ordered rules
+    SCAN_RULES = [
+    	("lib", ["*.pyc"]),
+    	("miles", ["*.dll", "*.m3d", "*.asi", "*.flt"]),
+    	("pack", ["*.eix", "*.epk"]),
+    	(".", [
+    		"D3DX9_43.dll",
+    		"devil.dll",
+    		"DSETUP.dll",
+    		"granny2.dll",
+    		"ijl15.dll",
+    		"mscoree.dll",
+    		"MSS32.DLL",
+    		"msvcp60.dll",
+    		"MSVCRTD.DLL",
+    		"python27.dll",
+    		"SpeedTreeRT.dll",
+    		"unicows.dll",
+    	])
+    ]
+    
+    SCAN_RULES.append((".", ["CrashSender.exe", "CrashRpt.dll",])) # crashrpt
+    
+    def crc32_file(path):
+    	crc = 0
+    	f = open(path, "rb")
+    	try:
+    		while True:
+    			chunk = f.read(65536)
+    			if not chunk:
+    				break
+    			crc = zlib.crc32(chunk, crc)
+    	finally:
+    		f.close()
+    	return crc & 0xFFFFFFFF
+    
+    def matches(name, patterns):
+    	for pattern in patterns:
+    		if fnmatch.fnmatch(name, pattern):
+    			return True
+    	return False
+    
+    def scan_directory(base_path, patterns):
+    	result = []
+    
+    	if base_path == ".":
+    		# only check root level
+    		for name in os.listdir("."):
+    			if os.path.isfile(name) and matches(name, patterns):
+    				result.append(name)
+--- \owsap-6-4-2\Scripts\sequence_table_gen.py (609)
+    # Generates a random hex byte sequence table.
+    # Output file can replace:
+    #	EterLib/NetStream.cpp	s_bSequenceTable
+    #	game/src/sequence.cpp	gc_abSequence
+    
+    import random
+    
+    SEQUENCE_TABLE_SIZE = 32768
+    ROW_SIZE = 16
+    TABLE_LENGTH = SEQUENCE_TABLE_SIZE // ROW_SIZE
+    
+    def random_row():
+    	return " ".join("0x%02X," % random.randint(0, 255) for _ in range(ROW_SIZE))
+    
+    def generate_table(filename):
+    	with open(filename, "w") as f:
+    		f.write("{\n")
+    		for _ in range(TABLE_LENGTH):
+    			f.write("\t%s\n" % random_row())
+    		f.write("};\n")
+    
+    if __name__ == "__main__":
+    	generate_table("sequence_table.cpp")
+--- \owsap-6-4-2\Scripts\skill_proto_gen.py (5847)
+    # Converts skilltable.txt into SQL INSERT statements for the skill_proto table.
+    
+    import os
+    import csv
+    import sys
+    import io
+    
+    TABLE_TOKEN_TYPE_VNUM = 0
+    TABLE_TOKEN_TYPE_NAME = 1
+    TABLE_TOKEN_TYPE_TYPE = 2
+    TABLE_TOKEN_TYPE_LEVEL_STEP = 3
+    TABLE_TOKEN_TYPE_MAX_LEVEL = 4
+    TABLE_TOKEN_TYPE_LEVEL_LIMIT = 5
+    TABLE_TOKEN_TYPE_POINT_ON = 6
+    TABLE_TOKEN_TYPE_POINT_POLY = 7
+    TABLE_TOKEN_TYPE_SP_COST_POLY = 8
+    TABLE_TOKEN_TYPE_DURATION_POLY = 9
+    TABLE_TOKEN_TYPE_DURATION_SP_COST_POLY = 10
+    TABLE_TOKEN_TYPE_COOLDOWN_POLY = 11
+    TABLE_TOKEN_TYPE_MASTER_BONUS_POLY = 12
+    TABLE_TOKEN_TYPE_ATTACK_GRADE_POLY = 13
+    TABLE_TOKEN_TYPE_FLAG = 14
+    TABLE_TOKEN_TYPE_AFFECT_FLAG = 15
+    TABLE_TOKEN_TYPE_POINT_ON2 = 16
+    TABLE_TOKEN_TYPE_POINT_POLY2 = 17
+    TABLE_TOKEN_TYPE_DURATION_POLY2 = 18
+    TABLE_TOKEN_TYPE_AFFECT_FLAG2 = 19
+    TABLE_TOKEN_TYPE_PREREQUISITE_SKILL_VNUM = 20
+    TABLE_TOKEN_TYPE_PREREQUISITE_SKILL_LEVEL = 21
+    TABLE_TOKEN_TYPE_SKILL_TYPE = 22
+    TABLE_TOKEN_TYPE_MAX_HIT = 23
+    TABLE_TOKEN_TYPE_SPLASH_AROUND_DAMAGE_ADJUST_POLY = 24
+    TABLE_TOKEN_TYPE_TARGET_RANGE = 25
+    TABLE_TOKEN_TYPE_SPLASH_RANGE = 26
+    
+    AFFECT_FLAG_DICT = {
+    	"0": "YMIR",
+    	"1": "INVISIBILITY",
+    	"2": "SPAWN",
+    	"3": "POISON",
+    	"4": "SLOW",
+    	"5": "STUN",
+    	"6": "DUNGEON_READY",
+    	"7": "DUNGEON_UNIQUE",
+    	"8": "BUILDING_CONSTRUCTION_SMALL",
+    	"9": "BUILDING_CONSTRUCTION_LARGE",
+    	"10": "BUILDING_UPGRADE",
+    	"11": "MOV_SPEED_POTION",
+    	"12": "ATT_SPEED_POTION",
+    	"13": "FISH_MIND",
+    	"14": "JEONGWIHON",
+    	"15": "GEOMGYEONG",
+    	"16": "CHEONGEUN",
+    	"17": "GYEONGGONG",
+    	"18": "EUNHYUNG",
+    	"19": "GWIGUM",
+    	"20": "TERROR",
+    	"21": "JUMAGAP",
+    	"22": "HOSIN",
+    	"23": "BOHO",
+--- \owsap-6-4-2\Scripts\xtea_keygen.py (1327)
+    import random
+    import os
+    
+    def generate_masked_keys():
+    	define_list = [
+    		("XTEA_EIX_SEED", 4),
+    		("XTEA_EPK_SEED", 4),
+    		("XTEA_ITEM_PROTO_SEED", 4),
+    		("XTEA_MOBPROTO_SEED", 4)
+    	]
+    
+    	header_content = "// --- Auto-Generated XTEA Masked Keys ---\n\n"
+    	text_content = "--- RAW SEEDS FOR ARCHIVER ---\n\n"
+    
+    	for prefix, count in define_list:
+    		header_content += "// {0} Group\n".format(prefix.replace('_SEED', ''))
+    		text_content += "[{0}]\n".format(prefix.replace('_SEED', ''))
+    
+    		for i in range(count):
+    			# generate a random 32bit unsigned integer (key)
+    			# 4294967295 is 0xFFFFFFFF
+    			key_val = random.randint(0, 4294967295)
+    
+    			# generate a random 32bit mask
+    			mask_val = random.randint(0, 4294967295)
+    
+    			# format for cpp header
+    			header_line = "#define {0}{1} XTEAMask::TMaskValue<{2}, 0x{3:08X}>::Mask()\n".format(prefix, i, key_val, mask_val)
+    			header_content += header_line
+    
+    			text_content += "Seed {0}: {1}\n".format(i, key_val)
+    
+    		header_content += "\n"
+    		text_content += "\n"
+    
+    	try:
+    		with open("XTEAMask.h", "w") as header_file:
+    			header_file.write(header_content)
+    
+    		with open("XTEAKeys.txt", "w") as text_file:
+    			text_file.write(text_content)
+    
+    	except Exception as e:
+    		print("Error writing files: " + str(e))
+    
+    if __name__ == "__main__":
+    	generate_masked_keys()
+--- \owsap-6-4-2\Server\make_test_env.py (5130)
+    """ make_test_env.py script """
+    
+    __author__ = "Owsap"
+    __copyright__ = "Copyright 2025, Owsap Development"
+    __project__ = "OSF Project"
+    __website__ = "https://osf.owsap.dev/"
+    __version__ = "1.0.3"
+    
+    import os, sys, subprocess
+    import json
+    import re
+    
+    root = os.getcwd()
+    win32 = sys.platform == "win32"
+    
+    class config:
+    	@staticmethod
+    	def load(file_path):
+    		with open(file_path, "r") as config_file:
+    			return json.loads(re.sub(r'/\*.*?\*/', '', config_file.read()))
+    
+    class utils:
+    	@staticmethod
+    	def mklink(dest, src, file = False):
+    		p = subprocess.Popen(['mklink', '/j', "{}".format(dest), "{}".format(src)],
+    			stdout = subprocess.PIPE, stderr = subprocess.STDOUT, shell = True)
+    		p.communicate()
+    
+    	@staticmethod
+    	def mkdir(path):
+    		p = subprocess.Popen(['mkdir', "{}".format(path)],
+    			stdout = subprocess.PIPE, stderr = subprocess.STDOUT, shell = True)
+    		p.communicate()
+    
+    	@staticmethod
+    	def copy(src, dest):
+    		p = subprocess.Popen(['copy', "{}".format(src), "{}".format(dest)],
+    			stdout = subprocess.PIPE, stderr = subprocess.STDOUT, shell = True)
+    		p.communicate()
+    
+    	@staticmethod
+    	def rename(old, new):
+    		if os.path.isfile(root + os.sep + new):
+    			os.remove(root + os.sep + new)
+    
+    		try:
+    			os.rename(root + os.sep + old, root + os.sep + new)
+    		except WindowsError as e:
+    			if e.winerror == 183:
+    				print("{} already exists.".format(new))
+    
+    class make:
+    	@staticmethod
+    	def process(data, key = None):
+    		## Dump Proto
+    		print("Copying item_names.txt to db path.")
+    		utils.copy(r"..\Srcs\Tools\Dump Proto\share\en\item_names.txt", "db")
+    		print("Copying item_proto.txt to db path.")
+    		utils.copy(r"..\Srcs\Tools\Dump Proto\share\item_proto.txt", "db")
+    		print("Copying mob_names.txt to db path.")
+--- \owsap-6-4-2\Server\monitor.py (5165)
+    """ monitor.py server script """
+    
+    __author__ = "Owsap"
+    __copyright__ = "Copyright 2025, Owsap Development"
+    __project__ = "OSF Project"
+    __website__ = "https://osf.owsap.dev/"
+    __version__ = "1.0.3"
+    
+    import os
+    import json
+    import subprocess
+    import time
+    import re
+    import argparse
+    import signal
+    import sys
+    
+    PATH = "/usr/home/m2/server"
+    INTERVAL = 180
+    MEMLOG = False
+    MEMINTERVAL = 300
+    LOG_FILE = "monitor.txt"
+    MEMLOG_FILE = "mem_monitor.txt"
+    CONFIG_FILE = "server.json"
+    
+    def timestamp():
+    	return time.strftime("[%Y-%m-%d %H:%M:%S]")
+    
+    def handle_exit(sig, frame):
+    	print(f"\n{timestamp()} Monitor stopped by user.")
+    	sys.exit(0)
+    
+    signal.signal(signal.SIGINT, handle_exit)
+    signal.signal(signal.SIGTERM, handle_exit)
+    
+    def load_config(config_path):
+    	try:
+    		with open(config_path, "r") as file:
+    			return json.loads(re.sub(r'/\*.*?\*/', '', file.read()))
+    	except Exception as e:
+    		print(f"{timestamp()} ERROR: Failed to load config '{config_path}': {e}")
+    		sys.exit(1)
+    
+    def get_server_paths(path, config):
+    	auth_path = os.path.join(path, config["paths"]["auth"], config["game_file"]["unix"])
+    	db_path = os.path.join(path, config["paths"]["db"], config["db_file"]["unix"])
+    	game_paths = []
+    	for channel, cores in config["channels"].items():
+    		for core in range(1, cores + 1):
+    			game_path = os.path.join(path, config["paths"]["game"], f"channel{channel}", f"core{core}", config["game_file"]["unix"])
+    			game_paths.append(game_path)
+    	return [auth_path, db_path] + game_paths
+    
+    def is_process_running(process_name):
+    	try:
+    		output = subprocess.check_output(f"pgrep -f '{process_name}'", shell = True).decode().strip()
+    		return bool(output)
+    	except subprocess.CalledProcessError:
+    		return False
+    
+--- \owsap-6-4-2\Server\requirements.txt (58)
+    # Requirements for m2.py
+    psutil==7.0.0
+    colorama==0.4.6
+--- \owsap-6-4-2\Server\server.json (2277)
+    {
+    	"channels": {
+    		/* 6 GB profile: two public channels with consolidated map cores. */
+    		"1": 3,
+    		"2": 3,
+    		"99": 2
+    	},
+    	"paths": {
+    		/* Path / Folder */
+    		"auth": "auth",
+    		"db": "db",
+    		"game": "game",
+    		"share": "share"
+    	},
+    	"shared_paths": {
+    		/* Path : Shared Path */
+    		"auth": [
+    			"locale",
+    			"package",
+    			"panama",
+    			"game",
+    			"version.txt"
+    		],
+    		"db": [
+    			"db"
+    		],
+    		"game": [
+    			"data",
+    			"locale",
+    			"package",
+    			"panama",
+    			"game",
+    			"cmd.txt",
+    			"version.txt"
+    		]
+    	},
+    	"shared_libs": {
+    		"auth": {
+    			"unix": [],
+    			"win32": [ "DevIL-1.7.8d.dll", "DevILU-1.7.8d.dll", "DevILUT-1.7.8d.dll", "clang_rt.asan_dynamic-i386.dll", "libeay32.dll" ]
+    		},
+    		"db": {
+    			"unix": [],
+    			"win32": [ "libeay32.dll", "clang_rt.asan_dynamic-i386.dll" ]
+    		},
+    		"game": {
+    			"unix": [],
+    			"win32": [ "DevIL-1.7.8d.dll", "DevILU-1.7.8d.dll", "DevILUT-1.7.8d.dll", "clang_rt.asan_dynamic-i386.dll" ]
+    		}
+    	},
+    	"db_file": {
+    		"unix": "db",
+    		"win32": "db_d.exe"
+    	},
+    	"game_file": {
+    		"unix": "game",
+    		"win32": "game_d.exe",
+    		"args": ""
+    	},
+    	"qc_file": {
+--- \owsap-6-4-2\Server\auth\config.txt (365)
+    HOSTNAME: auth
+    CHANNEL: 1
+    PORT: 11150
+    P2P_PORT: 11250
+    DB_PORT: 11000
+    DB_ADDR: localhost
+    TABLE_POSTFIX:
+    ITEM_ID_RANGE: 000000001 000000002
+    PASSES_PER_SEC: 25
+    SAVE_EVENT_SECOND_CYCLE: 180
+    PING_EVENT_SECOND_CYCLE: 180
+    AUTH_SERVER: master
+    PLAYER_SQL: localhost mt2 mt2!@# account
+    COMMON_SQL: localhost mt2 mt2!@# common
+    LOG_SQL: localhost mt2 mt2!@# log
+--- \owsap-6-4-2\Server\db\config.txt (722)
+    WELCOME_MSG = "DB Cache Server has been started"
+    
+    SQL_ACCOUNT = "localhost account mt2 mt2!@# 0"
+    SQL_PLAYER = "localhost player mt2 mt2!@# 0"
+    SQL_COMMON = "localhost common mt2 mt2!@# 0"
+    SQL_HOTBACKUP = "localhost hotbackup mt2 mt2!@# 0"
+    
+    TABLE_POSTFIX = ""
+    
+    BIND_IP = 127.0.0.1
+    BIND_PORT = 11000
+    DB_SLEEP_MSEC = 10
+    CLIENT_HEART_FPS = 10
+    HASH_PLAYER_LIFE_SEC = 600
+    BACKUP_LIMIT_SEC = 3600
+    PLAYER_ID_START = 100
+    PLAYER_DELETE_LEVEL_LIMIT = 90
+    EMOTE_DUMP_DELAY = 900
+    MAILBOX_BACKUP_SEC = 3600
+    GEM_SHOP_FLUSH_DELAY = 3600
+    
+    ITEM_ID_RANGE = 2000000000 2100000000
+    
+    MIN_LENGTH_OF_SOCIAL_ID = 6
+    
+    #NAME_COLUMN = "locale_name"
+    #LOCALE = "europe"
+    SIMPLE_SOCIALID = 1
+    Block "Y/QSB7omi36awq4ctpUxuiwRARM="
+--- \owsap-6-4-2\Server\game\channel1\core1\config.txt (1253)
+    HOSTNAME: ch1_game1
+    CHANNEL: 1
+    PORT: 12101
+    P2P_PORT: 12110
+    DB_PORT: 11000
+    DB_ADDR: localhost
+    
+    MAP_ALLOW: 1 3 4 5 6 21 23 24 25 26 41 43 44 45 46 91 92 93 107 112 201 372 355 357 360 361 362 375 396 399 404 405 406 407 408 409 410 411 412 413 414 415 419 420
+    #	1		metin2_map_a1
+    #	3		metin2_map_a3
+    #	4		metin2_map_guild_01
+    #	5		metin2_map_monkey_dungeon_11
+    #	6		metin2_guild_village_01
+    #	21		metin2_map_b1
+    #	23		metin2_map_b3
+    #	24		metin2_map_guild_02
+    #	25		metin2_map_monkey_dungeon_12
+    #	26		metin2_guild_village_02
+    #	41		metin2_map_c1
+    #	43		metin2_map_c3
+    #	44		metin2_map_guild_03
+    #	45		metin2_map_monkey_dungeon_13
+    #	46		metin2_guild_village_03
+    #	91		metin2_map_e1_01
+    #	92		metin2_map_e1_02
+    #	93		metin2_map_e1_03
+    #	107		metin2_map_monkey_dungeon
+    #	112		metin2_map_duel
+    #	201		metin2_map_pvp_arena
+    #	372		metin2_guild_pve
+    
+    # Low-memory topology: also hosts the former core6 map set.
+    
+    TABLE_POSTFIX:
+    ITEM_ID_RANGE: 100000001 200000000
+    PASSES_PER_SEC: 25
+    SAVE_EVENT_SECOND_CYCLE: 180
+    PING_EVENT_SECOND_CYCLE: 180
+    PLAYER_SQL: localhost mt2 mt2!@# player
+    COMMON_SQL: localhost mt2 mt2!@# common
+    LOG_SQL: localhost mt2 mt2!@# log
+    LOCALE_SERVICE: uk
+    TEST_SERVER: 1
+    CHECK_HACK: 1
+    VIEW_RANGE: 12000
+    MAX_LEVEL: 120
+--- \owsap-6-4-2\Server\game\channel1\core2\config.txt (944)
+    HOSTNAME: ch1_game2
+    CHANNEL: 1
+    PORT: 12102
+    P2P_PORT: 12120
+    DB_PORT: 11000
+    DB_ADDR: localhost
+    
+    MAP_ALLOW: 61 62 67 68 72 73 208 351 352 356 373 374 376 377 382 383 384 385 386 387 388 389 390 391 393 394 395 421 422 423 424
+    
+    #	61	map_n_snowm_01
+    #	62	metin2_map_n_flame_01
+    #	67	metin2_map_trent
+    #	68	metin2_map_trent02
+    #	72	metin2_map_skipia_dungeon_01
+    #	73	metin2_map_skipia_dungeon_02
+    #	208	metin2_map_skipia_dungeon_boss
+    #	351	metin2_map_n_flame_dungeon_01
+    #	352	metin2_map_n_snow_dungeon_01
+    #	356	metin2_map_n_flame_dragon
+    
+    # Low-memory topology: also hosts the former core5 map set.
+    
+    TABLE_POSTFIX:
+    ITEM_ID_RANGE: 200000001 300000000
+    PASSES_PER_SEC: 25
+    SAVE_EVENT_SECOND_CYCLE: 180
+    PING_EVENT_SECOND_CYCLE: 180
+    PLAYER_SQL: localhost mt2 mt2!@# player
+    COMMON_SQL: localhost mt2 mt2!@# common
+    LOG_SQL: localhost mt2 mt2!@# log
+    LOCALE_SERVICE: uk
+    TEST_SERVER: 1
+    CHECK_HACK: 1
+    VIEW_RANGE: 12000
+    MAX_LEVEL: 120
+
+=== inventory: pack ===
+  DIR  locale
+  DIR  root
+  DIR  ui
+  pack files=5536 bytes=140265389
+  big: \owsap-6-4-2\Pack\ui\ymir work\ui\game\title\title_08_banner_blue.dds 3407964
+  big: \owsap-6-4-2\Pack\ui\ymir work\ui\game\title\title_06_banner_gold.dds 3407964
+  big: \owsap-6-4-2\Pack\ui\ymir work\ui\game\title\title_07_banner_red.dds 3407964
+  big: \owsap-6-4-2\Pack\ui\ymir work\ui\public_mcard_card_001.dds 1529504
+  big: \owsap-6-4-2\Pack\locale\locale\fr\locale_quest.txt 1392101
+  big: \owsap-6-4-2\Pack\locale\locale\de\locale_quest.txt 1385170
+  big: \owsap-6-4-2\Pack\locale\locale\it\locale_quest.txt 1315707
+  big: \owsap-6-4-2\Pack\locale\locale\es\locale_quest.txt 1305588
+  big: \owsap-6-4-2\Pack\locale\locale\pt\locale_quest.txt 1301760
+  big: \owsap-6-4-2\Pack\locale\locale\gr\locale_quest.txt 1263076
+  big: \owsap-6-4-2\Pack\locale\locale\en\locale_quest.txt 1255809
+  big: \owsap-6-4-2\Pack\locale\locale\pl\locale_quest.txt 1248989
+
+=== display adapters and modes ===
+Microsoft Hyper-V Video | driver 10.0.26100.1150 | mode 1024 x 768 x 4294967296 colors
+could not read current display mode
+
+=== server address file ===
+serverinfo.py: C:\client\owsap-6-4-2\full_client\pack\root\serverinfo.py (3136 bytes)
+--- before
+    import os
+    import app
+    import localeInfo
+    import debugInfo
+    
+    CHINA_PORT = 50000
+    
+    def BuildServerList(orderList):
+    	retMarkAddrDict = {}
+    	retAuthAddrDict = {}
+    	retRegion0 = {}
+    
+    	ridx = 1
+    	for region, auth, mark, channels in orderList:
+    		cidx = 1
+    		channelDict = {}
+    		for channel in channels:
+    			key = ridx * 10 + cidx
+    			channel["key"] = key
+    			channelDict[cidx] = channel
+    			cidx += 1
+    
+    		region["channel"] = channelDict
+    
+    		retRegion0[ridx] = region
+    		retAuthAddrDict[ridx] = auth
+    		retMarkAddrDict[ridx*10] = mark
+    		ridx += 1
+    
+    	return retRegion0, retAuthAddrDict, retMarkAddrDict
+    
+    app.ServerName = None
+    
+    SMALL_SERVER_SELECT_LIST = True # 6 Channels
+    
+    if app.ENABLE_SERVER_SELECT_RENEWAL:
+    	STATE_NONE = localeInfo.CHANNEL_STATUS_OFFLINE
+    	STATE_DICT = {
+    		0 : localeInfo.CHANNEL_STATUS_OFFLINE,
+    		1 : localeInfo.CHANNEL_STATUS_VACANT,
+    		2 : localeInfo.CHANNEL_STATUS_RECOMMENDED,
+    		3 : localeInfo.CHANNEL_STATUS_BUSY,
+    		4 : localeInfo.CHANNEL_STATUS_FULL,
+    	}
+    
+    	STATE_REVERSE_DICT = {}
+    	STATE_COLOR_DICT = { "..." : 0xffdadada } # �ۺ����ſ��� channel���¿� ...�� �����ϵ� �־ ������ �߻�.
+    	STATE_COLOR_LIST = [ 0xffffffff, 0xffdadada, 0xff00ff00, 0xffffc000, 0xffff0000 ]
+    
+    	idx = 0
+    	for key, value in STATE_DICT.items():
+    		STATE_REVERSE_DICT[value] = key
+    		STATE_COLOR_DICT[value] = STATE_COLOR_LIST[idx % len(STATE_COLOR_LIST)]
+    		idx += 1
+    
+    	SERVER_STATE_DICT = {
+    		"NONE" : 0,
+    		"NEW" : 1,
+    		"SPECIAL" : 2,
+    		"CLOSE" : 3,
+    		"STANDBY" : 4,
+    	}
+    
+    if not app.ENABLE_SERVER_SELECT_RENEWAL:
+    	if app.ENABLE_CHANNEL_LIST:
+    		STATE_NONE = "Offline"
+    		STATE_DICT = { 0 : "Offline", 1 : "Available", 2 : "Busy", 3 : "Full" }
+    		STATE_COLOR_DICT = { "Offline" : 0xffdadada, "Available" : 0xff00ff00, "Busy" : 0xffffff00, "Full" : 0xffff0000}
+    	else:
+    		STATE_NONE = "..."
+    
+    		STATE_DICT = {
+    			0 : "....",
+    			1 : "NORM",
+    			2 : "BUSY",
+    			3 : "FULL"
+    		}
+    
+    SERVER01_CHANNEL_DICT = {
+    	1 : {
+    		"key" : 11,
+    		"name" : "CH1   ",
+    		"ip" : "<addr>",
+    		"tcp_port" : 12101,
+    		"udp_port" : 12101,
+    		"state" : STATE_NONE,
+    		'count' : 0,
+    	},
+    	2 : {
+    		"key" : 12,
+    		"name" : "CH2   ",
+    		"ip" : "<addr>",
+    		"tcp_port" : 12201,
+    		"udp_port" : 12201,
+    		"state" : STATE_NONE,
+    		'count' : 0,
+    	},
+    	3 : {
+    		"key" : 13,
+    		"name" : "CH3   ",
+    		"ip" : "<addr>",
+    		"tcp_port" : 12301,
+    		"udp_port" : 12301,
+    		"state" : STATE_NONE,
+    		'count' : 0,
+    	},
+    	4 : {
+    		"key" : 14,
+    		"name" : "CH4   ",
+    		"ip" : "<addr>",
+    		"tcp_port" : 12401,
+    		"udp_port" : 12401,
+    		"state" : STATE_NONE,
+    		'count' : 0,
+    	},
+    }
+    
+    REGION_NAME_DICT = {
+    	0 : "Europe",
+    }
+    
+    REGION_AUTH_SERVER_DICT = {
+    	0 : {
+    		1 : {
+    			"ip" : "<addr>",
+    			"port" : 11150,
+    		},
+    	}
+    }
+    
+    REGION_DICT = {
+    	0 : {
+    		1 : {
+    			"name" : "Omega",
+    			"channel" : SERVER01_CHANNEL_DICT,
+    			"state" : "SPECIAL",
+    			"flag" : "ALL",
+    		},
+    	},
+    }
+    
+    MARKADDR_DICT = {
+    	10 : {
+    		"ip" : "<addr>",
+    		"tcp_port" : 12101,
+    		"mark" : "10.tga",
+    		"symbol_path" : "10",
+    	},
+    }
+    
+    TESTADDR = {
+    	"ip" : "<addr>",
+    	"tcp_port" : 50000,
+    	"udp_port" : 50000,
+    }
+rewrote every IPv4 literal in serverinfo.py to <addr>
+--- after
+    import os
+    import app
+    import localeInfo
+    import debugInfo
+    
+    CHINA_PORT = 50000
+    
+    def BuildServerList(orderList):
+    	retMarkAddrDict = {}
+    	retAuthAddrDict = {}
+    	retRegion0 = {}
+    
+    	ridx = 1
+    	for region, auth, mark, channels in orderList:
+    		cidx = 1
+    		channelDict = {}
+    		for channel in channels:
+    			key = ridx * 10 + cidx
+    			channel["key"] = key
+    			channelDict[cidx] = channel
+    			cidx += 1
+    
+    		region["channel"] = channelDict
+    
+    		retRegion0[ridx] = region
+    		retAuthAddrDict[ridx] = auth
+    		retMarkAddrDict[ridx*10] = mark
+    		ridx += 1
+    
+    	return retRegion0, retAuthAddrDict, retMarkAddrDict
+    
+    app.ServerName = None
+    
+    SMALL_SERVER_SELECT_LIST = True # 6 Channels
+    
+    if app.ENABLE_SERVER_SELECT_RENEWAL:
+    	STATE_NONE = localeInfo.CHANNEL_STATUS_OFFLINE
+    	STATE_DICT = {
+    		0 : localeInfo.CHANNEL_STATUS_OFFLINE,
+    		1 : localeInfo.CHANNEL_STATUS_VACANT,
+    		2 : localeInfo.CHANNEL_STATUS_RECOMMENDED,
+    		3 : localeInfo.CHANNEL_STATUS_BUSY,
+    		4 : localeInfo.CHANNEL_STATUS_FULL,
+    	}
+    
+    	STATE_REVERSE_DICT = {}
+    	STATE_COLOR_DICT = { "..." : 0xffdadada } # ?????????? channel????? ...?? ??????? ??? ?????? ???.
+    	STATE_COLOR_LIST = [ 0xffffffff, 0xffdadada, 0xff00ff00, 0xffffc000, 0xffff0000 ]
+    
+    	idx = 0
+    	for key, value in STATE_DICT.items():
+    		STATE_REVERSE_DICT[value] = key
+    		STATE_COLOR_DICT[value] = STATE_COLOR_LIST[idx % len(STATE_COLOR_LIST)]
+    		idx += 1
+    
+    	SERVER_STATE_DICT = {
+    		"NONE" : 0,
+    		"NEW" : 1,
+    		"SPECIAL" : 2,
+    		"CLOSE" : 3,
+    		"STANDBY" : 4,
+    	}
+    
+    if not app.ENABLE_SERVER_SELECT_RENEWAL:
+    	if app.ENABLE_CHANNEL_LIST:
+    		STATE_NONE = "Offline"
+    		STATE_DICT = { 0 : "Offline", 1 : "Available", 2 : "Busy", 3 : "Full" }
+    		STATE_COLOR_DICT = { "Offline" : 0xffdadada, "Available" : 0xff00ff00, "Busy" : 0xffffff00, "Full" : 0xffff0000}
+    	else:
+    		STATE_NONE = "..."
+    
+    		STATE_DICT = {
+    			0 : "....",
+    			1 : "NORM",
+    			2 : "BUSY",
+    			3 : "FULL"
+    		}
+    
+    SERVER01_CHANNEL_DICT = {
+    	1 : {
+    		"key" : 11,
+    		"name" : "CH1   ",
+    		"ip" : "<addr>",
+    		"tcp_port" : 12101,
+    		"udp_port" : 12101,
+    		"state" : STATE_NONE,
+    		'count' : 0,
+    	},
+    	2 : {
+    		"key" : 12,
+    		"name" : "CH2   ",
+    		"ip" : "<addr>",
+    		"tcp_port" : 12201,
+    		"udp_port" : 12201,
+    		"state" : STATE_NONE,
+    		'count' : 0,
+    	},
+    	3 : {
+    		"key" : 13,
+    		"name" : "CH3   ",
+    		"ip" : "<addr>",
+    		"tcp_port" : 12301,
+    		"udp_port" : 12301,
+    		"state" : STATE_NONE,
+    		'count' : 0,
+    	},
+    	4 : {
+    		"key" : 14,
+    		"name" : "CH4   ",
+    		"ip" : "<addr>",
+    		"tcp_port" : 12401,
+    		"udp_port" : 12401,
+    		"state" : STATE_NONE,
+    		'count' : 0,
+    	},
+    }
+    
+    REGION_NAME_DICT = {
+    	0 : "Europe",
+    }
+    
+    REGION_AUTH_SERVER_DICT = {
+    	0 : {
+    		1 : {
+    			"ip" : "<addr>",
+    			"port" : 11150,
+    		},
+    	}
+    }
+    
+    REGION_DICT = {
+    	0 : {
+    		1 : {
+    			"name" : "Omega",
+    			"channel" : SERVER01_CHANNEL_DICT,
+    			"state" : "SPECIAL",
+    			"flag" : "ALL",
+    		},
+    	},
+    }
+    
+    MARKADDR_DICT = {
+    	10 : {
+    		"ip" : "<addr>",
+    		"tcp_port" : 12101,
+    		"mark" : "10.tga",
+    		"symbol_path" : "10",
+    	},
+    }
+    
+    TESTADDR = {
+    	"ip" : "<addr>",
+    	"tcp_port" : 50000,
+    	"udp_port" : 50000,
+    }
+
+=== patch the packed root files ===
+patched 1 address occurrence(s) inside root.epk
+
+=== install the client's own root pack ===
+pack dir=C:\client\owsap-6-4-2\full_client\pack
+archive pair: root.eix=11956 root.epk=1124608
+no eix url provided
+no epk url provided
+pair not installed
+
+=== choose client executable ===
+chosen exe=C:\client\owsap-6-4-2\full_client\Metin2Release.exe size=3526656
+workdir=C:\client\owsap-6-4-2\full_client
+
+=== write server address files ===
+existing metin2.cfg:
+    WIDTH	800
+    HEIGHT	600
+    BPP	32
+    FREQUENCY	60
+    SOFTWARE_CURSOR	0
+    USE_DEFAULT_IME	1
+    GAMMA 3
+    PRE_LOADING_DELAY_TIME 20
+    WINDOWED	1
+    MUSIC_VOLUME	0.16
+    VOICE_VOLUME	0.55
+    CAMERA_MODE	0
+    VIEW_DISTANCE_SET	1
+    FOG_ON	0
+    NIGHT_MODE_ON	0
+    SNOW_MODE_ON 0
+    SNOW_TEXTURE_MODE 0
+    SHADOW_TARGET_LEVEL	3
+    SHADOW_QUALITY_LEVEL	2
+    EFFECT_LEVEL	0
+    PRIVATE_SHOP_LEVEL	0
+    DROP_ITEM_LEVEL	0
+    FOV	36.89
+existing config.ini:
+    [Button]
+    CONFIG_STRING_CAPTINO = "Configuration"
+    CONFIG_STRING_APPLY = "OK"
+    CONFIG_STRING_CANCLE = "Cancel"
+    CONFIG_STRING_GRAPHIC = "Display"
+    CONFIG_STRING_WINDOWSETTING = "Window Mode"
+    CONFIG_STRING_IMESETTING = "IME Mode"
+    CONFIG_STRING_GRAPHICSETTING = "Graphics Settings"
+    CONFIG_STRING_SOUND = "Sound"
+    CONFIG_STRING_RESOLUTIN = "Resolution"
+    CONFIG_STRING_FREQUENCY = "Frequency"
+    CONFIG_STRING_GAMMA = "Gamma"
+    CONFIG_STRING_WINDOWMODE = "Windowed"
+    CONFIG_STRING_FULLSCREEN = "Full screen"
+    CONFIG_STRING_GAMEIME = "Game IME"
+    CONFIG_STRING_OUTIME = "External IME"
+    CONFIG_STRING_USESOFTCURSOR = "Software Cursor"
+    CONFIG_STRING_MUSIC = "Music"
+    CONFIG_STRING_SOUNDEFFECT = "Effects"
+    CONFIG_STRING_SIGHT = "Fog"
+    CONFIG_STRING_SHADOW = "Shadows"
+    CONFIG_STRING_NONE = "None"
+    CONFIG_STRING_BG = "Background"
+    CONFIG_STRING_BGSELF = "Background+Character"
+    CONFIG_STRING_ALL = "All"
+    CONFIG_STRING_SPEEDLOW = "This setting may slow down the game!"
+    CONFIG_STRING_NOTIC = "Warning"
+    CONFIG_STRING_SELECTCPU = "The CPU tiling mode can allow the game to run on lower system specifications. Please select GPU tiling mode if this produces errors."
+    CONFIG_STRING_SELECTGPU = "The GPU tiling mode reduces performance if system specifications are too low. Please select CPU tiling mode if this produces errors."
+    CONFIG_STRING_NIGHT_MODE = "Night Mode"
+    CONFIG_STRING_NIGHT_MODE_ON = "On"
+    CONFIG_STRING_NIGHT_MODE_OFF = "Off"
+    CONFIG_STRING_FOG_MODE = "Fog"
+    CONFIG_STRING_FOG_MODE_ON = "On"
+    CONFIG_STRING_FOG_MODE_OFF = "Off"
+    CONFIG_STRING_SNOW_MODE = "Snowfall"
+    CONFIG_STRING_SNOW_MODE_ON = "On"
+    CONFIG_STRING_SNOW_MODE_OFF = "Off"
+    CONFIG_STRING_SNOW_TEXTURE_MODE = "Snow Textures"
+    CONFIG_STRING_SNOW_TEXTURE_MODE_ON = "On"
+    CONFIG_STRING_SNOW_TEXTURE_MODE_OFF = "Off"
+    CONFIG_STRING_LANGUAGE = "Language"
+    CONFIG_STRING_EFFECT = "Effects"
+    CONFIG_STRING_EFFECT_LEVEL1 = "Show All"
+    CONFIG_STRING_EFFECT_LEVEL2 = "Yours & Monsters"
+    CONFIG_STRING_EFFECT_LEVEL3 = "Yours & Others"
+    CONFIG_STRING_EFFECT_LEVEL4 = "Yours"
+    CONFIG_STRING_EFFECT_LEVEL5 = "None"
+    CONFIG_STRING_PRIVATE_SHOP = "Private Shops"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL1 = "Show All"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL2 = "Large Radius"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL3 = "Medium Radius"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL4 = "Small Radius"
+    CONFIG_STRING_PRIVATE_SHOP_LEVEL5 = "Immediate Vicinity"
+    CONFIG_STRING_DROP_ITEM = "Item Drops"
+    CONFIG_STRING_DROP_ITEM_LEVEL1 = "Effect & Name"
+    CONFIG_STRING_DROP_ITEM_LEVEL2 = "Hide Effect"
+    CONFIG_STRING_DROP_ITEM_LEVEL3 = "Hide Name"
+    CONFIG_STRING_DROP_ITEM_LEVEL4 = "Hover Only"
+    CONFIG_STRING_DROP_ITEM_LEVEL5 = "Hide All"
+    CONFIG_STRING_PET = "Pets"
+    CONFIG_STRING_PET_ON = "On"
+    CONFIG_STRING_PET_OFF = "Off"
+    CONFIG_STRING_NPC_NAME = "NPC Names"
+    CONFIG_STRING_NPC_NAME_ON = "On"
+    CONFIG_STRING_NPC_NAME_OFF = "Off"
+    CONFIG_STRING_SHADOW_QUALITY = "Shadow quality"
+    CONFIG_STRING_SHADOW_TARGET = "Target shadow"
+    CONFIG_STRING_BAD = "Low"
+    CONFIG_STRING_AVERAGE = "Medium"
+    CONFIG_STRING_GOOD = "High"
+wrote serverinfo.txt with <addr> 11150
+
+=== network check ===
+auth port reachable from the runner: True
+
+=== launch ===
+screenshot D:\a\_temp\shots\00-desktop-before.png 258219 full-desktop
+started pid=924
+main window handle=131240
+window title='METIN2' responding=True
+screenshot D:\a\_temp\shots\01-after-launch.png 1105811 full-desktop
+no syserr file found next to the client
+window pinned: rect=0,0 816x639 client=800x600 clientorigin=8,31
+
+=== login ===
+foreground=131240 target=131240
+screenshot D:\a\_temp\shots\03-before-login.png 971277 cropped-to-game
+screenshot D:\a\_temp\shots\03a-after-server-ok.png 991810 cropped-to-game
+screenshot D:\a\_temp\shots\04-typed-credentials.png 991998 cropped-to-game
+client socket: dials_our_address=True port_offset_from_login=951 state=Established
+screenshot D:\a\_temp\shots\05a-connecting-3s.png 683744 cropped-to-game
+screenshot D:\a\_temp\shots\05b-connecting-6s.png 683631 cropped-to-game
+screenshot D:\a\_temp\shots\05c-connecting-10s.png 683609 cropped-to-game
+screenshot D:\a\_temp\shots\05d-charselect.png 683754 cropped-to-game
+character select: single click 690,273 (row 1) - which card enters is whatever 05e shows highlighted, not what this row number implies; the driver does not read the name, read it off 05e
+screenshot D:\a\_temp\shots\05e-charpicked.png 676696 cropped-to-game
+screenshot D:\a\_temp\shots\06-after-start.png 860346 cropped-to-game
+screenshot D:\a\_temp\shots\07-later.png 1103348 cropped-to-game
+screenshot D:\a\_temp\shots\08-last.png 1107075 cropped-to-game
+hasExited after login attempt=False
+frame counter idle-200,200: samples=335 changes=1 seconds=8.01 updates_per_second=0.1 sampler_rate=41.8 n/a client_cpu_pct_of_one_core=354.9
+frame counter idle-480,360: samples=334 changes=1 seconds=8.01 updates_per_second=0.1 sampler_rate=41.7 n/a client_cpu_pct_of_one_core=353.3
+frame counter: right arrow pressed first, which this client ignores - the movement under test is the second ground click at 300,430
+frame counter walking-after-ground-click-200,200: samples=340 changes=1 seconds=8 updates_per_second=0.1 sampler_rate=42.5 n/a client_cpu_pct_of_one_core=351
+screenshot D:\a\_temp\shots\09-world-a.png 1107125 cropped-to-game
+screenshot D:\a\_temp\shots\10-world-b.png 1106556 cropped-to-game
+screenshot D:\a\_temp\shots\11-world-c.png 1106646 cropped-to-game
+
+=== ui steps ===
+minimised window: explorer | 
+minimised window: WindowsTerminal | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+s01 focus=True foreground=131240 target=131240
+screenshot D:\a\_temp\shots\s01-before.png 1123180 cropped-to-game
+s01 left click 721,613
+screenshot D:\a\_temp\shots\s01-a.png 1042820 cropped-to-game
+screenshot D:\a\_temp\shots\s01-b.png 1041983 cropped-to-game
+s02 focus=True foreground=131240 target=131240
+s02 wait 1500ms
+s03 focus=True foreground=131240 target=131240
+screenshot D:\a\_temp\shots\s03-before.png 1041459 cropped-to-game
+s03 double click 753,293
+screenshot D:\a\_temp\shots\s03-a.png 836424 cropped-to-game
+s04 focus=True foreground=131240 target=131240
+s04 wait 2500ms
+s05 focus=True foreground=131240 target=131240
+screenshot D:\a\_temp\shots\s05-before.png 836378 cropped-to-game
+s05 left click 88,437
+screenshot D:\a\_temp\shots\s05-a.png 666237 cropped-to-game
+screenshot D:\a\_temp\shots\s05-b.png 666208 cropped-to-game
+s06 focus=True foreground=131240 target=131240
+s06 wait 2500ms
+s07 focus=True foreground=131240 target=131240
+screenshot D:\a\_temp\shots\s07-before.png 665732 cropped-to-game
+s07 left click 541,323
+screenshot D:\a\_temp\shots\s07-a.png 667065 cropped-to-game
+screenshot D:\a\_temp\shots\s07-b.png 667065 cropped-to-game
+s08 focus=True foreground=131240 target=131240
+s08 wait 20000ms
+s09 focus=True foreground=131240 target=131240
+screenshot D:\a\_temp\shots\s09-after-send.png 836825 cropped-to-game
+s10 focus=True foreground=131240 target=131240
+s10 wait 15000ms
+s11 focus=True foreground=131240 target=131240
+screenshot D:\a\_temp\shots\s11-later.png 836096 cropped-to-game
+ui steps done, client exited=False
+
+=== presentmon sample ===
+presentmon capturing process=Metin2Release for 0s
+presentmon did not exit in time, killing it
+presentmon wrote no csv
+
+=== post-run state ===
+screenshot D:\a\_temp\shots\02-after-sample.png 836691 cropped-to-game
+hasExited=False
+window: Metin2Release | METIN2
+window: WindowsTerminal | C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+--- newest syserr 1798821869.txt (0 bytes on disk, 5 lines, 01/01/2027 16:44:29)
+    0101 :: CSoundManager::PlayMusic - Failed to load stream sound : BGM/login_window.mp3
+    0101 :: CSoundManager::PlayMusic - Failed to load stream sound : BGM/characterselect.mp3
+    0101 :: invalid mark idx 0
+    0101 :: CSoundManager::PlayMusic - Failed to load stream sound : BGM/xmas.mp3
+    0101 :: CSoundManager::PlayMusic - Failed to load stream sound : BGM/follow_war_god.mp3
+client stopped
+
+=== publish ===
+results branch: results-53166416275
