@@ -115,6 +115,16 @@ if ($Steps -match '(?:^|;)\s*pack:([A-Za-z0-9_-]+)\s*(?:;|$)') {
   $env:ROOT_PAIR_OVERRIDE = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/' + $packName + '/'
   L ("pack override from steps: " + $packName + " -> " + $env:ROOT_PAIR_OVERRIDE)
 }
+# srv:<ip>[:<login port>[:<game port>]] points the run at a different server than the one
+# in the CFG secret, so a run can be aimed at a specific test box without touching the
+# secret. The address is not a secret; the account and password still come from CFG.
+if ($Steps -match '(?:^|;)\s*srv:([0-9A-Za-z\.\-]+)(?::(\d+))?(?::(\d+))?\s*(?:;|$)') {
+  $ServerIp = $Matches[1]
+  if ($Matches[2]) { $LoginPort = $Matches[2] }
+  if ($Matches[3]) { $GamePort = $Matches[3] }
+  $Steps = ($Steps -replace '(?:^|;)\s*srv:[0-9A-Za-z\.\-]+(?::\d+)?(?::\d+)?\s*(?=;|$)', '').Trim(';')
+  L ("server override from steps: " + $ServerIp + " login=" + $LoginPort + " game=" + $GamePort)
+}
 # mode:select runs the step list on the character-select screen instead of entering the
 # world. The create-character screen exists nowhere else, so this is the only way to
 # reach it, and it is also how the select screen itself gets shot or clicked. The card
@@ -1488,7 +1498,7 @@ L ("hasExited=" + $proc.HasExited)
 Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { L ("window: " + $_.ProcessName + " | " + $_.MainWindowTitle) }
 foreach ($f in @("syserr.txt","syslog.txt","log.txt")) {
   $p = Join-Path $workdir $f
-  if (Test-Path $p) { L ("--- client " + $f); Get-Content $p -TotalCount 40 | ForEach-Object { L ("    " + $_) } }
+  if (Test-Path $p) { L ("--- client " + $f); Get-Content $p -TotalCount 80 | ForEach-Object { L ("    " + $_) } }
 }
 $se = Get-ChildItem -Recurse -Directory $clientRoot -Filter 'syserr' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($se) {
