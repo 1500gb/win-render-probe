@@ -1,0 +1,102 @@
+diff --git a/Pack/root/interfacemodule.py b/Pack/root/interfacemodule.py
+index 617ec1a..c460543 100755
+--- a/Pack/root/interfacemodule.py
++++ b/Pack/root/interfacemodule.py
+@@ -34,12 +34,13 @@ import uiQuest
+ import uiPrivateShopBuilder
+ import uiCommon
+ import uiRefine
+ import uiEquipmentDialog
+ import uiGameButton
+ import uiTip
++import uiZodiacWindow
+ if app.ENABLE_CUBE_RENEWAL:
+ 	import uiCubeRenewal
+ else:
+ 	import uiCube
+ import miniMap
+ # ACCESSORY_REFINE_ADD_METIN_STONE
+@@ -145,12 +146,16 @@ class Interface(object):
+ 		self.missionBoard = None
+ 
+ 		# ITEM_MALL
+ 		self.mallPageDlg = None
+ 		# END_OF_ITEM_MALL
+ 
++		# ZODIAC_TEMPLE
++		self.zodiacWindow = None
++		# END_OF_ZODIAC_TEMPLE
++
+ 		self.wndWeb = None
+ 		self.wndTaskBar = None
+ 		self.wndCharacter = None
+ 		self.wndInventory = None
+ 		if app.ENABLE_ADDITIONAL_EQUIPMENT_PAGE:
+ 			self.wndEquipment = None
+@@ -877,12 +882,18 @@ class Interface(object):
+ 
+ 		# ITEM_MALL
+ 		if self.mallPageDlg:
+ 			self.mallPageDlg.Destroy()
+ 		# END_OF_ITEM_MALL
+ 
++		# ZODIAC_TEMPLE
++		if self.zodiacWindow:
++			self.zodiacWindow.Destroy()
++			self.zodiacWindow = None
++		# END_OF_ZODIAC_TEMPLE
++
+ 		# ACCESSORY_REFINE_ADD_METIN_STONE
+ 		if self.wndItemSelect:
+ 			self.wndItemSelect.Destroy()
+ 		# END_OF_ACCESSORY_REFINE_ADD_METIN_STONE
+ 
+ 		if app.ENABLE_GEM_SYSTEM:
+@@ -960,12 +971,16 @@ class Interface(object):
+ 			dlg.Destroy()
+ 
+ 		# ITEM_MALL
+ 		del self.mallPageDlg
+ 		# END_OF_ITEM_MALL
+ 
++		# ZODIAC_TEMPLE
++		del self.zodiacWindow
++		# END_OF_ZODIAC_TEMPLE
++
+ 		del self.wndGuild
+ 		del self.wndMessenger
+ 		del self.wndUICurtain
+ 		del self.wndChat
+ 		del self.wndTaskBar
+ 		if self.wndExpandedTaskBar:
+@@ -1165,12 +1180,30 @@ class Interface(object):
+ 		if not self.mallPageDlg:
+ 			self.mallPageDlg = uiShop.MallPageDialog()
+ 
+ 		self.mallPageDlg.Open()
+ 	# END_OF_ITEM_MALL
+ 
++	# ZODIAC_TEMPLE
++	def OpenZodiacWindow(self, yellowMark, greenMark, yellowReward, greenReward, goldReward):
++		if not self.zodiacWindow:
++			self.zodiacWindow = uiZodiacWindow.ZodiacWindow()
++
++		self.zodiacWindow.SetValues(yellowMark, greenMark, yellowReward, greenReward, goldReward)
++	# END_OF_ZODIAC_TEMPLE
++
++	# ZODIAC_TEMPLE_DEMO - branch f9-hook only
++	def OpenZodiacDemo(self):
++		if not self.zodiacWindow:
++			self.zodiacWindow = uiZodiacWindow.ZodiacWindow()
++
++		self.zodiacWindow.SetDemoMode(True)
++		self.zodiacWindow.SetValues(0x020000C3, 0x00008208, 1, 1, 0)
++		self.zodiacWindow.Open()
++	# END_OF_ZODIAC_TEMPLE_DEMO
++
+ 	def RefreshMessenger(self):
+ 		self.wndMessenger.RefreshMessenger()
+ 
+ 	def RefreshGuildInfoPage(self):
+ 		self.wndGuild.RefreshGuildInfoPage()
+ 
