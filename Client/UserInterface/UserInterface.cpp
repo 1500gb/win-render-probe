@@ -32,7 +32,9 @@ volatile int _AVOID_FLOATING_POINT_LIBRARY_BUG = _fltused;
 //#ifdef _DEBUG
 //#pragma comment( lib, "python2_d.lib" )
 //#else
-#pragma comment( lib, "python2.lib" )
+// BUILD-FIX (mirror only): the tree ships python27.lib; python2.lib was the
+// name of the lib on the build machine this was written on.
+#pragma comment( lib, "python27.lib" )
 //#endif
 #pragma comment( lib, "imagehlp.lib" )
 #pragma comment( lib, "devil.lib" )
