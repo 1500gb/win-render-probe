@@ -52,8 +52,8 @@ find nothing.
 
 ## What the pack step does about it
 
-`scripts/pack-pair.ps1` runs `Invoke-MbFix` on every run, after the pack is
-unpacked and before it is repacked:
+`scripts/pack-pair.ps1` does this on every run, after the pack is unpacked and
+before it is repacked:
 
 1. if the unpacked pack's copy still calls `SetHyperLinkImpossible()`, replace that
    call with `SetHyperLinkImpossible(True)` - a byte-level replacement, so line
