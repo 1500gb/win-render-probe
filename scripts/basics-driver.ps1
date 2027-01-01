@@ -778,9 +778,18 @@ if ($SmokeBuilt -and $script:BuiltExe -and (Test-Path $script:BuiltExe)) {
   # registers pack/root, the pair the harness installed above.
   $packDir = Join-Path $exe.DirectoryName 'pack'
   if (Test-Path $packDir) {
+    Get-ChildItem -File $packDir | Sort-Object Name | ForEach-Object { L ("  packdir: " + $_.Name + " " + $_.Length) }
+    # Index format: first line PACK, then pairs of (folder, pack name). Registering every
+    # .eix in the pack dir is what the client's PackInitialize expects; registering root
+    # alone left it blind to the locale/ui packs, and the client stopped on
+    # LoadLocaleError(locale/en/locale_game.txt).
+    $eix = @(Get-ChildItem -File $packDir -Filter *.eix | Sort-Object Name)
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.Append("PACK`r`n")
+    foreach ($e in $eix) { [void]$sb.Append("pack`r`n"); [void]$sb.Append($e.BaseName + "`r`n") }
     $idxPath = Join-Path $packDir 'Index'
-    [System.IO.File]::WriteAllText($idxPath, "PACK`r`n", [System.Text.Encoding]::ASCII)
-    L ("smoke: wrote " + $idxPath + " (PACK) so the built client registers pack/root")
+    [System.IO.File]::WriteAllText($idxPath, $sb.ToString(), [System.Text.Encoding]::ASCII)
+    L ("smoke: wrote " + $idxPath + " with PACK and " + $eix.Count + " pack(s): " + (($eix | ForEach-Object { $_.BaseName }) -join ","))
   } else { L "smoke: no pack dir next to the exe, Index not written" }
 } else {
   if ($SmokeBuilt) { L "smoke: no built exe to swap in" }
