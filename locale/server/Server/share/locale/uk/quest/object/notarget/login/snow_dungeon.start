@@ -1,0 +1,18 @@
+local idx = pc . get_map_index ( ) 
+if idx == 352 then 
+pc . warp ( 4322 * 100 , 1655 * 100 , 61 ) 
+elseif snow_dungeon . is_snowd ( idx ) then 
+pc . set_warp_location ( 61 , 4322 , 1655 ) 
+if party . is_party ( ) and d . find ( party_dungeon_index ) and party_dungeon_index == idx and pc . get_level ( ) >= 100 then 
+if d . getf_from_map_index ( "party_leader_pid" , party_dungeon_index ) == party . get_leader_pid ( ) then 
+if d . getf_from_map_index ( "started" , party_dungeon_index ) == 0 then 
+return 
+end 
+if get_global_time ( ) - pc . getf ( "snow_dungeon" , "exit_time" ) <= 300 then 
+return 
+end 
+end 
+end 
+say ( c_locale ( 8184 ) ) 
+timer ( "snow_dungeon_warp_timer" , 5 ) 
+end 

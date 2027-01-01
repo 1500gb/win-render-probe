@@ -1,0 +1,14 @@
+say_title ( c_locale ( 14322 ) ) 
+say ( c_locale ( 14323 ) ) 
+if select ( c_locale ( 14324 ) , c_locale ( 14325 ) ) == 1 then 
+if not pc . has_item_from_special_item_group ( 10036 ) then 
+say_title ( c_locale ( 14322 ) ) 
+say ( c_locale ( 14326 ) ) 
+return 
+end 
+if pc . remove_item_from_special_item_group ( 10036 ) then 
+pc . warp ( 8154 * 100 , 13183 * 100 , 415 ) 
+else 
+char_log ( pc . get_player_id ( ) , "TICKET_REMOVE" , "FAIL_REMOVE_TICKET" ) 
+end 
+end 

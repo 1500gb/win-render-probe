@@ -1,0 +1,93 @@
+levelup={["start"]=0,["run"]=1349952704,get_reward1= function (level,job)local reward = special . levelup_reward1 [ level ] 
+if reward then 
+if reward . type == 2 then 
+return reward . items [ job + 1 ] 
+elseif reward . type == 1 then 
+return reward . items [ 1 ] 
+end 
+end 
+return 0 
+end ,get_reward2= function (lev)if special . levelup_reward2 [ lev ] then 
+return special . levelup_reward2 [ lev ] [ 1 ] 
+end 
+return 0 
+end ,get_reward3= function (lev)local r = number ( 1 , 100 ) 
+local w = 0 
+local t = nil 
+for _ , entry in ipairs ( special . levelup_reward3 ) begin 
+local pct , item , count = unpack ( entry ) 
+w = w + pct 
+if r <= w then 
+t = { item = item , count = count } 
+break 
+end 
+end 
+return t 
+end ,find_maps_for_mob= function (empire,vnum)local empire_maps = { 
+[ 1 ] = { 1 , 3 , 4 , 6 } , 
+[ 2 ] = { 21 , 23 , 24 , 26 } , 
+[ 3 ] = { 41 , 43 , 44 , 46 } , 
+} 
+local map_to_empire = { } 
+for e , maps in pairs ( empire_maps ) begin 
+for _ , m in ipairs ( maps ) begin 
+map_to_empire [ m ] = e 
+end 
+end 
+local own , others = { } , { } 
+for map_index , mob_list in pairs ( special . lvq_map_mob_list ) begin 
+for _ , mob in ipairs ( mob_list ) begin 
+if mob == vnum then 
+if map_to_empire [ map_index ] == empire then 
+table . insert ( own , map_index ) 
+else 
+table . insert ( others , map_index ) 
+end 
+break 
+end 
+end 
+end 
+for _ , m in ipairs ( others ) begin table . insert ( own , m ) end 
+return own 
+end ,get_map_string= function (mob_maps)local str = "" 
+for idx , map_index in ipairs ( mob_maps ) begin 
+if map_index and map_index ~= 0 then 
+local map_name = locale . map_name [ map_index ] or c_locale ( 12914 ) 
+str = str .. map_name 
+if idx < table . getn ( mob_maps ) then 
+str = str .. ", " 
+end 
+end 
+end 
+return str 
+end ,show_mob_pos= function (lev,mob_map_list)map_index = pc . get_map_index ( ) 
+if map_index <= 0 then 
+test_chat ( c_locale ( 2353 , map_index ) ) 
+return 
+end 
+if not table_is_in ( mob_map_list , map_index ) then 
+test_chat ( c_locale ( 2354 , map_index ) .. " not in mob map list" ) 
+return 
+end 
+lvq_map_spawn = special . lvq_map_spawn [ map_index ] 
+if not lvq_map_spawn then 
+test_chat ( c_locale ( 2355 , map_index ) ) 
+return 
+end 
+local s = pc . getqf ( "select" ) 
+if s == 0 then 
+return 
+end 
+mob_pos_list = lvq_map_spawn [ lev ] [ s ] 
+if not mob_pos_list then 
+test_chat ( c_locale ( 2355 , map_index ) .. "[lev(" .. lev .. ")]" ) 
+return 
+end 
+table . foreachi ( mob_pos_list , 
+function ( n , mob_pos ) 
+test_chat ( c_locale ( 2356 , mob_pos [ 1 ] , mob_pos [ 2 ] ) ) 
+addmapsignal ( mob_pos [ 1 ] * 100 , mob_pos [ 2 ] * 100 ) 
+end 
+) 
+setmapcenterposition ( 200 , 0 ) 
+end }

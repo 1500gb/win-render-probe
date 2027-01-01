@@ -1,0 +1,1 @@
+return pc . in_dungeon ( ) and guild_pve_dungeon . in_dungeon ( pc . get_map_index ( ) )

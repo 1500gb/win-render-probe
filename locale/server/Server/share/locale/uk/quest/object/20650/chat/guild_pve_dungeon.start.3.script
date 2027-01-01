@@ -1,0 +1,74 @@
+local guild_pve_exit = locale . guild_pve_exit [ pc . get_empire ( ) ] 
+if guild_pve_exit . map_index ~= pc . get_map_index ( ) then 
+say ( c_locale ( 11866 ) ) 
+return 
+end 
+if not guild . is_leader ( ) and not guild . is_general ( ) then 
+setskin ( NOWINDOW ) 
+syschat ( c_locale ( 11849 ) ) 
+return 
+end 
+local guild_level = guild . level ( pc . get_guild ( ) ) 
+local name_list = { } 
+local level_list = { } 
+for _ , level in ipairs ( locale . guild_pve_levels ) begin 
+if guild_level >= level then 
+local guild_pve = locale . guild_pve [ level ] 
+if guild_pve then 
+table . insert ( name_list , guild_pve . name ) 
+table . insert ( level_list , level ) 
+end 
+end 
+end 
+if table . getn ( name_list ) == 0 then 
+say ( c_locale ( 11869 ) ) 
+return 
+end 
+table . insert ( name_list , c_locale ( 11848 ) ) 
+local select_index = select_table ( name_list ) 
+if select_index >= table . getn ( name_list ) then 
+return 
+end 
+local level = level_list [ select_index ] 
+local guild_pve = locale . guild_pve [ level ] 
+say ( guild_pve . name ) 
+say ( c_locale ( 11850 ) ) 
+say ( c_locale ( 11851 , guild_pve . keys ) ) 
+if select ( c_locale ( 11852 ) , c_locale ( 11853 ) ) == 2 then 
+return 
+end 
+local dungeon_index = guild . get_event_flag ( "guild_pve_dungeon_index" ) 
+if d . find ( dungeon_index ) and d . getf_from_map_index ( "portal_open" , dungeon_index ) ~= 0 then 
+syschat ( c_locale ( 11856 ) ) 
+return 
+end 
+local week_seconds = 60 * 60 * 24 * 7 
+local current_week = math . floor ( ( get_global_time ( ) - ( 4 * 24 * 60 * 60 ) ) / week_seconds ) 
+if guild . get_event_flag ( "guild_pve_week" ) == current_week then 
+syschat ( c_locale ( 11855 ) ) 
+return 
+end 
+if pc . count_item ( 56013 ) < guild_pve . keys then 
+syschat ( c_locale_string ( 1494 , c_item_name ( 56013 ) , guild_pve . keys ) ) 
+return 
+end 
+dungeon_index = d . create ( 372 , 600 ) 
+if dungeon_index == 0 then 
+return 
+end 
+pc . remove_item ( 56013 , guild_pve . keys ) 
+d . destroy_when_empty ( false , dungeon_index ) 
+guild . set_event_flag ( "guild_pve_dungeon_index" , dungeon_index ) 
+guild . set_event_flag ( "guild_pve_channel" , get_channel_id ( ) ) 
+guild . set_event_flag ( "guild_pve_week" , current_week ) 
+d . setf_for_map_index ( "empire" , pc . get_empire ( ) , dungeon_index ) 
+d . setf_for_map_index ( "level" , level , dungeon_index ) 
+d . setf_for_map_index ( "room" , 0 , dungeon_index ) 
+d . setf_for_map_index ( "portal_open" , 1 , dungeon_index ) 
+d . setf_for_map_index ( "dragon_dead" , 0 , dungeon_index ) 
+d . setf_for_map_index ( "dead_step" , 0 , dungeon_index ) 
+d . setf_for_map_index ( "regen_step" , 0 , dungeon_index ) 
+d . spawn_for_map_index ( 6515 , 264 , 428 , dungeon_index ) 
+d . spawn_for_map_index ( 6513 , 240 , 265 , dungeon_index ) 
+guild . chat ( c_locale_string ( 1495 , level ) ) 
+server_timer ( "guild_pve_dungeon_dead_timer" , 1800 , dungeon_index ) 

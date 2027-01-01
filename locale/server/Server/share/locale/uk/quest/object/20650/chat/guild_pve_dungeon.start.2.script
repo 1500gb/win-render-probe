@@ -1,0 +1,4 @@
+guild . set_event_flag ( "guild_pve_week" , 0 ) 
+guild . set_event_flag ( "guild_pve_channel" , 0 ) 
+guild . set_event_flag ( "guild_pve_dungeon_index" , 0 ) 
+say ( string . format ( "Dungeon limits for %s have been reset." , guild . get_name ( pc . get_guild ( ) ) ) ) 

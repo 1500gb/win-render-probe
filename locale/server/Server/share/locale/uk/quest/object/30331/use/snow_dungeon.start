@@ -1,0 +1,17 @@
+if snow_dungeon . is_snowd ( pc . get_map_index ( ) ) and d . getf ( "level" ) == 2 and d . getf ( "jumping" ) == 0 then if 1 == 1 then 
+if pc . get_job ( ) ~= SHAMAN then 
+say ( c_locale ( 8190 ) ) 
+return 
+end 
+end 
+item . remove ( ) 
+if number ( 1 , 100 ) <= 30 or is_test_server ( ) then 
+snow_dungeon . clear_level ( ) 
+d . setf ( "level" , 3 ) 
+d . setf ( "jumping" , 1 ) 
+d . notice ( c_locale ( 8191 ) ) 
+server_timer ( "snow_dungeon_jump_timer" , 5 , d . get_map_index ( ) ) 
+else 
+say ( c_locale ( 8192 ) ) 
+end 
+ return end 

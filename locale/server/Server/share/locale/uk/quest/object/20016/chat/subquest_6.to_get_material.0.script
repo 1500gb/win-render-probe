@@ -1,0 +1,16 @@
+target . delete ( "__TARGET__" ) 
+if pc . getqf ( "ironore_done" ) ~= 1 then 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8489 ) ) 
+return 
+end 
+if pc . getqf ( "leather_done" ) ~= 1 then 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8490 ) ) 
+return 
+end 
+if pc . getqf ( "coal_done" ) ~= 1 then 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8491 ) ) 
+return 
+end 

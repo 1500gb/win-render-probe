@@ -1,0 +1,22 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 1294 ) ) 
+say ( c_locale ( 8663 ) ) 
+wait ( ) 
+say_title ( c_locale ( 1294 ) ) 
+say ( c_locale ( 8668 ) ) 
+local s = select ( c_locale ( 8669 ) , c_locale ( 8670 ) ) 
+if 2 == s then 
+say_title ( c_locale ( 1294 ) ) 
+say ( c_locale ( 8671 ) ) 
+local a = select ( c_locale ( 2625 ) , c_locale ( 2600 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 1294 ) ) 
+say ( c_locale ( 8672 ) ) 
+return 
+end 
+say_title ( c_locale ( 1294 ) ) 
+say ( c_locale ( 8673 ) ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+set_state ( "hunt_mijung" ) 

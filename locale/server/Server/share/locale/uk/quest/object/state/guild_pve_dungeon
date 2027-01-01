@@ -1,0 +1,4 @@
+guild_pve_dungeon={["start"]=0,in_dungeon= function (map_index)return map_index >= 372 * 10000 and map_index < ( 372 + 1 ) * 10000 
+end ,get_random_regen= function (level)local regen = locale . guild_pve [ level ] . regen return string . format ( regen . file , number ( 1 , regen . count ) ) 
+end ,get_random_boss_regen= function (level)local regen = locale . guild_pve [ level ] . boss_regen return string . format ( regen . file , number ( 1 , regen . count ) ) 
+end }

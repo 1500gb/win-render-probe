@@ -1,0 +1,7 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 8474 ) ) 
+say ( c_locale ( 8518 ) ) 
+wait ( ) 
+say_title ( c_locale ( 8474 ) ) 
+say ( c_locale ( 8519 ) ) 
+set_state ( "hunt_for_oku" ) 

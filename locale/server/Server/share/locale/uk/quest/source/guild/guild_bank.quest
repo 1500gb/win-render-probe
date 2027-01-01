@@ -1,0 +1,79 @@
+quest guild_bank begin
+	state start begin
+		-- "Guild Account - Deposit"
+		when 11000.chat.c_locale(1602) or 11002.chat.c_locale(1602) or 11004.chat.c_locale(1602) with pc.is_guild_auth_bank() begin
+			local gold
+			local first = true
+			repeat
+				if first then
+					say(c_locale(1609, number_to_money_string(guild.get_gold()))) -- "Guild account balance: %d Yang"
+					first = false
+				end
+				say(c_locale(1604)) -- "Enter the amount of Yang you wish to deposit into the guild account:"
+
+				gold = tonumber(input_add_cancel())
+				if gold == nil then
+					say(c_locale(1610)) -- "You have not entered an amount!"
+				elseif gold == 0 then
+					return -- Cancel
+				elseif pc.get_gold() < gold then
+					say(c_locale(1606)) -- "You have insufficient Yang for this deposit."
+					gold = nil -- reset to force repeat
+				end
+			until gold ~= nil and gold > 0 and pc.get_gold() >= gold
+
+			say(c_locale(1608, number_to_money_string(gold))) -- "Is this amount correct: %d Yang"
+			local s = select(c_locale(1612), c_locale(1611)) -- "Yes" / "No"
+			if s == 1 then
+				guild.bank_deposit(gold)
+			end
+		end
+
+		-- "Guild Account - Withdraw"
+		when 11000.chat.c_locale(1603) or 11002.chat.c_locale(1603) or 11004.chat.c_locale(1603) with pc.is_guild_auth_bank() begin
+			local gold
+			local first = true
+			repeat
+				if first then
+					say(c_locale(1609, number_to_money_string(guild.get_gold()))) -- "Guild account balance: %d Yang"
+					first = false
+				end
+				say(c_locale(1604)) -- "Enter the amount of Yang you wish to withdraw from the guild account:"
+
+				gold = tonumber(input_add_cancel())
+				if gold == nil then
+					say(c_locale(1610)) -- "You have not entered an amount!"
+				elseif gold == 0 then
+					return -- Cancel
+				elseif guild.get_gold() < gold then
+					say(c_locale(1607)) -- "There is insufficient Yang in the guild account for this withdrawal."
+					gold = nil -- reset to force repeat
+				end
+			until gold ~= nil and gold > 0 and guild.get_gold() >= gold
+
+			say(c_locale(1608, number_to_money_string(gold))) -- "Is this amount correct: %d Yang"
+			local s = select(c_locale(1612), c_locale(1611)) -- "Yes" / "No"
+			if s == 1 then
+				guild.bank_withdraw(gold, true)
+			end
+		end
+
+		-- "Expand Guild Warehouse"
+		when 60000.chat.c_locale(1589) or 60001.chat.c_locale(1589) or 60002.chat.c_locale(1589) with npc.get_guild() == pc.get_guild() and pc.is_guild_master() begin
+			say("This function is unavailable.")
+		end
+
+		-- "Open Guild Warehouse"
+		when 60000.chat.c_locale(1591) or 60001.chat.c_locale(1591) or 60002.chat.c_locale(1591) with npc.get_guild() == pc.get_guild() begin
+			-- "Do you want to open the Guild Warehouse?"
+			say(c_locale(1593))
+			if select(c_locale(1612), c_locale(1611)) == 1 then -- "Yes" / "No"
+				if not pc.is_guild_auth_bank() then
+					say(c_locale(1592))
+					return
+				end
+				say("This function is unavailable.")
+			end
+		end
+	end
+end

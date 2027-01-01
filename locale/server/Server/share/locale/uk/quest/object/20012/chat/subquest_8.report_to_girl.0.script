@@ -1,0 +1,4 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 8553 ) ) 
+say ( c_locale ( 8563 ) ) 
+set_state ( "reward_go" ) 

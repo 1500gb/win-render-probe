@@ -1,0 +1,2 @@
+if pc . in_dungeon ( ) and guild_pve_dungeon . in_dungeon ( pc . get_map_index ( ) ) then pc . setf ( "guild_pve_dungeon" , "exit_time" , get_global_time ( ) ) 
+ return end 

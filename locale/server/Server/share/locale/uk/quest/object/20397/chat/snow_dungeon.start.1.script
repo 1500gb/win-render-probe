@@ -1,0 +1,32 @@
+local level = d . getf ( "level" ) 
+local global_time = get_global_time ( ) 
+local exit_time = pc . getf ( "snow_dungeon" , "exit_time" ) 
+say_title ( "General" ) 
+say ( "Dungeon map index : " .. d . get_map_index ( ) ) 
+say ( "Player map index : " .. pc . get_map_index ( ) ) 
+say ( "Is snow dungeon : " .. tostring ( snow_dungeon . is_snowd ( pc . get_map_index ( ) ) ) ) 
+say ( "Global time : " .. global_time ) 
+say ( "Player exit time : " .. exit_time ) 
+say ( "Rejoin left : " .. math . max ( 0 , 300 - ( global_time - exit_time ) ) ) 
+say ( "Cooldown left : " .. math . max ( 0 , 14400 - ( global_time - exit_time ) ) ) 
+say_title ( "Dungeon Flags" ) 
+say ( "party_leader_pid : " .. d . getf ( "party_leader_pid" ) ) 
+say ( "started : " .. d . getf ( "started" ) ) 
+say ( "level : " .. level ) 
+say ( "jumping : " .. d . getf ( "jumping" ) ) 
+say ( "monster_count : " .. d . count_monster ( ) ) 
+wait ( ) 
+say_title ( "Floor State" ) 
+say ( "boss_spawn : " .. d . getf ( "boss_spawn" ) ) 
+say ( "cube_kill : " .. d . getf ( "cube_kill" ) ) 
+say ( "stone_spawn : " .. d . getf ( "stone_spawn" ) ) 
+say_title ( "Unique State" ) 
+if d . is_unique_dead ( "cube_1" ) then say ( "cube_1 : dead" ) else say ( "cube_1 : alive or missing" ) end 
+if d . is_unique_dead ( "cube_2" ) then say ( "cube_2 : dead" ) else say ( "cube_2 : alive or missing" ) end 
+if d . is_unique_dead ( "cube_3" ) then say ( "cube_3 : dead" ) else say ( "cube_3 : alive or missing" ) end 
+if d . is_unique_dead ( "cube_4" ) then say ( "cube_4 : dead" ) else say ( "cube_4 : alive or missing" ) end 
+if d . is_unique_dead ( "cube_5" ) then say ( "cube_5 : dead" ) else say ( "cube_5 : alive or missing" ) end 
+if d . is_unique_dead ( "boss_1" ) then say ( "boss_1 : dead" ) else say ( "boss_1 : alive or missing" ) end 
+if d . is_unique_dead ( "boss_2" ) then say ( "boss_2 : dead" ) else say ( "boss_2 : alive or missing" ) end 
+if d . is_unique_dead ( "boss_3" ) then say ( "boss_3 : dead" ) else say ( "boss_3 : alive or missing" ) end 
+if d . is_unique_dead ( "boss_4" ) then say ( "boss_4 : dead" ) else say ( "boss_4 : alive or missing" ) end 

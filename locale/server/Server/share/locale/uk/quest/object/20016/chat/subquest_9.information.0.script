@@ -1,0 +1,21 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8591 ) ) 
+local s = select ( c_locale ( 1249 ) , c_locale ( 1209 ) ) 
+if 2 == s then 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8592 ) ) 
+local a = select ( c_locale ( 2625 ) , c_locale ( 2600 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 8593 ) ) 
+say ( c_locale ( 8594 ) ) 
+return 
+end 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8595 ) ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8596 ) ) 
+set_state ( "hunt_for_goldenaxe" ) 

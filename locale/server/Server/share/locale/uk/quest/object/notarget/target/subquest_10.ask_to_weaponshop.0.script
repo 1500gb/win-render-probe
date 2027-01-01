@@ -1,0 +1,4 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 8540 ) ) 
+say ( c_locale ( 8604 ) ) 
+set_state ( "hunt_for_shoes" ) 

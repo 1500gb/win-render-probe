@@ -1,0 +1,4 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 7507 ) ) 
+say ( c_locale ( 8558 ) ) 
+set_state ( "report_to_girl" ) 

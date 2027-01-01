@@ -1,0 +1,4 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 8553 ) ) 
+say ( c_locale ( 8554 ) ) 
+set_state ( "ask_for_ricecake4" ) 

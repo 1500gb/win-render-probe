@@ -1,0 +1,20 @@
+local lev = pc . getqf ( "current" ) 
+if lev == 0 then 
+return 
+end 
+local remain = pc . getqf ( "remain" ) 
+if remain <= 0 then 
+pc . setqf ( "buttonstate" , 3 ) 
+send_letter ( c_locale ( 2362 , lev ) ) 
+return 
+end 
+if pc . getqf ( "buttonstate" ) == 2 then 
+send_letter ( c_locale ( 2337 , lev ) ) 
+elseif pc . getqf ( "buttonstate" ) == 1 then 
+local sel = pc . getqf ( "select" ) 
+local mob = special . levelup_quest [ lev ] [ sel * 2 - 1 ] 
+send_letter ( c_locale ( 2347 , c_mob_name ( mob ) ) ) 
+q . set_counter ( c_locale ( 2358 ) , remain ) 
+else 
+pc . setqf ( "buttonstate" , 1 ) 
+end 

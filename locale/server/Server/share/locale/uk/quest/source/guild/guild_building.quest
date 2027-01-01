@@ -1,0 +1,80 @@
+quest guild_building begin
+	state start begin
+		when 20040.chat.c_locale(15181) begin -- "Purchase Land"
+			say_title(c_locale(15182)) -- "Land Agent"
+			-- "Greetings! I manage these lands available for purchase."
+			-- "We used to run auctions, but that's a thing of the past."
+			-- "Now we run a policy of first come, first served!"
+			-- "Guilds with guild territory have to pay a lease on the land, however."
+			-- "And only guild leaders can purchase a territory for their guild."
+			-- "Do you want to purchase this territory?"
+			say(c_locale(15183))
+
+			local s = select(c_locale(15184), c_locale(15185)) -- "Yes" / "No"
+			if s ~= 1 then
+				say_title(c_locale(15182)) -- "Land Agent"
+				-- "If you change your mind, come back."
+				-- "The territory belongs to the first person who purchases it."
+				say(c_locale(15186))
+				return
+			end
+
+			local land_id = building.get_land_id(pc.get_map_index(), pc.get_x() * 100, pc.get_y() * 100)
+			if land_id == 0 then
+				return
+			end
+
+			local price, owner, guild_level_limit = building.get_land_info(land_id)
+
+			say_title(c_locale(15182)) -- "Land Agent"
+			-- "Your guild must be level %d or higher to purchase this territory."
+			-- "The land costs %d Yang. Do you want to complete the purchase?"
+			say(c_locale(15187, guild_level_limit, price))
+			s = select(c_locale(15184), c_locale(15185)) -- "Yes" / "No"
+			if s ~= 1 then
+				return
+			end
+
+			if not pc.is_guild_master() then
+				say_title(c_locale(15182)) -- "Land Agent"
+				-- "As already mentioned, not just anyone can purchase territory."
+				-- "I hope you understand."
+				say(c_locale(15188))
+				return
+			end
+
+			if guild.level(pc.get_guild()) < guild_level_limit then
+				say_title(c_locale(15182)) -- "Land Agent"
+				-- "It appears your guild doesn't meet the level requirements."
+				-- "Come back to me once they've been met."
+				say(c_locale(15189))
+				return
+			end
+
+			if pc.get_gold() < price then
+				say_title(c_locale(15182)) -- "Land Agent"
+				-- "I'm just the Land Agent, I can't simply lower the price."
+				-- "We can talk again when your finances are looking healthier."
+				say(c_locale(15190))
+				return
+			end
+
+			if building.has_land(pc.get_guild()) then
+				say_title(c_locale(15182)) -- "Land Agent"
+				-- "A guild that already owns land cannot buy another piece of ground."
+				say(c_locale(15191))
+				return
+			end
+
+			if owner ~= 0 then
+				say_title(c_locale(15182)) -- "Land Agent"
+				-- "This piece of land has already been sold to another guild. Too bad."
+				say(c_locale(15192))
+				return
+			end
+
+			pc.change_gold(-price)
+			building.set_land_owner(land_id, pc.get_guild())
+		end
+	end
+end

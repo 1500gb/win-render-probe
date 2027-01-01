@@ -1,0 +1,6 @@
+local server_timer_arg = get_server_timer_arg ( ) 
+if d . select ( server_timer_arg ) then 
+d . notice ( c_locale ( 8216 , 45 ) ) 
+d . notice ( c_locale ( 8217 ) ) 
+server_timer ( "snow_dungeon_30m_left_timer" , 15 * 60 , server_timer_arg ) 
+end 

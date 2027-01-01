@@ -1,0 +1,18 @@
+{
+	"root_path": "source",
+	"quest_file_extension": [".quest"],
+	"object_path": "object",
+	"quest_list_file": "quest_list",
+	"pre_qc_path": "pre_qc",
+
+	"windows_compilers": ["qc.exe", "qc_d.exe"],
+	"unix_compilers": ["./qc", "./qc_d"],
+
+	"update_quest_functions": true,
+
+	"quest_functions": {
+		"path": "functions",
+		"lua_files": ["questlib.lua", "lualib.lua"],
+		"file": "quest_functions"
+	}
+}

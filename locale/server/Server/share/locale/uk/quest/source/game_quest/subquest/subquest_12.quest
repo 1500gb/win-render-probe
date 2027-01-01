@@ -1,0 +1,130 @@
+-- Quest : Kill Mi-Jung from the White Oath
+-- Reward : 122000 Exp, 20000 Yang, Silver Bracelet (14040)
+quest subquest_12 begin
+	state start begin
+		when login or levelup with pc.get_level() >= 20 and pc.get_level() <= 25 begin
+			set_state("information")
+		end
+	end
+
+	state information begin
+		when letter begin
+			local vnum = 0
+
+			if pc.get_empire() == 1 then
+				vnum = 11000
+			elseif pc.get_empire() == 2 then
+				vnum = 11002
+			elseif pc.get_empire() == 3 then
+				vnum = 11004
+			end
+
+			local v = find_npc_by_vnum(vnum)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8652))
+			end
+			send_letter(c_locale(8664))
+		end
+
+		when info or button begin
+			say_title(c_locale(8665))
+			say(c_locale(8666))
+			say(c_locale(8667))
+		end
+
+		when __TARGET__.target.click or 11000.chat.c_locale(8652) or 11002.chat.c_locale(8652) or 11004.chat.c_locale(8652) with pc.get_level() >= 20 begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(1294))
+			say(c_locale(8663))
+			wait()
+
+			say_title(c_locale(1294))
+			say(c_locale(8668))
+
+			local s = select(c_locale(8669), c_locale(8670))
+			if 2 == s then
+				say_title(c_locale(1294))
+				say(c_locale(8671))
+				local a = select(c_locale(2625), c_locale(2600))
+				if 2 == a then
+					say_title(c_locale(1294))
+					say(c_locale(8672))
+					return
+				end
+				say_title(c_locale(1294))
+				say(c_locale(8673))
+
+				set_state("__GIVEUP__")
+				return
+			end
+
+			set_state("hunt_mijung")
+		end
+	end
+
+	state hunt_mijung begin
+		when letter begin
+			send_letter(c_locale(8653))
+		end
+
+		when info or button begin
+			say_title(c_locale(8653))
+			say(c_locale(8656))
+		end
+
+		when 391.kill begin
+			set_state("hunt_reward")
+		end
+	end
+
+	state hunt_reward begin
+		when letter begin
+			local vnum = 0
+
+			if pc.get_empire() == 1 then
+				vnum = 11000
+			elseif pc.get_empire() == 2 then
+				vnum = 11002
+			elseif pc.get_empire() == 3 then
+				vnum = 11004
+			end
+
+			local v=find_npc_by_vnum(vnum)
+			if v ~= 0 then
+				target.vid("__TARGET__",v, c_locale(8654))
+			end
+			send_letter(c_locale(8652))
+		end
+
+		when info or button begin
+			say_title(c_locale(8658))
+			say(c_locale(8659))
+		end
+
+		when __TARGET__.target.click or 11000.chat.c_locale(8660) or 11002.chat.c_locale(8660) or 11004.chat.c_locale(8660) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(1294))
+			say(c_locale(8661))
+
+			pc.give_item2(14040, 1)
+			pc.give_exp2(122000)
+			pc.change_money(20000)
+
+			say_title(c_locale(265))
+			say_reward(c_locale(8662))
+
+			clear_letter()
+			set_state("__COMPLETE__")
+		end
+	end
+
+	state __GIVEUP__ begin
+	end
+
+	state __COMPLETE__ begin
+	end
+end
+
+

@@ -1,0 +1,160 @@
+-- Quest : How is Deokbae?
+-- Reward : 4000 Exp, 3000 Yang
+quest subquest_4 begin
+	state start begin
+		when login or levelup with pc.get_level() >= 9 and pc.get_level() <= 14 begin
+			set_state("information")
+		end
+	end
+
+	state information begin
+		when letter begin
+			local v = find_npc_by_vnum(20016)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8367))
+			end
+			send_letter(c_locale(8390))
+		end
+
+		when button or info begin
+			say_title(c_locale(8391))
+			say(c_locale(8392))
+			say(c_locale(8393))
+		end
+
+		when __TARGET__.target.click or 20016.chat.c_locale(8367) with pc.get_level() >= 9 begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(97))
+			say(c_locale(8378))
+			wait()
+
+			say_title(c_locale(97))
+			say(c_locale(8389))
+			say_item_vnum(30131)
+			wait()
+
+			say_title(c_locale(97))
+			say(c_locale(8394))
+
+			local s = select(c_locale(8395), c_locale(8396))
+			if 2 == s then
+				say(c_locale(8397))
+				local a = select(c_locale(2625), c_locale(2600))
+				if 2 == a then
+					say_title(c_locale(97))
+					say(c_locale(8398))
+					return
+				end
+				say_title(c_locale(97))
+				say(c_locale(8399))
+
+				clear_letter()
+				set_state("__GIVEUP__")
+				return
+			end
+
+			say_title(c_locale(97))
+			say(c_locale(8368))
+			say_item_vnum(30131)
+
+			pc.give_item2(30131, 1)
+
+			set_state("deliver_letter")
+		end
+	end
+
+	state deliver_letter begin
+		when letter begin
+			local v = find_npc_by_vnum(20015)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8371))
+			end
+			send_letter(c_locale(8370))
+		end
+
+		when info or button begin
+			say_title(c_locale(114))
+			say_reward(c_locale(8369))
+		end
+
+		when __TARGET__.target.click or 20015.chat.c_locale(8372) begin
+			if pc.count_item(30131) >= 1 then
+				target.delete("__TARGET__")
+
+				say_title(c_locale(8373))
+				say(c_locale(8374))
+				wait()
+
+				say_title(c_locale(8373))
+				say(c_locale(8375))
+
+				pc.remove_item(30131, 1)
+
+				set_state("return_to")
+			else
+				say_title(c_locale(8373))
+				say(c_locale(8376))
+				local s = select(c_locale(8377), c_locale(8379))
+				if 2 == s then
+					say(c_locale(8380))
+					local a = select(c_locale(2625), c_locale(2600))
+					if 2 == a then
+						say_title(c_locale(6671))
+						say(c_locale(8381))
+						return
+					end
+					say_title(c_locale(6671))
+					say(c_locale(8382))
+
+					clear_letter()
+					set_state("__GIVEUP__")
+					return
+				end
+				say_title(c_locale(6671))
+				say(c_locale(8383))
+
+				set_state("information")
+			end
+		end
+	end
+
+	state return_to begin
+		when letter begin
+			local v = find_npc_by_vnum(20016)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8385))
+			end
+			send_letter(c_locale(8385))
+		end
+
+		when info or button begin
+			say_title(c_locale(99))
+			say_reward(c_locale(8384))
+		end
+
+		when 20016.chat.c_locale(8386) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(97))
+			say(c_locale(8387))
+
+			pc.give_exp2(4000)
+			pc.change_money(3000)
+
+			set_quest_state("levelup", "run")
+
+			say_title(c_locale(265))
+			say_reward(c_locale(8388))
+
+			clear_letter()
+			set_state("__COMPLETE__")
+		end
+	end
+
+	state __GIVEUP__ begin
+	end
+
+	state __COMPLETE__ begin
+	end
+end

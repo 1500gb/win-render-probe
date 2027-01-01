@@ -1,0 +1,54 @@
+local server_timer_arg = get_server_timer_arg ( ) 
+if d . select ( server_timer_arg ) then 
+if d . getf ( "jumping" ) == 1 then 
+return 
+end 
+local level = d . getf ( "level" ) 
+local monster_count = d . count_monster ( ) 
+if level == 1 and monster_count <= 0 then 
+d . setf ( "level" , 2 ) 
+d . setf ( "jumping" , 1 ) 
+d . notice ( c_locale ( 8185 ) ) 
+server_timer ( "snow_dungeon_jump_timer" , 5 , server_timer_arg ) 
+elseif level == 3 and monster_count <= 0 then 
+d . setf ( "level" , 4 ) 
+d . setf ( "jumping" , 1 ) 
+d . notice ( c_locale ( 8186 ) ) 
+server_timer ( "snow_dungeon_jump_timer" , 5 , server_timer_arg ) 
+elseif level == 4 and monster_count <= 0 then 
+if d . getf ( "boss_spawn" ) == 1 then 
+d . setf ( "level" , 5 ) 
+d . setf ( "jumping" , 1 ) 
+d . notice ( c_locale ( 8187 ) ) 
+server_timer ( "snow_dungeon_jump_timer" , 5 , server_timer_arg ) 
+else 
+d . setf ( "boss_spawn" , 1 ) 
+d . regen_file ( "data/dungeon/snow_dungeon/" .. "sd_4.txt" ) 
+local spawn_pos = { { 160 , 490 } , { 215 , 440 } , { 140 , 425 } } 
+local r = number ( 1 , table . getn ( spawn_pos ) ) 
+d . spawn_mob ( 6151 , spawn_pos [ r ] [ 1 ] , spawn_pos [ r ] [ 2 ] ) 
+end 
+elseif level == 6 and monster_count <= 0 then 
+if d . getf ( "stone_spawn" ) == 0 then 
+d . setf ( "stone_spawn" , 1 ) 
+d . notice ( c_locale ( 8188 ) ) 
+d . spawn_mob ( 8058 , 747 , 494 ) 
+end 
+elseif level == 7 then 
+for i = 1 , 3 begin 
+if not d . is_unique_dead ( "boss_" .. i ) then 
+if d . unique_get_hp_perc ( "boss_" .. i ) < 50 then 
+d . purge_unique ( "boss_" .. i ) 
+d . notice ( c_locale ( 8204 ) ) 
+end 
+end 
+end 
+if d . is_unique_dead ( "boss_4" ) then 
+snow_dungeon . clear_level ( ) 
+d . setf ( "level" , 8 ) 
+d . setf ( "jumping" , 1 ) 
+d . notice ( c_locale ( 8205 ) ) 
+server_timer ( "snow_dungeon_jump_timer" , 5 , d . get_map_index ( ) ) 
+end 
+end 
+end 

@@ -1,0 +1,5 @@
+say_title ( c_locale ( 14327 ) ) 
+say ( c_locale ( 14328 ) ) 
+if select ( c_locale ( 14324 ) , c_locale ( 14325 ) ) == 1 then 
+pc . warp ( 11024 * 100 , 5068 * 100 , 373 ) 
+end 

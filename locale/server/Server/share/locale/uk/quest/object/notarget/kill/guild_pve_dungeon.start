@@ -1,0 +1,43 @@
+if pc . in_dungeon ( ) and guild_pve_dungeon . in_dungeon ( pc . get_map_index ( ) ) then local level = d . getf ( "level" ) 
+local guild_pve = locale . guild_pve [ level ] 
+if not guild_pve then 
+return 
+end 
+local room = d . getf ( "room" ) 
+if room == 1 then 
+if d . count_monster ( ) > guild_pve . regen . on_remaining_monsters then 
+return 
+end 
+local regen_step = d . getf ( "regen_step" ) + 1 
+if regen_step <= guild_pve . regen . steps then 
+local regen_file = guild_pve_dungeon . get_random_regen ( level ) 
+d . setf ( "regen_step" , regen_step ) 
+d . clear_regen ( ) 
+if regen_file then 
+d . regen_file ( regen_file ) 
+end 
+if regen_step == guild_pve . regen . steps then 
+server_timer ( "guild_pve_dungeon_clear_timer" , 3 , d . get_map_index ( ) ) 
+end 
+end 
+elseif room == 2 then 
+if d . count_monster ( ) <= guild_pve . boss_regen . on_remaining_monsters then 
+local regen_file = guild_pve_dungeon . get_random_boss_regen ( level ) 
+d . clear_regen ( ) 
+if regen_file then 
+d . regen_file ( regen_file ) 
+end 
+end 
+if npc . get_race ( ) == guild_pve . boss then 
+d . setf ( "dragon_dead" , 1 ) 
+d . guild_chat ( c_locale_string ( 1497 ) ) 
+d . guild_chat ( c_locale_string ( 1498 , guild_pve . guild_exp ) ) 
+guild . give_exp ( guild_pve . guild_exp ) 
+d . set_point_to_near_members ( POINT_MEDAL_OF_HONOR , guild_pve . mh ) 
+d . clear_regen ( ) 
+d . purge_area ( 32300 , 1.1596e+06 , 42000 , 1.1662e+06 ) 
+d . spawn_mob ( 6515 , 371 , 108 ) 
+d . destroy_when_empty ( true ) 
+end 
+end 
+ return end 

@@ -1,0 +1,24 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8609 ) ) 
+say_item_vnum ( 30017 ) 
+wait ( ) 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8620 ) ) 
+local s = select ( c_locale ( 8624 ) , c_locale ( 8440 ) ) 
+if 2 == s then 
+say ( c_locale ( 8625 ) ) 
+local a = select ( c_locale ( 2625 ) , c_locale ( 2600 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8626 ) ) 
+return 
+end 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8627 ) ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8628 ) ) 
+set_state ( "go_to_blacksmith" ) 

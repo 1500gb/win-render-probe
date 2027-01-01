@@ -1,0 +1,3 @@
+target . delete ( "__TARGET3__" ) 
+say_title ( c_locale ( 8287 ) ) 
+say ( c_locale ( 8487 ) ) 

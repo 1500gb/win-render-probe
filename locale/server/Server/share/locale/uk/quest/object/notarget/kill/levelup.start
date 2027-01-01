@@ -1,0 +1,19 @@
+local sel = pc . getqf ( "select" ) 
+if sel == 0 then sel = 1 end 
+local lev = pc . getqf ( "current" ) 
+local mob_race = npc . get_race ( ) 
+if lev ~= 0 and mob_race == ( special . levelup_quest [ lev ] [ sel * 2 - 1 ] ) and pc . getqf ( "buttonstate" ) == 1 then 
+local remain = pc . getqf ( "remain" ) - 1 
+if remain <= 0 then 
+pc . setqf ( "buttonstate" , 3 ) 
+pc . setqf ( "remain" , 0 ) 
+syschat ( c_locale ( 2304 , lev ) ) 
+send_letter ( c_locale ( 2362 , lev ) ) 
+q . set_clock ( "" , 0 ) 
+q . set_counter ( "" , 0 ) 
+else 
+pc . setqf ( "remain" , remain ) 
+q . set_counter ( c_locale ( 2358 ) , remain ) 
+syschat ( c_locale ( 2303 , lev , c_mob_name ( mob_race ) , special . levelup_quest [ lev ] [ 2 ] - remain , remain ) ) 
+end 
+end 

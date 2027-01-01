@@ -1,0 +1,8 @@
+local b1 , b2 , b3 , b4 = crack_daily_boss . get_completed ( ) 
+local count = pc . getqf ( "count" ) 
+say_title ( c_locale ( 11282 ) ) 
+say ( "" ) 
+say ( c_locale ( 11320 ) ) 
+say ( c_locale ( 11325 , b1 , b2 , b3 , b4 ) ) 
+say ( "" ) 
+say_reward ( c_locale ( 11375 , count , 10 ) ) 

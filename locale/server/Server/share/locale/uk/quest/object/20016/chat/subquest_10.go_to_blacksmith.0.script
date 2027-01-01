@@ -1,0 +1,4 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8601 ) ) 
+set_state ( "ask_to_weaponshop" ) 

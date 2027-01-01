@@ -1,0 +1,22 @@
+local server_timer_arg = get_server_timer_arg ( ) 
+if not d . select ( server_timer_arg ) then 
+return 
+end 
+local dead_step = d . getf ( "dead_step" ) 
+if dead_step == 0 then 
+d . syschat ( c_locale_string ( 1500 , 30 ) ) 
+d . setf ( "dead_step" , 1 ) 
+server_timer ( "guild_pve_dungeon_dead_timer" , 1200 , server_timer_arg ) 
+elseif dead_step == 1 then 
+d . syschat ( c_locale_string ( 1500 , 10 ) ) 
+d . setf ( "dead_step" , 2 ) 
+server_timer ( "guild_pve_dungeon_dead_timer" , 600 , server_timer_arg ) 
+else 
+d . guild_chat ( c_locale_string ( 1501 ) ) 
+d . clear_regen ( ) 
+d . purge ( ) 
+local guild_pve_exit = locale . guild_pve_exit [ d . getf ( "empire" ) ] 
+d . set_warp_location ( guild_pve_exit . map_index , guild_pve_exit . x / 100 , guild_pve_exit . y / 100 ) 
+d . exit_all ( ) 
+d . destroy ( server_timer_arg ) 
+end 

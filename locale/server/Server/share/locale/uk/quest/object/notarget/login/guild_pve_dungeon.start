@@ -1,0 +1,17 @@
+local map_index = pc . get_map_index ( ) 
+local should_warp = false 
+if pc . in_dungeon ( ) and guild_pve_dungeon . in_dungeon ( map_index ) then 
+if d . getf ( "room" ) ~= 0 then 
+local exit_time = pc . getf ( "guild_pve_dungeon" , "exit_time" ) 
+if exit_time > 0 and ( get_global_time ( ) - exit_time ) > 180 then 
+should_warp = true 
+end 
+end 
+pc . setf ( "guild_pve_dungeon" , "exit_time" , 0 ) 
+elseif map_index == 372 then 
+should_warp = true 
+end 
+if should_warp then 
+local guild_pve_exit = locale . guild_pve_exit [ pc . get_empire ( ) ] 
+pc . warp ( guild_pve_exit . x , guild_pve_exit . y , guild_pve_exit . map_index ) 
+end 

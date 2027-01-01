@@ -1,0 +1,182 @@
+-- Quest : Find the Hairpin
+-- Reward : 60000 Exp, 10000 Yang, Riding Permit (50083)
+quest subquest_10 begin
+	state start begin
+		when login or levelup with pc.get_level() >= 18 and pc.get_level() <= 23 begin
+			set_state("information")
+		end
+	end
+
+	state information begin
+		when letter begin
+			local v = find_npc_by_vnum(9003)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8598))
+			end
+			send_letter(c_locale(8598))
+		end
+
+		when info or button begin
+			say_title(c_locale(8623))
+			say(c_locale(8621))
+			say(c_locale(8622))
+		end
+
+		when __TARGET__.target.click or 9003.chat.c_locale(8598) with pc.get_level() >= 18 begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(1282))
+			say(c_locale(8609))
+			say_item_vnum(30017)
+			wait()
+
+			say_title(c_locale(1282))
+			say(c_locale(8620))
+			local s = select(c_locale(8624), c_locale(8440))
+			if 2 == s then
+				say(c_locale(8625))
+				local a = select(c_locale(2625), c_locale(2600))
+				if 2 == a then
+					say_title(c_locale(1282))
+					say(c_locale(8626))
+					return
+				end
+				say_title(c_locale(1282))
+				say(c_locale(8627))
+
+				set_state("__GIVEUP__")
+				return
+			end
+			say_title(c_locale(1282))
+			say(c_locale(8628))
+
+			set_state("go_to_blacksmith")
+		end
+	end
+
+	state go_to_blacksmith begin
+		when letter begin
+			local v = find_npc_by_vnum(20016)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8629))
+			end
+			send_letter(c_locale(8598))
+		end
+
+		when info or button begin
+			say_title(c_locale(8629))
+			say_reward(c_locale(8599))
+			say_item_vnum(30017)
+		end
+
+		when __TARGET__.target.click or 20016.chat.c_locale(8600) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(97))
+			say(c_locale(8601))
+
+			set_state("ask_to_weaponshop")
+		end
+	end
+
+	state ask_to_weaponshop begin
+		when letter begin
+			local v = find_npc_by_vnum(9001)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8619))
+			end
+			send_letter(c_locale(8602))
+		end
+
+		when info or button begin
+			say_title(c_locale(8619))
+			say(c_locale(8603))
+			say_item_vnum("30017")
+		end
+
+		when __TARGET__.target.click or 9001.chat.c_locale(8602) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(8540))
+			say(c_locale(8604))
+
+			set_state("hunt_for_shoes")
+		end
+	end
+
+	state hunt_for_shoes begin
+		when letter begin
+			send_letter(c_locale(8602))
+		end
+
+		when info or button begin
+			say_title(c_locale(8602))
+			say(c_locale(8605))
+			say_item_vnum(30017)
+		end
+
+		when 302.kill begin
+			local s = number(1, 100)
+			if s <= 5 and pc.count_item(30017) == 0 then
+				pc.give_item2(30017, 1)
+
+				local v = find_npc_by_vnum(9003)
+				if v ~= 0 then
+					target.vid("__TARGET__", v, c_locale(8607))
+				end
+				send_letter(c_locale(8606))
+			end
+		end
+
+		when __TARGET__target.click or 9003.chat.c_locale(8608) begin
+			target.delete("__TARGET__")
+
+			if pc.count_item(30017) >= 1 then
+				say_title(c_locale(1282))
+				say(c_locale(8610))
+				wait()
+
+				say_title(c_locale(265))
+				say_reward(c_locale(8611))
+
+				pc.remove_item(30017, 1)
+				pc.give_exp2(60000)
+				pc.change_money(10000)
+				pc.give_item2(50083, 1)
+
+				clear_letter()
+				set_state("__COMPLETE__")
+			else
+				say_title(c_locale(1282))
+				say(c_locale(8612))
+				say_item_vnum(30017)
+
+				local s = select(c_locale(2669), c_locale(8613))
+				if 2 == s then
+					say(c_locale(8614))
+					local a = select(c_locale(2625), c_locale(2600))
+					if 2 == a then
+						say_title(c_locale(1282))
+						say(c_locale(8615))
+
+						set_state("information")
+						return
+					end
+					say_title(c_locale(1282))
+					say(c_locale(8616))
+
+					set_state("__GIVEUP__")
+					return
+				end
+				say_title(c_locale(1282))
+				say(c_locale(8617))
+			end
+		end
+	end
+
+	state __GIVEUP__ begin
+	end
+
+	state __COMPLETE__ begin
+	end
+end

@@ -1,0 +1,3 @@
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8499 ) ) 
+set_state ( "resource_complete" ) 

@@ -1,0 +1,20 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8447 ) ) 
+local s = select ( c_locale ( 8448 ) , c_locale ( 8449 ) ) 
+if 2 == s then 
+say ( c_locale ( 8450 ) ) 
+local a = select ( c_locale ( 2625 ) , c_locale ( 8429 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8451 ) ) 
+return 
+end 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8452 ) ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8454 ) ) 
+set_state ( "to_get_material" ) 

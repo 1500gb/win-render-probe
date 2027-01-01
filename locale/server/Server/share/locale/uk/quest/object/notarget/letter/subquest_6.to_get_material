@@ -1,0 +1,19 @@
+if pc . getqf ( "leather_done" ) ~= 1 then 
+local v = find_npc_by_vnum ( 20008 ) 
+if v ~= 0 then 
+target . vid ( "__TARGET1__" , v , c_locale ( 8463 ) ) 
+end 
+end 
+if pc . getqf ( "ironore_done" ) ~= 1 then 
+local v = find_npc_by_vnum ( 20011 ) 
+if v ~= 0 then 
+target . vid ( "__TARGET2__" , v , c_locale ( 8464 ) ) 
+end 
+end 
+if pc . getqf ( "coal_done" ) ~= 1 then 
+local v = find_npc_by_vnum ( 20005 ) 
+if v ~= 0 then 
+target . vid ( "__TARGET3__" , v , c_locale ( 8465 ) ) 
+end 
+end 
+send_letter ( c_locale ( 8455 ) ) 

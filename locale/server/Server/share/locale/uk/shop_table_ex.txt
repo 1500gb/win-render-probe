@@ -1,0 +1,81 @@
+# ShopEX File Structure
+
+Group ShopNPC
+{
+	#--# NPC	Group
+	1	20502	YutnoriShop
+	2	20650	MedalKeeper
+	3	9013	IllusionsMerchant
+}
+
+Group YutnoriShop
+{
+	Vnum	20502
+	Name	NoName
+	Sort	Vnum
+	Group	Items
+	{
+		#--#	Vnum	Count	Price
+		1	30640	1	30000
+		2	30641	1	30000
+		3	30642	1	30000
+		4	30643	1	30000
+		5	30644	1	30000
+		6	30645	1	30000
+		7	30646	1	30000
+		8	30647	1	30000
+		9	30648	1	30000
+		10	30649	1	30000
+		11	30650	1	30000
+		12	30651	1	30000
+		13	30652	1	30000
+		14	30653	1	30000
+		15	30654	1	30000
+		16	30655	1	30000
+	}
+}
+
+Group MedalKeeper
+{
+	Vnum	20650
+	Name	NoName
+	CoinType	MedalOfHonor
+	Sort	None
+	Group Items
+	{
+		#--# Vnum	Count	Price	LimitLevel
+		1	56002	1	300	21
+		2	56003	1	300	21
+		3	56004	1	300	21
+		4	56005	1	300	21
+		5	56006	1	300	21
+		6	56007	1	300	21
+		7	56008	1	400	24
+		8	56009	1	1000	24
+		9	50926	200	40	21
+	}
+}
+
+Group IllusionsMerchant
+{
+	Vnum	9013
+	Name	NoName
+	Sort	Vnum
+	Group	Items
+	{
+		#--#	Vnum	Count	Price
+		1	27007	20	0
+		2	27007	200	0
+		3	27008	20	0
+		4	27008	200	0
+		5	31147	1	25000
+		6	31147	10	250000
+		7	31147	100	2300000
+		8	79501	1	0
+		9	79502	1	0
+		10	50263	1	0
+		11	50264	1	0
+		12	70063	1	0
+		13	70064	1	0
+	}
+}

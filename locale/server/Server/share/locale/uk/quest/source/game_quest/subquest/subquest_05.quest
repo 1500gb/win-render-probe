@@ -1,0 +1,147 @@
+-- Quest : A favour for Soon.
+-- Reward : 6000 Exp, 2000 Yang
+quest subquest_5 begin
+	state start begin
+		when login or levelup with pc.get_level() >= 10 and pc.get_level() <= 15 begin
+			set_state("information")
+		end
+	end
+
+	state information begin
+		when letter begin
+			local v = find_npc_by_vnum(20023)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8400))
+			end
+			send_letter(c_locale(8433))
+		end
+
+		when button or info begin
+			say_title(c_locale(8434))
+			say(c_locale(8435))
+		end
+
+		when __TARGET__.target.click or 20023.chat.c_locale(8411) with pc.get_level() >= 10 begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(8426))
+			say(c_locale(8436))
+			wait()
+
+			say_title(c_locale(8426))
+			say(c_locale(8437))
+			wait()
+
+			say_title(c_locale(8426))
+			say(c_locale(8438))
+			local s = select(c_locale(8439), c_locale(8440))
+			if 2 == s then
+				say(c_locale(8441))
+				local a = select(c_locale(2625), c_locale(2600))
+				if 2 == a then
+					say_title(c_locale(8426))
+					say(c_locale(8401))
+					return
+				end
+				say_title(c_locale(8426))
+				say(c_locale(8402))
+
+				clear_letter()
+				set_state("__GIVEUP__")
+				return
+			end
+			say_title(c_locale(8426))
+			say(c_locale(8403))
+
+			set_state("ask_to")
+		end
+	end
+
+	state ask_to begin
+		when letter begin
+			send_letter(c_locale(8404))
+		end
+
+		when info or button begin
+			say_title(c_locale(8404))
+			say_reward(c_locale(8405))
+		end
+
+		when __TARGET__.target.click or 20011.chat.c_locale(8406) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(5097))
+			say(c_locale(8407))
+			wait()
+
+			say_title(c_locale(5097))
+			say(c_locale(8408))
+
+			set_state("return_to")
+		end
+	end
+
+	state return_to begin
+		when letter begin
+			send_letter(c_locale(8409))
+		end
+
+		when info or button begin
+			say_title(c_locale(8410))
+			say_reward(c_locale(8412))
+		end
+
+		when __TARGET__.target.click or 20023.chat.c_locale(8406) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(8426))
+			say(c_locale(8413))
+
+			local s = select(c_locale(8414), c_locale(8415), c_locale(8416), c_locale(8417))
+			if s == 2 then
+				say_title(c_locale(8426))
+				say(c_locale(8418))
+
+				pc.give_exp2(6000)
+				pc.change_money(2000)
+
+				set_quest_state("levelup", "run")
+
+				say_title(c_locale(265))
+				say_reward(c_locale(8419))
+
+				clear_letter()
+				set_state("__COMPLETE__")
+			else
+				say_title(c_locale(8426))
+				say(c_locale(8420))
+				local s = select(c_locale(8421), c_locale(8422))
+				if 2 == s then
+					say(c_locale(8380))
+					local a = select(c_locale(2625), c_locale(2600))
+					if 2 == a then
+						say_title(c_locale(8426))
+						say(c_locale(8401))
+						return
+					end
+					say_title(c_locale(8426))
+					say(c_locale(8402))
+
+					clear_letter()
+					set_state("__GIVEUP__")
+					return
+				end
+				say_title(c_locale(8426))
+				say(c_locale(8425))
+
+				set_state("ask_to")
+			end
+		end
+	end
+
+	state __GIVEUP__ begin
+	end
+
+	state __COMPLETE__ begin
+	end
+end

@@ -1,0 +1,106 @@
+-- Quest : Find the Golden Axe
+-- Reward : 36000 Exp, 10000 Yang, Ornament (30031)
+quest subquest_9 begin
+	state start begin
+		when login or levelup with pc.get_level() >= 16 and pc.get_level() <= 21 begin
+			set_state("information")
+		end
+	end
+
+	state information begin
+		when letter begin
+			local v = find_npc_by_vnum(20016)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8587))
+			end
+			send_letter(c_locale(8586))
+		end
+
+		when button or info begin
+			say_title(c_locale(8587))
+			say(c_locale(8588))
+			say(c_locale(8589))
+		end
+
+		when __TARGET__.target.click or 20016.chat.c_locale(8590) with pc.get_level() >= 16 begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(97))
+			say(c_locale(8591))
+
+			local s = select(c_locale(1249), c_locale(1209))
+			if 2 == s then
+				say_title(c_locale(97))
+				say(c_locale(8592))
+				local a = select(c_locale(2625), c_locale(2600))
+				if 2 == a then
+					say_title(c_locale(8593))
+					say(c_locale(8594))
+					return
+				end
+				say_title(c_locale(97))
+				say(c_locale(8595))
+
+				set_state("__GIVEUP__")
+				return
+			end
+			say_title(c_locale(97))
+			say(c_locale(8596))
+
+			set_state("hunt_for_goldenaxe")
+		end
+	end
+
+	state hunt_for_goldenaxe begin
+		when letter begin
+			send_letter(c_locale(8597))
+		end
+
+		when info or button begin
+			say_title(c_locale(8597))
+			say(c_locale(8581))
+		end
+
+		when 301.kill begin
+			local s = number(1, 100)
+			if s <= 5 and pc.count_item(30102) == 0 then
+				pc.give_item2(30102, 1)
+
+				local v = find_npc_by_vnum(20016)
+				if v ~= 0 then
+					target.vid("__TARGET__", v, c_locale(8494))
+				end
+				send_letter(c_locale(8959))
+			end
+		end
+
+		when 20016.chat.c_locale(8583) begin
+			target.delete("__TARGET__")
+
+			if pc.count_item(30102) >= 1 then
+				say_title(c_locale(97))
+				say(c_locale(8584))
+
+				pc.remove_item(30102, 1)
+				pc.give_item2(30031, 1)
+				pc.give_exp2(36000)
+				pc.change_money(10000)
+
+				set_quest_state("levelup", "run")
+
+				say_title(c_locale(265))
+				say_reward(c_locale(8585))
+
+				clear_letter()
+				set_state("__COMPLETE__")
+				return
+			end
+		end
+	end
+
+	state __GIVEUP__ begin
+	end
+
+	state __COMPLETE__ begin
+	end
+end

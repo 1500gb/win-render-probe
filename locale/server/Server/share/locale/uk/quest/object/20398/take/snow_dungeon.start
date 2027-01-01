@@ -1,0 +1,44 @@
+if snow_dungeon . is_snowd ( pc . get_map_index ( ) ) and item . get_vnum ( ) == 30332 and d . getf ( "level" ) == 5 and d . getf ( "jumping" ) == 0 then local vid = npc . get_vid ( ) 
+local cube_kill = d . getf ( "cube_kill" ) 
+local cube_idx = 5 
+if vid == d . get_unique_vid ( "cube_1" ) then 
+cube_idx = 1 
+elseif vid == d . get_unique_vid ( "cube_2" ) then 
+cube_idx = 2 
+elseif vid == d . get_unique_vid ( "cube_3" ) then 
+cube_idx = 3 
+elseif vid == d . get_unique_vid ( "cube_4" ) then 
+cube_idx = 4 
+end 
+item . remove ( ) 
+if cube_kill ~= cube_idx then 
+say ( c_locale ( 8198 ) ) 
+if is_test_server ( ) then 
+say ( cube_idx ) 
+end 
+return 
+end 
+if cube_idx < 5 then 
+npc . purge ( ) 
+if vid == d . get_unique_vid ( "cube_1" ) then 
+say ( c_locale ( 8196 ) ) 
+elseif vid == d . get_unique_vid ( "cube_2" ) then 
+say ( c_locale ( 8197 ) ) 
+elseif vid == d . get_unique_vid ( "cube_3" ) then 
+say ( c_locale ( 8199 ) ) 
+elseif vid == d . get_unique_vid ( "cube_4" ) then 
+say ( c_locale ( 8200 ) ) 
+end 
+d . setf ( "cube_kill" , cube_idx + 1 ) 
+if d . count_monster ( ) < 100 then 
+d . regen_file ( "data/dungeon/snow_dungeon/" .. "sd_5.txt" ) 
+end 
+return 
+end 
+snow_dungeon . clear_level ( ) 
+npc . purge ( ) 
+d . setf ( "level" , 6 ) 
+d . setf ( "jumping" , 1 ) 
+d . notice ( c_locale ( 8170 ) ) 
+server_timer ( "snow_dungeon_jump_timer" , 5 , d . get_map_index ( ) ) 
+ return end 

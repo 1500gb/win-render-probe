@@ -1,0 +1,34 @@
+local guild_pve_exit = locale . guild_pve_exit [ pc . get_empire ( ) ] 
+if guild_pve_exit . map_index ~= pc . get_map_index ( ) then 
+say ( c_locale ( 11866 ) ) 
+return 
+end 
+if pc . get_level ( ) < 70 then 
+say ( c_locale ( 12623 ) ) 
+return 
+end 
+local dungeon_index = guild . get_event_flag ( "guild_pve_dungeon_index" ) 
+if not d . find ( dungeon_index ) or d . getf_from_map_index ( "portal_open" , dungeon_index ) ~= 1 then 
+say ( c_locale ( 11862 ) ) 
+return 
+end 
+if guild . get_event_flag ( "guild_pve_channel" ) ~= get_channel_id ( ) then 
+say ( c_locale ( 11863 ) ) 
+return 
+end 
+local level = d . getf_from_map_index ( "level" , dungeon_index ) 
+local guild_pve = locale . guild_pve [ level ] 
+say ( guild_pve . name ) 
+say ( c_locale ( 11854 ) ) 
+if select ( c_locale ( 11852 ) , c_locale ( 11853 ) ) == 2 then 
+return 
+end 
+if pc . is_mount ( ) then 
+say ( c_locale ( 11865 ) ) 
+return 
+end 
+if d . getf_from_map_index ( "room" , dungeon_index ) ~= 0 then 
+say ( c_locale ( 11861 ) ) 
+return 
+end 
+pc . warp ( 0 , 1.152e+06 , dungeon_index ) 

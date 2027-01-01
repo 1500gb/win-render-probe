@@ -1,0 +1,3 @@
+say_title ( c_locale ( 8642 ) ) 
+say ( c_locale ( 8643 ) ) 
+say ( c_locale ( 8644 ) ) 

@@ -1,0 +1,16 @@
+snow_dungeon={["start"]=0,is_snowd= function (idx)return idx >= 352 * 10000 and idx < ( 352 + 1 ) * 10000 
+end ,clear_level= function ()d . clear_regen ( ) 
+d . purge_area ( 520000 , 155000 , 612000 , 228600 ) 
+end ,clear_timer= function (idx)clear_server_timer ( "snow_dungeon_0m_left_timer" , idx ) 
+clear_server_timer ( "snow_dungeon_1m_left_timer" , idx ) 
+clear_server_timer ( "snow_dungeon_5m_left_timer" , idx ) 
+clear_server_timer ( "snow_dungeon_15m_left_timer" , idx ) 
+clear_server_timer ( "snow_dungeon_30m_left_timer" , idx ) 
+clear_server_timer ( "snow_dungeon_45m_left_timer" , idx ) 
+clear_server_timer ( "snow_dungeon_end_timer" , idx ) 
+clear_server_timer ( "snow_dungeon_check_timer" , idx ) 
+clear_server_timer ( "snow_dungeon_jump_timer" , idx ) 
+end ,get_floor_pos= function (level)local floor_pos = { { 5291 , 1814 } , { 5540 , 1797 } , { 5882 , 1800 } , { 5293 , 2071 } , { 5540 , 2074 } , { 5866 , 2076 } , { 5423 , 2244 } , { 5689 , 2237 } , { 5969 , 2229 } , { 6047 , 1924 } } 
+level = math . min ( math . max ( 1 , level ) , table . getn ( floor_pos ) ) 
+return floor_pos [ level ] 
+end }

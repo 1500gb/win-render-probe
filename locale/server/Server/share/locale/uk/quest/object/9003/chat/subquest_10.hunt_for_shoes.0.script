@@ -1,0 +1,35 @@
+target . delete ( "__TARGET__" ) 
+if pc . count_item ( 30017 ) >= 1 then 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8610 ) ) 
+wait ( ) 
+say_title ( c_locale ( 265 ) ) 
+say_reward ( c_locale ( 8611 ) ) 
+pc . remove_item ( 30017 , 1 ) 
+pc . give_exp2 ( 60000 ) 
+pc . change_money ( 10000 ) 
+pc . give_item2 ( 50083 , 1 ) 
+clear_letter ( ) 
+set_state ( "__COMPLETE__" ) 
+else 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8612 ) ) 
+say_item_vnum ( 30017 ) 
+local s = select ( c_locale ( 2669 ) , c_locale ( 8613 ) ) 
+if 2 == s then 
+say ( c_locale ( 8614 ) ) 
+local a = select ( c_locale ( 2625 ) , c_locale ( 2600 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8615 ) ) 
+set_state ( "information" ) 
+return 
+end 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8616 ) ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+say_title ( c_locale ( 1282 ) ) 
+say ( c_locale ( 8617 ) ) 
+end 

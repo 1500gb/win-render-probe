@@ -1,0 +1,10 @@
+local lev = pc . getqf ( "current" ) 
+if lev == 0 then 
+lev = pc . get_level ( ) 
+if lev < 2 or lev > 119 then return end 
+pc . setqf ( "buttonstate" , 2 ) 
+pc . setqf ( "current" , lev ) 
+pc . setqf ( "select" , 1 ) 
+pc . setqf ( "remain" , special . levelup_quest [ lev ] [ 2 ] ) 
+send_letter ( c_locale ( 2337 , lev ) ) 
+end 

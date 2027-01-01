@@ -1,0 +1,23 @@
+local gold 
+local first = true 
+repeat 
+if first then 
+say ( c_locale ( 1609 , number_to_money_string ( guild . get_gold ( ) ) ) ) 
+first = false 
+end 
+say ( c_locale ( 1604 ) ) 
+gold = tonumber ( input_add_cancel ( ) ) 
+if gold == nil then 
+say ( c_locale ( 1610 ) ) 
+elseif gold == 0 then 
+return 
+elseif guild . get_gold ( ) < gold then 
+say ( c_locale ( 1607 ) ) 
+gold = nil 
+end 
+until gold ~= nil and gold > 0 and guild . get_gold ( ) >= gold 
+say ( c_locale ( 1608 , number_to_money_string ( gold ) ) ) 
+local s = select ( c_locale ( 1612 ) , c_locale ( 1611 ) ) 
+if s == 1 then 
+guild . bank_withdraw ( gold , true ) 
+end 

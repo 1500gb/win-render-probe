@@ -1,0 +1,8 @@
+local server_timer_arg = get_server_timer_arg ( ) 
+if not d . select ( server_timer_arg ) then 
+return 
+end 
+local guild_pve_exit = locale . guild_pve_exit [ d . getf ( "empire" ) ] 
+d . set_warp_location ( guild_pve_exit . map_index , guild_pve_exit . x / 100 , guild_pve_exit . y / 100 ) 
+d . exit_all ( ) 
+d . destroy ( server_timer_arg ) 

@@ -1,0 +1,40 @@
+define PORTAL 6547 -- 포탈(신비)
+define MYSTERIOUS_ECHO 20858 -- 약화된 신비제단
+define MYSTERIOUS_TICKET_GROUP 10036
+
+quest eastplain_mystery_dungeon begin
+	state start begin
+		when PORTAL.click begin
+			say_title(c_locale(14327)) -- "Portal"
+			say(c_locale(14328)) -- "Do you want to leave?"
+			if select(c_locale(14324), c_locale(14325)) == 1 then -- "Yes" / "No"
+				pc.warp(11024 * 100, 5068 * 100, 373)
+			end
+		end
+
+		-- "Enter the Mysterious Echo"
+		when MYSTERIOUS_ECHO.chat.c_locale(14321) with pc.get_conqueror_level() >= 1 begin
+			say_title(c_locale(14322)) -- "Mysterious Echo"
+			-- "I've discovered a faint echo in the Nam Gwang Chasm which reminds me of the far-flung Mysterious Dungeon."
+			-- "I wanted to check it out, but the magic inside was too strong."
+			-- "Could you investigate the Mysterious Echo for me?"
+			-- "You'll need a Mysterious Ticket to enter."
+			say(c_locale(14323))
+			if select(c_locale(14324), c_locale(14325)) == 1 then -- "Yes" / "No"
+				if not pc.has_item_from_special_item_group(MYSTERIOUS_TICKET_GROUP) then
+					say_title(c_locale(14322)) -- "Mysterious Echo"
+					-- "Oh, you don't have the Mysterious Ticket you need to enter."
+					-- "I'm afraid I cannot let you through."
+					say(c_locale(14326))
+					return
+				end
+
+				if pc.remove_item_from_special_item_group(MYSTERIOUS_TICKET_GROUP) then
+					pc.warp(8154 * 100, 13183 * 100, 415)
+				else
+					char_log(pc.get_player_id(), "TICKET_REMOVE", "FAIL_REMOVE_TICKET")
+				end
+			end
+		end
+	end
+end

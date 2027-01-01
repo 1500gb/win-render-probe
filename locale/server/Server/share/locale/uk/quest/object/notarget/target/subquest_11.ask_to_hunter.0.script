@@ -1,0 +1,4 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 5149 ) ) 
+say ( c_locale ( 8635 ) ) 
+set_state ( "back_to" ) 

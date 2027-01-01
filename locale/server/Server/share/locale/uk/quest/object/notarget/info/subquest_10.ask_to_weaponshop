@@ -1,0 +1,3 @@
+say_title ( c_locale ( 8619 ) ) 
+say ( c_locale ( 8603 ) ) 
+say_item_vnum ( "30017" ) 

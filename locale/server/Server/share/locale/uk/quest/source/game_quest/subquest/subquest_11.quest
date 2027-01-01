@@ -1,0 +1,141 @@
+-- Quest : Find the Hairpin
+-- Reward : 122000 Exp, 5000 Yang
+quest subquest_11 begin
+	state start begin
+		when login or levelup with pc.get_level() >= 19 and pc.get_level() <= 24 begin
+			set_state("information")
+		end
+	end
+
+	state information begin
+		when letter begin
+			local v = find_npc_by_vnum(20006)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8632))
+			end
+			send_letter(c_locale(8640))
+		end
+
+		when info or button begin
+			say_title(c_locale(8642))
+			say(c_locale(8643))
+			say(c_locale(8644))
+		end
+
+		when __TARGET__.target.click or 20006.chat.c_locale(8641) with pc.get_level() >= 19 begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(1219))
+			say(c_locale(8645))
+			wait()
+
+			say_title(c_locale(1219))
+			say(c_locale(8646))
+
+			local s = select(c_locale(8647), c_locale(8545))
+			if 2 == s then
+				say(c_locale(8648))
+				local a = select(c_locale(2625), c_locale(2600))
+				if 2 == a then
+					say_title(c_locale(1219))
+					say(c_locale(8649))
+					return
+				end
+				say_title(c_locale(1219))
+				say(c_locale(8650))
+
+				set_state("__GIVEUP__")
+				return
+			end
+			say_title(c_locale(1219))
+			say(c_locale(8651))
+
+			set_state("find_brother")
+		end
+	end
+
+	state find_brother begin
+		when letter begin
+			local v = find_npc_by_vnum(20017)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8631))
+			end
+			send_letter(c_locale(8630))
+		end
+
+		when info or button begin
+			say_title(c_locale(8630))
+			say_reward(c_locale(8631))
+		end
+
+		when __TARGET__.target.click or 20017.chat.c_locale(8632) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(38))
+			say(c_locale(8633))
+
+			set_state("ask_to_hunter")
+		end
+	end
+
+	state ask_to_hunter begin
+		when letter begin
+			local v= find_npc_by_vnum(20019)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8634))
+			end
+			send_letter(c_locale(8630))
+		end
+
+		when info or button begin
+			say_title(c_locale(8630))
+			say_reward(c_locale(8634))
+		end
+
+		when __TARGET__.target.click or 20019.chat.c_locale(8632) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(5149))
+			say(c_locale(8635))
+
+			set_state("back_to")
+		end
+	end
+
+	state back_to begin
+		when letter begin
+			local v= find_npc_by_vnum(20006)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8636))
+			end
+			send_letter(c_locale(8630))
+		end
+
+		when info or button begin
+			say_title(c_locale(8630))
+			say_reward(c_locale(8636))
+		end
+
+		when __TARGET__.target.click or 20006.chat.c_locale(8637) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(1219))
+			say(c_locale(8638))
+
+			pc.give_exp2(122000)
+			pc.change_money(5000)
+
+			say_title(c_locale(265))
+			say_reward(c_locale(8639))
+
+			clear_letter()
+			set_state("__COMPLETE__")
+		end
+	end
+
+	state __GIVEUP__ begin
+	end
+
+	state __COMPLETE__ begin
+	end
+end

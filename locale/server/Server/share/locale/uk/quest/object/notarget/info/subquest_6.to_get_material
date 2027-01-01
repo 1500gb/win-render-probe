@@ -1,0 +1,23 @@
+say_title ( c_locale ( 8453 ) ) 
+say ( c_locale ( 8456 ) ) 
+if pc . getqf ( "asked_20011" ) == 1 then 
+say ( c_locale ( 8469 ) ) 
+elseif pc . getqf ( "ironore_done" ) == 1 then 
+say_reward ( c_locale ( 8460 ) ) 
+else 
+say ( c_locale ( 8457 ) ) 
+end 
+if pc . getqf ( "asked_20008" ) == 1 then 
+say ( c_locale ( 8477 ) ) 
+elseif pc . getqf ( "leather_done" ) == 1 then 
+say_reward ( c_locale ( 8461 ) ) 
+else 
+say ( c_locale ( 8458 ) ) 
+end 
+if pc . getqf ( "asked_20005" ) == 1 then 
+say ( c_locale ( 8483 ) ) 
+elseif pc . getqf ( "coal_done" ) == 1 then 
+say_reward ( c_locale ( 8462 ) ) 
+else 
+say ( c_locale ( 8459 ) ) 
+end 

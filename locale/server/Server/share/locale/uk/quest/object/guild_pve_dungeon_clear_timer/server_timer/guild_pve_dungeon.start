@@ -1,0 +1,24 @@
+local server_timer_arg = get_server_timer_arg ( ) 
+if not d . select ( server_timer_arg ) then 
+return 
+end 
+local level = d . getf ( "level" ) 
+local guild_pve = locale . guild_pve [ level ] 
+if not guild_pve then 
+return 
+end 
+if d . getf ( "room" ) == 1 then 
+if d . count_monster ( ) > 0 then 
+server_timer ( "guild_pve_dungeon_clear_timer" , 3 , server_timer_arg ) 
+return 
+end 
+d . setf ( "room" , 2 ) 
+d . spawn_mob ( 6514 , 134 , 59 ) 
+d . spawn_mob ( guild_pve . boss , 373 , 106 ) 
+local regen_file = guild_pve_dungeon . get_random_boss_regen ( level ) 
+d . clear_regen ( ) 
+if regen_file then 
+d . regen_file ( regen_file ) 
+end 
+d . guild_chat ( c_locale_string ( 1496 , level ) ) 
+end 

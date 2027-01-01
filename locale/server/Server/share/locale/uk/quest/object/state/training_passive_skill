@@ -1,0 +1,69 @@
+training_passive_skill={["start"]=0,ResetPassiveSkills= function ()local passive_skill_list = special . passive_skill_list for group = 1 , table . getn ( passive_skill_list ) begin 
+local skill_list = passive_skill_list [ group ] 
+if skill_list then 
+for _ , job_skills in pairs ( skill_list ) begin 
+for _ , skill in ipairs ( job_skills ) begin 
+local skill_vnum = skill [ 1 ] 
+pc . clear_one_skill ( skill_vnum ) 
+end 
+end 
+end 
+end 
+end ,HasPassiveSkill= function (group,level)local skill_list = special . passive_skill_list [ group ] 
+if not skill_list then return false end 
+for _ , job_skills in pairs ( skill_list ) begin 
+for _ , skill in ipairs ( job_skills ) begin 
+local skill_vnum = skill [ 1 ] 
+local skill_level = pc . get_skill_level ( skill_vnum ) 
+if skill_level >= level then 
+return true 
+end 
+end 
+end 
+return false 
+end ,BuildPassiveSkillList= function (group,skill_index)if skill_index == nil then skill_index = 1 end 
+local skill_list = special . passive_skill_list [ group ] 
+if not skill_list then return { { } , { } } end 
+local vnum_list = { } 
+local ret_vnum_list = { } 
+local ret_name_list = { } 
+for _ , job_skills in pairs ( skill_list ) begin 
+for _ , skill in ipairs ( job_skills ) begin 
+local skill_vnum = skill [ skill_index ] 
+if not vnum_list [ skill_vnum ] then 
+table . insert ( ret_vnum_list , skill_vnum ) 
+table . insert ( ret_name_list , c_skill_name ( skill_vnum ) ) 
+vnum_list [ skill_vnum ] = true 
+end 
+end 
+end 
+return { ret_vnum_list , ret_name_list } 
+end ,GetRealSkillVnum= function (group,selected_skill_vnum)local skill_list = special . passive_skill_list [ group ] 
+for _ , job_skills in pairs ( skill_list ) begin 
+for _ , skill in ipairs ( job_skills ) begin 
+if skill [ 1 ] == selected_skill_vnum then 
+return skill [ 2 ] , c_skill_name ( skill [ 2 ] ) 
+end 
+end 
+end 
+return nil , nil 
+end ,BuildGrandMasterPassiveSkillList= function ()local GRAND_MASTER_SKILL_LEVEL = 30 
+local PERFECT_MASTER_SKILL_LEVEL = 40 
+local ret_vnum_list = { } 
+local ret_name_list = { } 
+for group = 1 , 2 begin 
+local skill_list = special . passive_skill_list [ group ] 
+for _ , job_skills in pairs ( skill_list ) begin 
+for _ , skill in ipairs ( job_skills ) begin 
+local skill_vnum = skill [ 1 ] 
+local skill_level = pc . get_skill_level ( skill_vnum ) 
+if skill_level >= GRAND_MASTER_SKILL_LEVEL and skill_level < PERFECT_MASTER_SKILL_LEVEL then 
+table . insert ( ret_vnum_list , skill_vnum ) 
+local name = c_skill_name ( skill_vnum ) 
+table . insert ( ret_name_list , name or tostring ( skill_vnum ) ) 
+end 
+end 
+end 
+end 
+return { ret_vnum_list , ret_name_list } 
+end }

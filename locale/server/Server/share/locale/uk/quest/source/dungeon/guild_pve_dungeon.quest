@@ -1,0 +1,404 @@
+define MEDAL_KEEPER 20650
+define ROYAL_KEY 56013
+define MIN_LEVEL 70
+define DUNGEON_MAP_INDEX 372
+define DUNGEON_DURATION 3600 -- 1 hour
+define DUNGEON_REJOIN_TIME 180 -- 3 minutes
+define DRAGON_PORTAL 6513
+define JUMP_PORTAL 6514
+define EXIT_PORTAL 6515
+define GUILD_PVE_FLAG "guild_pve_access"
+
+quest guild_pve_dungeon begin
+	state start begin
+		function in_dungeon(map_index)
+			return map_index >= DUNGEON_MAP_INDEX * 10000 and map_index < (DUNGEON_MAP_INDEX + 1) * 10000
+		end
+
+		function get_random_regen(level)
+			local regen = locale.guild_pve[level].regen
+			return string.format(regen.file, number(1, regen.count))
+		end
+
+		function get_random_boss_regen(level)
+			local regen = locale.guild_pve[level].boss_regen
+			return string.format(regen.file, number(1, regen.count))
+		end
+
+		when MEDAL_KEEPER.chat.c_locale(11832) begin -- "Refinement"
+			setskin(NOWINDOW)
+			game.open_cube(npc.get_race())
+		end
+
+		when MEDAL_KEEPER.chat.c_locale(11840) begin -- "Shop"
+			npc.open_shop(MEDAL_KEEPER)
+			setskin(NOWINDOW)
+		end
+
+		when MEDAL_KEEPER.chat."<GM> Reset Weekly Limit" with pc.get_guild() and pc.is_gm() begin
+			guild.set_event_flag("guild_pve_week", 0)
+			guild.set_event_flag("guild_pve_channel", 0)
+			guild.set_event_flag("guild_pve_dungeon_index", 0)
+			say(string.format("Dungeon limits for %s have been reset.", guild.get_name(pc.get_guild())))
+		end
+
+		when MEDAL_KEEPER.chat.c_locale(11841) begin -- "Open Dragon Portal"
+			local guild_pve_exit = locale.guild_pve_exit[pc.get_empire()]
+			if guild_pve_exit.map_index ~= pc.get_map_index() then
+				say(c_locale(11866)) -- "You cannot open a Dragon Portal from your current[ENTER]location or channel."
+				return
+			end
+
+			if not guild.is_leader() and not guild.is_general() then
+				setskin(NOWINDOW)
+				syschat(c_locale(11849)) -- "You are not qualified to open the portal."
+				return
+			end
+
+			local guild_level = guild.level(pc.get_guild())
+
+			local name_list = {}
+			local level_list = {}
+
+			for _, level in ipairs(locale.guild_pve_levels) do
+				if guild_level >= level then
+					local guild_pve = locale.guild_pve[level]
+					if guild_pve then
+						table.insert(name_list, guild_pve.name)
+						table.insert(level_list, level)
+					end
+				end
+			end
+
+			if table.getn(name_list) == 0 then
+				say(c_locale(11869)) -- "Your guild level is too low. You cannot open Dragon Portals."
+				return
+			end
+
+			table.insert(name_list, c_locale(11848)) -- "Cancel"
+
+			local select_index = select_table(name_list)
+			if select_index >= table.getn(name_list) then
+				return
+			end
+
+			local level = level_list[select_index]
+			local guild_pve = locale.guild_pve[level]
+
+			say(guild_pve.name)
+			say(c_locale(11850)) -- "Do you want to open the Dragon Portal?"
+			say(c_locale(11851, guild_pve.keys)) -- "You require: Royal Key x %d"
+			if select(c_locale(11852), c_locale(11853)) == 2 then -- "Yes" / "No"
+				return
+			end
+
+			local dungeon_index = guild.get_event_flag("guild_pve_dungeon_index")
+			if d.find(dungeon_index) and d.getf_from_map_index("portal_open", dungeon_index) ~= 0 then
+				syschat(c_locale(11856)) -- "The Dragon Portal is already open."
+				return
+			end
+
+			-- weekly check, resets every Monday 00:00
+			local week_seconds = 60 * 60 * 24 * 7
+			local current_week = math.floor((get_global_time() - (4 * 24 * 60 * 60)) / week_seconds)
+			if guild.get_event_flag("guild_pve_week") == current_week then
+				syschat(c_locale(11855)) -- "The maximum number of open dungeons has been reached."
+				return
+			end
+
+			if pc.count_item(ROYAL_KEY) < guild_pve.keys then
+				syschat(c_locale_string(1494, c_item_name(ROYAL_KEY), guild_pve.keys)) -- "You require %s x %d more."
+				return
+			end
+
+			-- create the dungeon
+			dungeon_index = d.create(DUNGEON_MAP_INDEX, 600)
+			if dungeon_index == 0 then
+				return -- failed to create dungeon
+			end
+
+			pc.remove_item(ROYAL_KEY, guild_pve.keys)
+
+			d.destroy_when_empty(false, dungeon_index)
+
+			-- set guild event flags
+			guild.set_event_flag("guild_pve_dungeon_index", dungeon_index)
+			guild.set_event_flag("guild_pve_channel", get_channel_id())
+			guild.set_event_flag("guild_pve_week", current_week)
+
+			-- set dungeon flags
+			d.setf_for_map_index("empire", pc.get_empire(), dungeon_index)
+			d.setf_for_map_index("level", level, dungeon_index)
+			d.setf_for_map_index("room", 0, dungeon_index)
+			d.setf_for_map_index("portal_open", 1, dungeon_index)
+			d.setf_for_map_index("dragon_dead", 0, dungeon_index)
+			d.setf_for_map_index("dead_step", 0, dungeon_index)
+			d.setf_for_map_index("regen_step", 0, dungeon_index)
+
+			-- spawn npc
+			d.spawn_for_map_index(EXIT_PORTAL, 264, 428, dungeon_index)
+			d.spawn_for_map_index(DRAGON_PORTAL, 240, 265, dungeon_index)
+
+			-- "A level-%d Dragon Portal has opened. Take the dungeon by storm!"
+			guild.chat(c_locale_string(1495, level))
+
+			server_timer("guild_pve_dungeon_dead_timer", 1800, dungeon_index)
+		end
+
+		-- "Enter"
+		when MEDAL_KEEPER.chat.c_locale(11842) begin
+			local guild_pve_exit = locale.guild_pve_exit[pc.get_empire()]
+			if guild_pve_exit.map_index ~= pc.get_map_index() then
+				say(c_locale(11866)) -- "You cannot open a Dragon Portal from your current[ENTER]location or channel."
+				return
+			end
+
+			if pc.get_level() < MIN_LEVEL then
+				say(c_locale(12623)) -- "Your level is too low. You must be at least level 70."
+				return
+			end
+
+			local dungeon_index = guild.get_event_flag("guild_pve_dungeon_index")
+			if not d.find(dungeon_index) or d.getf_from_map_index("portal_open", dungeon_index) ~= 1 then
+				say(c_locale(11862)) -- "You cannot enter now."
+				return
+			end
+
+			if guild.get_event_flag("guild_pve_channel") ~= get_channel_id() then
+				say(c_locale(11863)) -- "You cannot enter from your current location or channel."
+				return
+			end
+
+			local level = d.getf_from_map_index("level", dungeon_index)
+			local guild_pve = locale.guild_pve[level]
+
+			say(guild_pve.name)
+			say(c_locale(11854)) -- "Do you want to open a Dragon Portal?"
+			if select(c_locale(11852), c_locale(11853)) == 2 then -- "Yes" / "No"
+				return
+			end
+
+			if pc.is_mount() then
+				say(c_locale(11865)) -- "You cannot use mounts in the dungeon."
+				return
+			end
+
+			if d.getf_from_map_index("room", dungeon_index) ~= 0 then
+				say(c_locale(11861)) -- "You cannot enter any more. The battle has already started."
+				return
+			end
+
+			pc.warp(0, 1152000, dungeon_index)
+		end
+
+		when login begin
+			local map_index = pc.get_map_index()
+			local should_warp = false
+
+			if pc.in_dungeon() and guild_pve_dungeon.in_dungeon(map_index) then
+				if d.getf("room") ~= 0 then
+					local exit_time = pc.getf("guild_pve_dungeon", "exit_time")
+					if exit_time > 0 and (get_global_time() - exit_time) > DUNGEON_REJOIN_TIME then
+						should_warp = true
+					end
+				end
+				pc.setf("guild_pve_dungeon", "exit_time", 0)
+			elseif map_index == DUNGEON_MAP_INDEX then
+				should_warp = true
+			end
+
+			if should_warp then
+				local guild_pve_exit = locale.guild_pve_exit[pc.get_empire()]
+				pc.warp(guild_pve_exit.x, guild_pve_exit.y, guild_pve_exit.map_index)
+			end
+		end
+
+		when logout with pc.in_dungeon() and guild_pve_dungeon.in_dungeon(pc.get_map_index()) begin
+			pc.setf("guild_pve_dungeon", "exit_time", get_global_time())
+		end
+
+		-- "Off to battle"
+		when DRAGON_PORTAL.chat.c_locale(11858) with pc.in_dungeon() and guild_pve_dungeon.in_dungeon(pc.get_map_index()) begin
+			if not guild.is_leader() and not guild.is_general() then
+				if d.getf("room") ~= 0 then
+					d.jump(13300, 1166600)
+				else
+					syschat(c_locale(11864)) -- "Only the guild leader or a combatant can start the battle."
+				end
+				return
+			end
+
+			say(c_locale(11859)) -- "The portal will close when you enter. Do you want to enter?"
+			if select(c_locale(11852), c_locale(11853)) == 2 then -- "Yes" / "No"
+				return
+			end
+
+			local dungeon_index = d.get_map_index()
+			local level = d.getf("level")
+			local regen_file = guild_pve_dungeon.get_random_regen(level)
+
+			-- clear timers
+			clear_server_timer("guild_pve_dungeon_dead_timer", dungeon_index)
+			clear_server_timer("guild_pve_dungeon_clear_timer", dungeon_index)
+
+			d.setf("room", 1)
+			d.setf("regen_step", 0)
+
+			d.clear_regen()
+			if regen_file then
+				d.regen_file(regen_file)
+			end
+
+			d.jump(133, 11520 + 146)
+
+			-- set end timer
+			server_timer("guild_pve_dungeon_end_timer", DUNGEON_DURATION, dungeon_index)
+			d.setct(DUNGEON_DURATION) -- set visual client timer
+
+			d.guild_chat(c_locale_string(1496, level)) -- "A level-%d Dragon Portal can now be entered."
+		end
+
+		when kill with pc.in_dungeon() and guild_pve_dungeon.in_dungeon(pc.get_map_index()) begin
+			local level = d.getf("level")
+
+			local guild_pve = locale.guild_pve[level]
+			if not guild_pve then
+				return
+			end
+
+			local room = d.getf("room")
+			if room == 1 then
+				if d.count_monster() > guild_pve.regen.on_remaining_monsters then
+					return
+				end
+
+				local regen_step = d.getf("regen_step") + 1
+				if regen_step <= guild_pve.regen.steps then
+					local regen_file = guild_pve_dungeon.get_random_regen(level)
+
+					d.setf("regen_step", regen_step)
+
+					d.clear_regen()
+					if regen_file then
+						d.regen_file(regen_file)
+					end
+
+					if regen_step == guild_pve.regen.steps then
+						server_timer("guild_pve_dungeon_clear_timer", 3, d.get_map_index())
+					end
+				end
+
+			elseif room == 2 then
+				if d.count_monster() <= guild_pve.boss_regen.on_remaining_monsters then
+					local regen_file = guild_pve_dungeon.get_random_boss_regen(level)
+					d.clear_regen()
+					if regen_file then
+						d.regen_file(regen_file)
+					end
+				end
+
+				if npc.get_race() == guild_pve.boss then
+					d.setf("dragon_dead", 1)
+
+					d.guild_chat(c_locale_string(1497)) -- "We've slain the boss!"
+					d.guild_chat(c_locale_string(1498, guild_pve.guild_exp)) -- "%d guild EXP received!"
+
+					guild.give_exp(guild_pve.guild_exp)
+					d.set_point_to_near_members(POINT_MEDAL_OF_HONOR, guild_pve.mh) -- medal of honor
+
+					d.clear_regen()
+					d.purge_area(32300, 1159600, 42000, 1166200)
+
+					d.spawn_mob(EXIT_PORTAL, 371, 108)
+					d.destroy_when_empty(true) -- destroy the dungeon when no one inside
+				end
+			end
+		end
+
+		-- "End"
+		when EXIT_PORTAL.chat.c_locale(11857) with pc.in_dungeon() and guild_pve_dungeon.in_dungeon(pc.get_map_index()) begin
+			say(c_locale(11860)) -- "Do you want to leave?"
+			if select(c_locale(11852), c_locale(11853)) == 1 then -- "Yes" / "No"
+				local guild_pve_exit = locale.guild_pve_exit[pc.get_empire()]
+				pc.warp(guild_pve_exit.x, guild_pve_exit.y, guild_pve_exit.map_index)
+			end
+		end
+
+		when guild_pve_dungeon_dead_timer.server_timer begin
+			local server_timer_arg = get_server_timer_arg()
+			if not d.select(server_timer_arg) then
+				return
+			end
+
+			local dead_step = d.getf("dead_step")
+			if dead_step == 0 then
+				d.syschat(c_locale_string(1500, 30)) -- "The dungeon will be closed if you do not start the battle within %d minute(s)."
+				d.setf("dead_step", 1)
+				server_timer("guild_pve_dungeon_dead_timer", 1200, server_timer_arg)
+			elseif dead_step == 1 then
+				d.syschat(c_locale_string(1500, 10)) -- "The dungeon will be closed if you do not start the battle within %d minute(s)."
+				d.setf("dead_step", 2)
+				server_timer("guild_pve_dungeon_dead_timer", 600, server_timer_arg)
+			else
+				-- "Battle not started. Dungeon closed."
+				d.guild_chat(c_locale_string(1501))
+
+				d.clear_regen()
+				d.purge()
+
+				local guild_pve_exit = locale.guild_pve_exit[d.getf("empire")]
+				d.set_warp_location(guild_pve_exit.map_index, guild_pve_exit.x / 100, guild_pve_exit.y / 100)
+				d.exit_all()
+
+				d.destroy(server_timer_arg)
+			end
+		end
+
+		when guild_pve_dungeon_end_timer.server_timer begin
+			local server_timer_arg = get_server_timer_arg()
+			if not d.select(server_timer_arg) then
+				return
+			end
+
+			local guild_pve_exit = locale.guild_pve_exit[d.getf("empire")]
+			d.set_warp_location(guild_pve_exit.map_index, guild_pve_exit.x / 100, guild_pve_exit.y / 100)
+			d.exit_all()
+
+			d.destroy(server_timer_arg)
+		end
+
+		when guild_pve_dungeon_clear_timer.server_timer begin
+			local server_timer_arg = get_server_timer_arg()
+			if not d.select(server_timer_arg) then
+				return
+			end
+
+			local level = d.getf("level")
+
+			local guild_pve = locale.guild_pve[level]
+			if not guild_pve then
+				return
+			end
+
+			if d.getf("room") == 1 then
+				if d.count_monster() > 0 then
+					server_timer("guild_pve_dungeon_clear_timer", 3, server_timer_arg)
+					return
+				end
+
+				d.setf("room", 2)
+				d.spawn_mob(JUMP_PORTAL, 134, 59)
+				d.spawn_mob(guild_pve.boss, 373, 106)
+
+				local regen_file = guild_pve_dungeon.get_random_boss_regen(level)
+				d.clear_regen()
+				if regen_file then
+					d.regen_file(regen_file)
+				end
+
+				-- "A level-%d Dragon Portal can now be entered."
+				d.guild_chat(c_locale_string(1496, level))
+			end
+		end
+	end
+end

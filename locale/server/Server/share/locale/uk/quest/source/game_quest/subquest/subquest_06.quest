@@ -1,0 +1,359 @@
+-- Quest : Ordering armour
+-- Reward : 26000 Exp, 15000 Yang, Pig Nose (30003), Armor+3 Lv1 (11223, 11423, 11623, 11823)
+quest subquest_6 begin
+	state start begin
+		when login or levelup with pc.get_level() >= 11 and pc.get_level() <= 16 begin
+			set_state("information")
+		end
+	end
+
+	state information begin
+		when letter begin
+			local v = find_npc_by_vnum(9002)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8442))
+			end
+			send_letter(c_locale(8510))
+		end
+
+		when button or info begin
+			say_title(c_locale(8511))
+			say(c_locale(8512))
+			say(c_locale(8513))
+		end
+
+		when __TARGET__.target.click or 9002.chat.c_locale(8453) with pc.get_level() >= 11 begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(5074))
+			say(c_locale(8471))
+
+			local s = select(c_locale(8484), c_locale(8814))
+			if 2 == s then
+				say(c_locale(8506))
+				local a = select(c_locale(8514), c_locale(8515))
+				if 2 == a then
+					say_title(c_locale(5074))
+					say(c_locale(8516))
+					return
+				end
+				say_title(c_locale(5074))
+				say(c_locale(8443))
+
+				set_state("__GIVEUP__")
+				return
+			end
+			say_title(c_locale(5074))
+			say(c_locale(8444))
+
+			set_state("ask_blacksmith")
+		end
+	end
+
+	state ask_blacksmith begin
+		when letter begin
+			send_letter(c_locale(8442))
+		end
+
+		when info or button begin
+			say_title(c_locale(8453))
+			say_reward(c_locale(8445))
+		end
+
+		when __TARGET__.target.click or 20016.chat.c_locale(8446) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(97))
+			say(c_locale(8447))
+
+			local s = select(c_locale(8448), c_locale(8449))
+			if 2 == s then
+				say(c_locale(8450))
+				local a = select(c_locale(2625), c_locale(8429))
+				if 2 == a then
+					say_title(c_locale(97))
+					say(c_locale(8451))
+					return
+				end
+				say_title(c_locale(97))
+				say(c_locale(8452))
+
+				set_state("__GIVEUP__")
+				return
+			end
+			say_title(c_locale(97))
+			say(c_locale(8454))
+
+			set_state("to_get_material")
+		end
+	end
+
+	state to_get_material begin
+		when letter begin
+			if pc.getqf("leather_done") ~= 1 then
+				local v = find_npc_by_vnum(20008)
+				if v ~= 0 then
+					target.vid("__TARGET1__", v, c_locale(8463))
+				end
+			end
+
+			if pc.getqf("ironore_done") ~= 1 then
+				local v = find_npc_by_vnum(20011)
+				if v ~= 0 then
+					target.vid("__TARGET2__", v, c_locale(8464))
+				end
+			end
+
+			if pc.getqf("coal_done") ~= 1 then
+				local v = find_npc_by_vnum(20005)
+				if v ~= 0 then
+					target.vid("__TARGET3__", v, c_locale(8465))
+				end
+			end
+
+			send_letter(c_locale(8455))
+		end
+
+		when info or button begin
+			say_title(c_locale(8453))
+			say(c_locale(8456))
+			if pc.getqf("asked_20011") == 1 then
+				say(c_locale(8469))
+			elseif pc.getqf("ironore_done") == 1 then
+				say_reward(c_locale(8460))
+			else
+				say(c_locale(8457))
+			end
+
+			if pc.getqf("asked_20008") == 1 then
+				say(c_locale(8477))
+			elseif pc.getqf("leather_done") == 1 then
+				say_reward(c_locale(8461))
+			else
+				say(c_locale(8458))
+			end
+
+			if pc.getqf("asked_20005") == 1 then
+				say(c_locale(8483))
+			elseif pc.getqf("coal_done") == 1 then
+				say_reward(c_locale(8462))
+			else
+				say(c_locale(8459))
+			end
+		end
+
+		when 20011.chat.c_locale(8466) with pc.getf("subquest_6", "ironore_done") == 0 begin
+			target.delete("__TARGET2__")
+
+			if pc.count_item(30132) >= 1 then
+				pc.setqf("ironore_done", 1)
+				pc.setqf("asked_20011", 1)
+				pc.remove_item(30132, 1)
+
+				say_title(c_locale(5097))
+				say(c_locale(8467))
+				if pc.getqf("ironore_done") == 1 and pc.getqf("leather_done") == 1 and pc.getqf("coal_done") == 1 then
+					set_state("back_to_blacksmith")
+				end
+				return
+			end
+			say_title(c_locale(5097))
+			say(c_locale(8468))
+			say_item_vnum(30132)
+
+			pc.setqf("asked_20011", 1)
+		end
+
+		when 20011.chat.c_locale(8470) with pc.getf("subquest_6", "ironore_done") == 1 begin
+			target.delete("__TARGET2__")
+
+			say_title(c_locale(5097))
+			say(c_locale(8472))
+		end
+
+		when 20008.chat.c_locale(8473) with pc.getf("subquest_6", "leather_done") == 0 begin
+			target.delete("__TARGET1__")
+
+			if pc.count_item(60001) >= 1 then
+				pc.setqf("leather_done", 1)
+				pc.setqf("asked_20008", 0)
+				pc.remove_item(60001, 1)
+
+				say_title(c_locale(8474))
+				say(c_locale(8475))
+				if pc.getqf("ironore_done") == 1 and pc.getqf("leather_done") == 1 and pc.getqf("coal_done") == 1 then
+					set_state("back_to_blacksmith")
+				end
+				return
+			end
+			say_title(c_locale(8474))
+			say(c_locale(8476))
+			say_item_vnum(60001)
+
+			pc.setqf("asked_20008", 1)
+		end
+
+		when 20008.chat.c_locale(8478) with pc.getqf("leather_done") == 1 begin
+			target.delete("__TARGET1__")
+
+			say_title(c_locale(8474))
+			say(c_locale(8479))
+		end
+
+		when 20005.chat.c_locale(8480) with pc.getf("subquest_6", "coal_done") == 0 begin
+			target.delete("__TARGET3__")
+
+			if pc.count_item(30044) >= 1 then
+				pc.setqf("coal_done", 1)
+				pc.setqf("asked_20005", 0)
+				pc.remove_item(30044, 1)
+
+				say_title(c_locale(8287))
+				say(c_locale(8481))
+				if pc.getqf("ironore_done") == 1 and pc.getqf("leather_done") == 1 and pc.getqf("coal_done") == 1 then
+					set_state("back_to_blacksmith")
+				end
+				return
+			end
+			say_title(c_locale(8287))
+			say(c_locale(8482))
+			wait()
+
+			say_title(c_locale(8287))
+			say(c_locale(8485))
+			say_item_vnum(30044)
+
+			pc.setqf("asked_20005", 1)
+		end
+
+		when 20005.chat.c_locale(8486) with pc.getf("subquest_6", "coal_done") == 1 begin
+			target.delete("__TARGET3__")
+
+			say_title(c_locale(8287))
+			say(c_locale(8487))
+		end
+
+		when 101.kill begin
+			local s = number(1, 100)
+			if s <= 5 and pc.count_item(30132) == 0 then
+				pc.give_item2(30132, 1)
+			end
+		end
+
+		when 110.kill begin
+			local s = number(1, 100)
+			if s <= 5 and pc.count_item(60001) == 0 then
+				pc.give_item2(60001, 1)
+			end
+		end
+
+		when 109.kill begin
+			local s = number(1, 100)
+			if s <= 5 and pc.count_item(30044) == 0 then
+				pc.give_item2(30044, 1)
+			end
+		end
+
+		when 20016.chat.c_locale(8488) begin
+			target.delete("__TARGET__")
+
+			if pc.getqf("ironore_done") ~= 1 then
+				say_title(c_locale(97))
+				say(c_locale(8489))
+				return
+			end
+
+			if pc.getqf("leather_done") ~= 1 then
+				say_title(c_locale(97))
+				say(c_locale(8490))
+				return
+			end
+
+			if pc.getqf("coal_done") ~= 1 then
+				say_title(c_locale(97))
+				say(c_locale(8491))
+				return
+			end
+		end
+	end
+
+	state back_to_blacksmith begin
+		when letter begin
+			local v = find_npc_by_vnum(20016)
+			if v ~= 0 then
+				target.vid("__TARGET__",v, c_locale(8494))
+			end
+			send_letter(c_locale(8493))
+		end
+
+		when info or button begin
+			say_title(c_locale(8496))
+			say(c_locale(8497))
+		end
+
+		when __TARGET__.target.click or 20016.chat.c_locale(8498) with pc.getf("subquest_6", "ironore_done") == 1 and pc.getf("subquest_6", "leather_done") == 1 and pc.getf("subquest_6", "coal_done") == 1 begin
+			say_title(c_locale(97))
+			say(c_locale(8499))
+
+			set_state("resource_complete")
+		end
+	end
+
+	state resource_complete begin
+		when letter begin
+			local v = find_npc_by_vnum(9002)
+			if v ~= 0 then
+				target.vid("__TARGET__", v, c_locale(8501))
+			end
+			send_letter(c_locale(8442))
+		end
+
+		when info or button begin
+			say_title(c_locale(8453))
+			say(c_locale(8500))
+		end
+
+		when __TARGET__.target.click or 9002.chat.c_locale(8502) begin
+			target.delete("__TARGET__")
+
+			say_title(c_locale(5074))
+			say(c_locale(8503))
+
+			pc.give_item2(30003, 1)
+			pc.give_exp2(26000)
+			pc.change_money(15000)
+
+			set_quest_state("levelup", "run")
+
+			say_title(c_locale(265))
+			say_reward(c_locale(8504))
+
+			if pc.get_job() == 0 then
+				pc.give_item2(11223, 1)
+				say_reward(c_locale(8505))
+			elseif pc.get_job() == 1 then
+				pc.give_item2(11423, 1)
+				say_reward(c_locale(8507))
+			elseif pc.get_job() == 2 then
+				pc.give_item2(11623, 1)
+				say_reward(c_locale(8508))
+			elseif pc.get_job() == 3 then
+				pc.give_item2(11823, 1)
+				say_reward(c_locale(8509))
+			end
+
+			pc.setqf("ironore_done", 0)
+			pc.setqf("leather_done", 0)
+			pc.setqf("coal_done", 0)
+
+			clear_letter()
+			set_state("__COMPLETE__")
+		end
+	end
+
+	state __GIVEUP__ begin
+	end
+
+	state __COMPLETE__ begin
+	end
+end

@@ -1,0 +1,8 @@
+local server_timer_arg = get_server_timer_arg ( ) 
+if d . select ( server_timer_arg ) then 
+snow_dungeon . clear_level ( ) 
+snow_dungeon . clear_timer ( server_timer_arg ) 
+d . setf ( "party_leader_pid" , 0 ) 
+d . set_warp_location ( 61 , 4322 , 1655 ) 
+d . exit_all ( ) 
+end 

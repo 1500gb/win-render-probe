@@ -1,0 +1,20 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 5074 ) ) 
+say ( c_locale ( 8471 ) ) 
+local s = select ( c_locale ( 8484 ) , c_locale ( 8814 ) ) 
+if 2 == s then 
+say ( c_locale ( 8506 ) ) 
+local a = select ( c_locale ( 8514 ) , c_locale ( 8515 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 5074 ) ) 
+say ( c_locale ( 8516 ) ) 
+return 
+end 
+say_title ( c_locale ( 5074 ) ) 
+say ( c_locale ( 8443 ) ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+say_title ( c_locale ( 5074 ) ) 
+say ( c_locale ( 8444 ) ) 
+set_state ( "ask_blacksmith" ) 

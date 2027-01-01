@@ -1,0 +1,30 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8378 ) ) 
+wait ( ) 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8389 ) ) 
+say_item_vnum ( 30131 ) 
+wait ( ) 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8394 ) ) 
+local s = select ( c_locale ( 8395 ) , c_locale ( 8396 ) ) 
+if 2 == s then 
+say ( c_locale ( 8397 ) ) 
+local a = select ( c_locale ( 2625 ) , c_locale ( 2600 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8398 ) ) 
+return 
+end 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8399 ) ) 
+clear_letter ( ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+say_title ( c_locale ( 97 ) ) 
+say ( c_locale ( 8368 ) ) 
+say_item_vnum ( 30131 ) 
+pc . give_item2 ( 30131 , 1 ) 
+set_state ( "deliver_letter" ) 

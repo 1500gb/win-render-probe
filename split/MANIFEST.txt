@@ -1,0 +1,7 @@
+# Files larger than 1 MB, chunked to <1 MB parts so they can be read through the API.
+# Concatenate the parts in order to get the original file back.
+locale/client/Pack/locale/locale/ae/locale_quest.txt	1054075 bytes	2 parts	locale__client__Pack__locale__locale__ae__locale_quest.txt.part01..part02
+locale/client/Pack/locale/locale/en/locale_quest.txt	1255809 bytes	2 parts	locale__client__Pack__locale__locale__en__locale_quest.txt.part01..part02
+locale/server/Server/share/locale/uk/translate.lua	1093651 bytes	2 parts	locale__server__Server__share__locale__uk__translate.lua.part01..part02
+src/Srcs/Client/EterLib/ImGui/imgui.cpp	1080890 bytes	2 parts	src__Srcs__Client__EterLib__ImGui__imgui.cpp.part01..part02
+src/Srcs/Server/libosp/lib/libosp.lib	3305050 bytes	4 parts	src__Srcs__Server__libosp__lib__libosp.lib.part01..part04

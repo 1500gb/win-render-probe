@@ -1,0 +1,5 @@
+say ( c_locale ( 11860 ) ) 
+if select ( c_locale ( 11852 ) , c_locale ( 11853 ) ) == 1 then 
+local guild_pve_exit = locale . guild_pve_exit [ pc . get_empire ( ) ] 
+pc . warp ( guild_pve_exit . x , guild_pve_exit . y , guild_pve_exit . map_index ) 
+end 

@@ -1,0 +1,27 @@
+if not guild . is_leader ( ) and not guild . is_general ( ) then 
+if d . getf ( "room" ) ~= 0 then 
+d . jump ( 13300 , 1.1666e+06 ) 
+else 
+syschat ( c_locale ( 11864 ) ) 
+end 
+return 
+end 
+say ( c_locale ( 11859 ) ) 
+if select ( c_locale ( 11852 ) , c_locale ( 11853 ) ) == 2 then 
+return 
+end 
+local dungeon_index = d . get_map_index ( ) 
+local level = d . getf ( "level" ) 
+local regen_file = guild_pve_dungeon . get_random_regen ( level ) 
+clear_server_timer ( "guild_pve_dungeon_dead_timer" , dungeon_index ) 
+clear_server_timer ( "guild_pve_dungeon_clear_timer" , dungeon_index ) 
+d . setf ( "room" , 1 ) 
+d . setf ( "regen_step" , 0 ) 
+d . clear_regen ( ) 
+if regen_file then 
+d . regen_file ( regen_file ) 
+end 
+d . jump ( 133 , 11520 + 146 ) 
+server_timer ( "guild_pve_dungeon_end_timer" , 3600 , dungeon_index ) 
+d . setct ( 3600 ) 
+d . guild_chat ( c_locale_string ( 1496 , level ) ) 

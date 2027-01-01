@@ -1,0 +1,23 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 1219 ) ) 
+say ( c_locale ( 8645 ) ) 
+wait ( ) 
+say_title ( c_locale ( 1219 ) ) 
+say ( c_locale ( 8646 ) ) 
+local s = select ( c_locale ( 8647 ) , c_locale ( 8545 ) ) 
+if 2 == s then 
+say ( c_locale ( 8648 ) ) 
+local a = select ( c_locale ( 2625 ) , c_locale ( 2600 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 1219 ) ) 
+say ( c_locale ( 8649 ) ) 
+return 
+end 
+say_title ( c_locale ( 1219 ) ) 
+say ( c_locale ( 8650 ) ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+say_title ( c_locale ( 1219 ) ) 
+say ( c_locale ( 8651 ) ) 
+set_state ( "find_brother" ) 

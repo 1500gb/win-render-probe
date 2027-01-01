@@ -1,0 +1,27 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8436 ) ) 
+wait ( ) 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8437 ) ) 
+wait ( ) 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8438 ) ) 
+local s = select ( c_locale ( 8439 ) , c_locale ( 8440 ) ) 
+if 2 == s then 
+say ( c_locale ( 8441 ) ) 
+local a = select ( c_locale ( 2625 ) , c_locale ( 2600 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8401 ) ) 
+return 
+end 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8402 ) ) 
+clear_letter ( ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8403 ) ) 
+set_state ( "ask_to" ) 

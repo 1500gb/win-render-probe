@@ -1,0 +1,44 @@
+local gem = item . get_socket ( 2 ) 
+if gem > 0 then 
+if pc . get_gem ( ) + gem > 9999 then 
+say ( c_locale ( 14215 ) ) 
+return 
+end 
+char_log ( pc . get_player_id ( ) , "GEM_BAG" , string . format ( "USE_ITEM(vnum=%d,id=%d) +%d WITHDRAW (gem %d->%d)" , 
+item . get_vnum ( ) , item . get_id ( ) , gem , pc . get_gem ( ) , pc . get_gem ( ) + gem ) ) 
+pc . change_gem ( gem ) 
+item . remove ( ) 
+return 
+end 
+say ( c_locale ( 14211 ) ) 
+gem = tonumber ( input_add_cancel ( ) ) 
+while true begin 
+if gem == nil then 
+say ( c_locale ( 14216 ) ) 
+say ( c_locale ( 14211 ) ) 
+gem = tonumber ( input_add_cancel ( ) ) 
+elseif gem <= 0 then 
+return 
+elseif pc . get_gem ( ) < gem then 
+say ( c_locale ( 14214 ) ) 
+return 
+else 
+break 
+end 
+end 
+if gem > 9999 then 
+gem = 9999 
+end 
+say_title ( c_locale ( 14222 ) ) 
+say ( c_locale ( 14219 , gem ) ) 
+local s = select ( c_locale ( 14220 ) , c_locale ( 14221 ) ) 
+if s ~= 1 then 
+return 
+end 
+char_log ( pc . get_player_id ( ) , "GEM_BAG" , string . format ( "USE_ITEM(vnum=%d,id=%d) -%d DEPOSIT (gem %d->%d)" , 
+item . get_vnum ( ) , item . get_id ( ) , gem , pc . get_gem ( ) , pc . get_gem ( ) - gem ) ) 
+pc . change_gem ( - gem ) 
+item . set_socket ( 0 , get_time ( ) + item . get_socket ( 0 ) ) 
+item . set_socket ( 1 , 1 ) 
+item . set_socket ( 2 , gem ) 
+item . start_realtime_expire ( ) 

@@ -1,0 +1,36 @@
+target . delete ( "__TARGET__" ) 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8413 ) ) 
+local s = select ( c_locale ( 8414 ) , c_locale ( 8415 ) , c_locale ( 8416 ) , c_locale ( 8417 ) ) 
+if s == 2 then 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8418 ) ) 
+pc . give_exp2 ( 6000 ) 
+pc . change_money ( 2000 ) 
+set_quest_state ( "levelup" , "run" ) 
+say_title ( c_locale ( 265 ) ) 
+say_reward ( c_locale ( 8419 ) ) 
+clear_letter ( ) 
+set_state ( "__COMPLETE__" ) 
+else 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8420 ) ) 
+local s = select ( c_locale ( 8421 ) , c_locale ( 8422 ) ) 
+if 2 == s then 
+say ( c_locale ( 8380 ) ) 
+local a = select ( c_locale ( 2625 ) , c_locale ( 2600 ) ) 
+if 2 == a then 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8401 ) ) 
+return 
+end 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8402 ) ) 
+clear_letter ( ) 
+set_state ( "__GIVEUP__" ) 
+return 
+end 
+say_title ( c_locale ( 8426 ) ) 
+say ( c_locale ( 8425 ) ) 
+set_state ( "ask_to" ) 
+end 
