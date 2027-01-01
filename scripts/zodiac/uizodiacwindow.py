@@ -24,6 +24,17 @@ COL_COUNT = 6
 ROW_COUNT = 5
 CELL_COUNT = COL_COUNT * ROW_COUNT
 
+class _ZodiacCellClick:
+	"""Bound-method callable so ui.__mem_func__ can wrap a per-cell click."""
+	def __init__(self, window, type, value):
+		self.window = window
+		self.type = type
+		self.value = value
+
+	def __call__(self):
+		self.window.OnCellClick(self.type, self.value)
+
+
 class ZodiacWindow(ui.ScriptWindow):
 	def __init__(self):
 		ui.ScriptWindow.__init__(self)
@@ -83,7 +94,7 @@ class ZodiacWindow(ui.ScriptWindow):
 			cell.SetParent(self.checkWindow)
 			cell.SetPosition(col * cellWidth, row * cellHeight)
 			cell.SetSize(cellWidth, cellHeight)
-			self.__BindCellClick(cell, ui.__mem_func__(self.__MakeYellowClickEvent(value)), ui.__mem_func__(self.__MakeGreenClickEvent(value)))
+			self.__BindCellClick(cell, value)
 			cell.Show()
 
 			yellowCheck = ui.Image()
@@ -102,29 +113,35 @@ class ZodiacWindow(ui.ScriptWindow):
 			self.yellowCheckList.append(yellowCheck)
 			self.greenCheckList.append(greenCheck)
 
-	# ZODIAC_TEMPLE_DEMO_COMPAT - owsap 6.4.2's ui.Window has no
-	# SetMouseLeftButtonDownEvent/SetMouseRightButtonDownEvent, so the bind is
-	# chosen at runtime and the result is written to syserr, not guessed.
-	def __BindCellClick(self, cell, down, up):
+	# ZODIAC_TEMPLE_DEMO_COMPAT - owsap 6.4.2 has no SetMouseLeftButtonDownEvent and
+	# its ui.__mem_func__ only accepts bound methods (a lambda has no im_func), so the
+	# click is bound through a bound method of a tiny binder object and the api that
+	# worked is written to syserr.
+	def OnCellClick(self, type, value):
+		self.__OnClickCell(type, value)
+
+	def __BindCellClick(self, cell, value):
+		yellow = ui.__mem_func__(_ZodiacCellClick(self, 0, value).__call__)
+		green = ui.__mem_func__(_ZodiacCellClick(self, 1, value).__call__)
 		mode = "none"
 		if hasattr(cell, "SetMouseLeftButtonDownEvent"):
 			try:
-				cell.SetMouseLeftButtonDownEvent(down)
-				cell.SetMouseRightButtonDownEvent(up)
+				cell.SetMouseLeftButtonDownEvent(yellow)
+				cell.SetMouseRightButtonDownEvent(green)
 				mode = "leftright"
 			except:
 				mode = "leftright-failed"
 		elif hasattr(cell, "SetMouseEvent"):
 			try:
-				cell.SetMouseEvent(ui.MOUSE_LEFT_BUTTON_DOWN, down)
-				cell.SetMouseEvent(ui.MOUSE_RIGHT_BUTTON_DOWN, up)
+				cell.SetMouseEvent(ui.MOUSE_LEFT_BUTTON_DOWN, yellow)
+				cell.SetMouseEvent(ui.MOUSE_RIGHT_BUTTON_DOWN, green)
 				mode = "mouseevent"
 			except:
 				mode = "mouseevent-failed"
 		elif hasattr(cell, "SetMouseLeftButtonDownEventHandler"):
 			try:
-				cell.SetMouseLeftButtonDownEventHandler(down)
-				cell.SetMouseRightButtonDownEventHandler(up)
+				cell.SetMouseLeftButtonDownEventHandler(yellow)
+				cell.SetMouseRightButtonDownEventHandler(green)
 				mode = "handler"
 			except:
 				mode = "handler-failed"
