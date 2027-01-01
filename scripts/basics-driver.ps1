@@ -1048,7 +1048,7 @@ if ($BuildOwsap) {
   # one SDK and no v100/v120 toolset, and MSBuild refuses the pinned version outright, so
   # strip the pin (let MSBuild use its default) and move every project to v143. The archive
   # is a throwaway copy, so this is a build-time retarget, not a change to their source.
-  $projs = @(Get-ChildItem -Recurse -File $sln.Directory.FullName -Filter *.vcxproj -ErrorAction SilentlyContinue)
+  $projs = @(Get-ChildItem -Recurse -File $sln.Directory.FullName -Include *.vcxproj,*.props -ErrorAction SilentlyContinue)
   $patched = 0
   foreach ($pj in $projs) {
     try {
