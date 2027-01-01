@@ -254,6 +254,47 @@ function Invoke-PackPair {
       & $uiProbe "origpack" $ow
     } else { L "mbprobe| origpack: no root.epk.orig/root.eix.orig beside the client pack" }
   }
+  # Client-side mailbox fix. The archive's uimailbox.py calls
+  # SetHyperLinkImpossible() with no argument, while ui.py defines it as
+  # (self, is_possible), so __BindEvent raises TypeError and the client dies the
+  # moment the compose window loads. The pair the user fixed calls
+  # SetHyperLinkImpossible(True) - four bytes more, nothing else changed. Make
+  # every copy the client can load say that: the one inside the pack we install,
+  # and every loose copy in the client tree, which is where the archive keeps its
+  # own (broken) copies. Publish the fixed file with the run so the repo can carry
+  # the canonical version. One byte-level replacement, so line endings, encoding
+  # and everything else in the file stay exactly as shipped.
+  $mbEnc = [System.Text.Encoding]::GetEncoding(28591)
+  $mbPack = Get-ChildItem -Recurse -File $work -Filter 'uimailbox.py' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($mbPack) {
+    $mbBytes = [System.IO.File]::ReadAllBytes($mbPack.FullName)
+    $mbText = $mbEnc.GetString($mbBytes)
+    if ($mbText.Contains('SetHyperLinkImpossible()')) {
+      $mbText = $mbText.Replace('SetHyperLinkImpossible()', 'SetHyperLinkImpossible(True)')
+      [System.IO.File]::WriteAllBytes($mbPack.FullName, $mbEnc.GetBytes($mbText))
+      L ("mbfix| patched the call inside the pack: " + $mbPack.FullName)
+    } elseif ($mbText.Contains('SetHyperLinkImpossible(True)')) {
+      L ("mbfix| the pack's own copy already passes True: " + $mbPack.FullName)
+    } else { L ("mbfix| no SetHyperLinkImpossible call found in the pack's copy: " + $mbPack.FullName) }
+    $mbFixed = [System.IO.File]::ReadAllBytes($mbPack.FullName)
+    $mbFixedSha = (Get-FileHash $mbPack.FullName -Algorithm SHA256).Hash.Substring(0,16)
+    L ("mbfix| fixed copy size=" + $mbFixed.Length + " sha=" + $mbFixedSha)
+    $looseFiles = Get-ChildItem -Recurse -File $clientRoot -Filter 'uimailbox.py' -ErrorAction SilentlyContinue
+    foreach ($lf in $looseFiles) {
+      $before = (Get-FileHash $lf.FullName -Algorithm SHA256).Hash.Substring(0,16)
+      if ($before -eq $mbFixedSha) { L ("mbfix| loose copy already fixed: " + $lf.FullName); continue }
+      try {
+        [System.IO.File]::WriteAllBytes($lf.FullName, $mbFixed)
+        L ("mbfix| replaced loose copy " + $lf.FullName + " " + $before + " -> " + (Get-FileHash $lf.FullName -Algorithm SHA256).Hash.Substring(0,16))
+      } catch { L ("mbfix| could not replace " + $lf.FullName + ": " + $_.Exception.Message) }
+    }
+    if ($looseFiles.Count -eq 0) { L "mbfix| no loose uimailbox.py in the client tree" }
+    try {
+      $pubShots = Join-Path $env:RUNNER_TEMP 'shots'
+      if (Test-Path $pubShots) { Copy-Item $mbPack.FullName (Join-Path $pubShots 'uimailbox-fixed.py') -Force; L "mbfix| published the fixed file with the run (uimailbox-fixed.py)" }
+    } catch { L ("mbfix| could not publish the fixed file: " + $_.Exception.Message) }
+  } else { L "mbfix| no uimailbox.py in the unpacked pack - nothing to fix or distribute" }
+
   $siPath = Join-Path $work 'root\serverinfo.py'
   if (-not (Test-Path $siPath)) {
     $found = Get-ChildItem -Recurse -File $work -Filter 'serverinfo.py' -ErrorAction SilentlyContinue | Select-Object -First 1
