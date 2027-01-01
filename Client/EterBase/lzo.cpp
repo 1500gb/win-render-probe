@@ -280,7 +280,16 @@ bool CLZObject::Decompress(XTEAMask::EKeyType eKeyType)
 
 		if (*(DWORD*)pbDecryptedBuffer != ms_dwFourCC)
 		{
-			TraceError("LZObject: key incorrect");
+			// BUILD-DIAG (mirror only)
+			unsigned long dbgKey[4] = { 0, 0, 0, 0 };
+			tea_debug_key(eKeyType, dbgKey);
+			const BYTE* pct = m_pbIn - sizeof(DWORD);
+			TraceError("LZObject: key incorrect type=%d key=%08lX,%08lX,%08lX,%08lX enc=%u comp=%u real=%u got=%08lX ct=%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X%02X",
+				(int)eKeyType, dbgKey[0], dbgKey[1], dbgKey[2], dbgKey[3],
+				m_pHeader->dwEncryptSize, m_pHeader->dwCompressedSize, m_pHeader->dwRealSize,
+				*(DWORD*)pbDecryptedBuffer,
+				pct[0], pct[1], pct[2], pct[3], pct[4], pct[5], pct[6], pct[7],
+				pct[8], pct[9], pct[10], pct[11], pct[12], pct[13], pct[14], pct[15]);
 			return false;
 		}
 

@@ -410,7 +410,10 @@ bool CEterPack::__BuildIndex(CEterFileDict& rkFileDict, bool bOverwrite)
 		m_bEncrypted = true;
 
 		if (!CLZO::Instance().Decompress(zObj, (const BYTE*)pvData, XTEAMask::EKeyType::XTEA_KEY))
+		{
+			TraceError("pack: index decrypt failed for %s", m_indexFileName); // BUILD-DIAG (mirror only)
 			return false;
+		}
 
 		if (zObj.GetSize() < EterPack::c_HeaderSize)
 			return false;

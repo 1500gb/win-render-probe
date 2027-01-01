@@ -88,6 +88,11 @@ __forceinline void get_xtea_key(xtea_key_type key_type, unsigned long* out_key)
 	}
 }
 
+void tea_debug_key(xtea_key_type key_type, unsigned long* out_key)
+{
+	get_xtea_key(key_type, out_key);
+}
+
 void tea_code(const unsigned long sz, const unsigned long sy, xtea_key_type key_type, unsigned long* dest)
 {
 	unsigned long y = sy, z = sz, sum = 0;

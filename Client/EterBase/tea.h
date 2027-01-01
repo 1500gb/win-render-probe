@@ -19,6 +19,9 @@ extern "C" {
 	int tea_encrypt(unsigned long* dest, const unsigned long* src, xtea_key_type key_type, int size);
 	int tea_decrypt(unsigned long* dest, const unsigned long* src, xtea_key_type key_type, int size);
 
+// BUILD-DIAG (mirror only): expose the runtime-rebuilt XTEA key for tracing
+	void tea_debug_key(xtea_key_type key_type, unsigned long* out_key);
+
 	int old_tea_encrypt(unsigned long* dest, const unsigned long* src, const unsigned long* key, int size);
 	int old_tea_decrypt(unsigned long* dest, const unsigned long* src, const unsigned long* key, int size);
 
