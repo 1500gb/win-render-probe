@@ -1060,7 +1060,9 @@ if ($BuildOwsap) {
     } catch { L ("build:owsap retarget failed " + $pj.Name + ": " + $_.Exception.Message) }
   }
   L ("build:owsap retargeted projects=" + $patched + " of " + $projs.Count)
-  $sdkArg = @()
+  # The mirror builds clean with the literal 10.0 (MSBuild picks the installed 10.x SDK); the
+  # archive projects only fail when they carry an exact version, so use the same literal here.
+  $sdkArg = @('/p:WindowsTargetPlatformVersion=10.0')
   & $msb $sln.FullName /m /nologo /v:m @sdkArg /p:Configuration=Distribute /p:Platform=Win32 /p:PlatformToolset=v143 /p:UseEnv=true /flp:LogFile=$log`;Verbosity=normal 2>&1 | ForEach-Object { L ("  build| " + $_) }
   $rc = $LASTEXITCODE
   $sw.Stop()
