@@ -708,6 +708,17 @@ if ($SmokeBuilt -and $script:BuiltExe -and (Test-Path $script:BuiltExe)) {
   if (-not (Test-Path $backup)) { Copy-Item $exe.FullName $backup -Force }
   Copy-Item $script:BuiltExe $exe.FullName -Force
   L ("smoke: replaced the archive exe with the built one at " + $exe.FullName + " size=" + (Get-Item $exe.FullName).Length)
+  # The built client (client-src main) is the newer pack-Index build: PackInitialize
+  # refuses to start without pack/Index, which the owsap archive does not ship, and
+  # stops on a "FATAL ERROR! File not exist: pack/Index" dialog before the login
+  # screen. Write the minimal index (first line PACK, no extra pairs) so the client
+  # registers pack/root, the pair the harness installed above.
+  $packDir = Join-Path $exe.DirectoryName 'pack'
+  if (Test-Path $packDir) {
+    $idxPath = Join-Path $packDir 'Index'
+    [System.IO.File]::WriteAllText($idxPath, "PACK`r`n", [System.Text.Encoding]::ASCII)
+    L ("smoke: wrote " + $idxPath + " (PACK) so the built client registers pack/root")
+  } else { L "smoke: no pack dir next to the exe, Index not written" }
 } else {
   if ($SmokeBuilt) { L "smoke: no built exe to swap in" }
 }
