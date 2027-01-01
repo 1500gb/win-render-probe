@@ -146,6 +146,69 @@ if ($Steps -match '(?:^|;)\s*zodiac:([A-Za-z0-9_-]+)\s*(?:;|$)') {
 
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
+# build:client turns this run into a measurement build of the C++ client instead of
+# a game run: it pulls the client-src mirror branch out of this repository, runs
+# msbuild with the modern toolset, and reports the error count and the error codes
+# so a retarget can be judged on numbers instead of hope. It exits before any
+# client download or launch.
+$BuildClient = $false
+if ($Steps -match '(?:^|;)\s*build:client\s*(?:;|$)') {
+  $BuildClient = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*build:client\s*(?=;|$)', '').Trim(';')
+  L "build:client requested from steps"
+}
+if ($BuildClient) {
+  Step "build:client - client source mirror, msbuild retarget"
+  try {
+    $ws = $env:GITHUB_WORKSPACE
+    $dest = Join-Path $env:RUNNER_TEMP 'clientsrc'
+    if (Test-Path $dest) { Remove-Item -Recurse -Force $dest }
+    New-Item -ItemType Directory -Force -Path $dest | Out-Null
+    $refs = (& git -C $ws ls-remote --heads origin client-src 2>&1 | Out-String)
+    L ("build: ls-remote client-src -> " + ($refs.Trim()))
+    if (-not ($refs -match 'client-src')) { throw "branch client-src is not on the remote yet" }
+    $fout = (& git -C $ws fetch --depth 1 origin client-src 2>&1 | Out-String)
+    L ("build: fetch rc=" + $LASTEXITCODE)
+    ($fout -split "`n" | Select-Object -Last 3) | ForEach-Object { if ($_ -ne "") { L ("  fetch| " + $_) } }
+    Push-Location $ws
+    try { & git archive FETCH_HEAD | tar -x -C $dest } finally { Pop-Location }
+    L ("build: extracted files=" + (Get-ChildItem -Recurse -File $dest -ErrorAction SilentlyContinue | Measure-Object).Count)
+    $sln = Get-ChildItem -Recurse -File $dest -Filter '*.sln' -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'Metin2Client' } | Select-Object -First 1
+    if (-not $sln) { $sln = Get-ChildItem -Recurse -File $dest -Filter '*.sln' -ErrorAction SilentlyContinue | Select-Object -First 1 }
+    if (-not $sln) { throw "no .sln found in the mirror" }
+    L ("build: solution=" + $sln.FullName)
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    $msb = $null
+    if (Test-Path $vswhere) { $msb = (& $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1) }
+    if (-not $msb) { $g = Get-Command msbuild.exe -ErrorAction SilentlyContinue; if ($g) { $msb = $g.Source } }
+    L ("build: msbuild=" + $msb)
+    if (-not $msb) { throw "msbuild not found on the runner" }
+    $log = Join-Path $env:RUNNER_TEMP 'msbuild.log'
+    if (Test-Path $log) { Remove-Item $log -Force }
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $buildOut = (& $msb $sln.FullName /p:Configuration=Distribute /p:Platform=Win32 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /m /nologo /verbosity:minimal "/flp:logfile=$log;verbosity=normal" 2>&1 | Out-String)
+    $rc = $LASTEXITCODE
+    $sw.Stop()
+    L ("build: msbuild rc=" + $rc + " seconds=" + [int]$sw.Elapsed.TotalSeconds)
+    $lines = @()
+    if (Test-Path $log) { $lines = Get-Content $log } else { $lines = ($buildOut -split "`n") }
+    $errs = @($lines | Select-String -Pattern ': error ')
+    $warns = @($lines | Select-String -Pattern ': warning ')
+    L ("build: errors=" + $errs.Count + " warnings=" + $warns.Count)
+    $errs | ForEach-Object { if ($_.Line -match ': error ([A-Z]+[0-9]+)') { $Matches[1] } } | Group-Object | Sort-Object Count -Descending | Select-Object -First 15 | ForEach-Object { L ("  code " + $_.Name + " x" + $_.Count) }
+    foreach ($pat in @('auto_ptr','C1083','C2039','C2065','C4996','C2664','C2220','C2440','LNK','register','strcpy')) {
+      L ("  count " + $pat + " = " + (@($lines | Select-String -Pattern $pat -SimpleMatch).Count))
+    }
+    $errs | Select-Object -First 40 | ForEach-Object { L ("  err| " + $_.Line.Trim()) }
+    if ($errs.Count -eq 0 -and $rc -ne 0) { ($lines | Select-Object -Last 30) | ForEach-Object { L ("  tail| " + $_) } }
+    $outExe = Get-ChildItem -Recurse -File $sln.DirectoryName -Filter 'Metin2Client.exe' -ErrorAction SilentlyContinue | Select-Object -First 3
+    foreach ($oe in $outExe) { L ("build: produced " + $oe.FullName + " " + $oe.Length + " bytes") }
+  } catch {
+    L ("build FAILED: " + $_.Exception.Message)
+  }
+  exit 0
+}
+
 $clientRoot = "C:\client"
 
 if (-not $ServerIp) { throw "server address not provided" }
