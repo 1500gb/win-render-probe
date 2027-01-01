@@ -235,8 +235,16 @@ if ($BuildClient) {
     $errs | Where-Object { $_.Line -match 'LNK2001|LNK2019' } | ForEach-Object { if ($_.Line -match '\(\?([^)]+)\)') { $Matches[1] } } | Sort-Object -Unique | Select-Object -First 25 | ForEach-Object { L ("  unresolved| " + $_) }
     $errs | Select-Object -First 40 | ForEach-Object { L ("  err| " + $_.Line.Trim()) }
     if ($errs.Count -eq 0 -and $rc -ne 0) { ($lines | Select-Object -Last 30) | ForEach-Object { L ("  tail| " + $_) } }
-    $outExe = Get-ChildItem -Recurse -File $sln.DirectoryName -Filter 'Metin2Client.exe' -ErrorAction SilentlyContinue | Select-Object -First 3
-    foreach ($oe in $outExe) { L ("build: produced " + $oe.FullName + " " + $oe.Length + " bytes") }
+    $outExe = Get-ChildItem -Recurse -File $sln.DirectoryName -Filter 'metin2client.exe' -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 3
+    foreach ($oe in $outExe) {
+      L ("build: produced " + $oe.FullName + " " + $oe.Length + " bytes sha=" + (Get-FileHash $oe.FullName -Algorithm SHA256).Hash.Substring(0,16))
+      # ship the exe in the evidence artifact so it can be dropped into a client copy
+      if ($rc -eq 0) {
+        $dest2 = Join-Path $shotDir 'metin2client-built.exe'
+        Copy-Item $oe.FullName $dest2 -Force
+        L ("build: artifact copy " + $dest2 + " " + (Get-Item $dest2).Length + " bytes")
+      }
+    }
   } catch {
     L ("build FAILED: " + $_.Exception.Message)
   }
