@@ -115,6 +115,14 @@ if ($Steps -match '(?:^|;)\s*pack:([A-Za-z0-9_-]+)\s*(?:;|$)') {
   $env:ROOT_PAIR_OVERRIDE = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/' + $packName + '/'
   L ("pack override from steps: " + $packName + " -> " + $env:ROOT_PAIR_OVERRIDE)
 }
+# dump:eterpack copies the archive's own EterPack module (and the EterBase files it leans on)
+# into the evidence folder so it can be diffed against the mirror, then exits.
+$DumpEterpack = $false
+if ($Steps -match '(?:^|;)\s*dump:eterpack\s*(?:;|$)') {
+  $DumpEterpack = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*dump:eterpack\s*(?=;|$)', '').Trim(';')
+  L "dump:eterpack requested from steps"
+}
 # build:owsap builds the client from the source the archive itself ships (Srcs\Client\M2Client.sln)
 # instead of the mirror branch: that source is the one its packs and keys belong to, so the
 # resulting exe should read the data without any key porting. The run ends after the build.
@@ -1084,6 +1092,28 @@ if ($BuildOwsap) {
   L "build:owsap done"
   if (-not $SmokeOwsap) { exit 0 }
   L "smoke:owsap continuing into the normal launch with the archive-built exe"
+}
+
+if ($DumpEterpack) {
+  Step "dump:eterpack - the archive's EterPack module into the evidence folder"
+  $dst = Join-Path $shotDir 'eterpack'
+  New-Item -ItemType Directory -Force -Path $dst | Out-Null
+  $ep = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Srcs\\Client\\EterPack$' } | Select-Object -First 1
+  if ($ep) {
+    Copy-Item -Path (Join-Path $ep.FullName '*') -Destination $dst -Recurse -Force
+    L ("dump: source=" + $ep.FullName)
+  } else { L "dump: EterPack dir not found" }
+  $base = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Srcs\\Client\\EterBase$' } | Select-Object -First 1
+  if ($base) {
+    foreach ($f in @('lzo.h','lzo.cpp','cipher.h','cipher.cpp','CRC32.cpp','CRC32.h','tea.h','tea.cpp')) {
+      $p2 = Join-Path $base.FullName $f
+      if (Test-Path $p2) { Copy-Item -Path $p2 -Destination (Join-Path $dst ('EterBase_' + $f)) -Force }
+    }
+    L ("dump: eterbase=" + $base.FullName)
+  }
+  Get-ChildItem -Recurse -File $dst | Sort-Object FullName | ForEach-Object { L ("dump: " + $_.FullName.Replace($dst,'') + " " + $_.Length) }
+  L "dump:eterpack done"
+  exit 0
 }
 
 Step "launch"
