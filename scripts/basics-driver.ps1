@@ -334,7 +334,8 @@ if ($ZodiacPrep) {
       if ($applied) { break }
       foreach ($py in $pyNames) { Copy-Item ($pristine[$py]) (Join-Path $rootDir $py) -Force }
       $allOk = $true
-      foreach ($zf in @('game.py.patch','interfacemodule.py.patch')) {
+      foreach ($zf in @('game.py.patch','interfacemodule.py.patch','game.py.mouse.patch')) {
+        if (-not (Test-Path (Join-Path $zDir $zf))) { L ("zodiac optional patch absent: " + $zf); continue }
         $pf = Join-Path $zDir $zf
         if ($ap.variant -eq 'crlf') {
           $pf2 = Join-Path $work ($zf + '.crlf')
@@ -359,6 +360,8 @@ if ($ZodiacPrep) {
         $blocks = (Select-String -Path (Join-Path $rootDir 'game.py') -Pattern 'ZODIAC_TEMPLE_DEMO' -SimpleMatch | Measure-Object).Count
         $hooks = (Select-String -Path (Join-Path $rootDir 'interfacemodule.py') -Pattern 'OpenZodiacDemo' -SimpleMatch | Measure-Object).Count
         L ("zodiac after " + $ap.kind + "/" + $ap.variant + " (" + $ap.exe + "): game.py blocks=" + $blocks + " interfacemodule hooks=" + $hooks)
+        $mouse = (Select-String -Path (Join-Path $rootDir 'game.py') -Pattern 'ZODIAC_TEMPLE_DEMO_MOUSE' -SimpleMatch | Measure-Object).Count
+        L ("zodiac after " + $ap.kind + "/" + $ap.variant + ": mouse hook blocks=" + $mouse)
         if ($blocks -gt 0 -and $hooks -gt 0) { $applied = $true }
       }
     }
