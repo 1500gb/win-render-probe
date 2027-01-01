@@ -140,6 +140,11 @@ class ZodiacWindow(ui.ScriptWindow):
 		return lambda : self.__OnClickCell(1, value)
 
 	def __OnClickCell(self, type, value):
+		try:
+			import dbg
+			dbg.TraceError("zodiac cell click fired: type=%d value=%d" % (type, value))
+		except:
+			pass
 		if self.demoMode:
 			# f9-hook demo: toggle the mark locally so a click is visible without a server
 			bit = 1 << value
