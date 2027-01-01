@@ -999,6 +999,35 @@ if ($BuildOwsap) {
     if (Test-Path $extLib) { $env:LIB = $extLib + ';' + $env:LIB }
     L ("build:owsap INCLUDE=" + $env:INCLUDE)
     L ("build:owsap LIB=" + $env:LIB)
+    # Quoted includes resolve relative to the including file first, and the VC++ build does
+    # not inherit the INCLUDE environment by default, so put the SDK headers exactly where
+    # the sources look for them.
+    $sc = Join-Path $clientRoot 'owsap-6-4-2\Srcs\Client'
+    $copies = @(
+      @{ to = (Join-Path $sc 'EterBase\lzo'); from = (Join-Path $stage 'lzo-2.03'); dir = $true },
+      @{ to = (Join-Path $sc 'EterPack\cryptopp'); from = (Join-Path $stage 'cryptopp'); dir = $true },
+      @{ to = (Join-Path $sc 'EterGrnLib'); from = (Join-Path $stage 'granny.h'); dir = $false },
+      @{ to = (Join-Path $sc 'EterLib'); from = (Join-Path $stage 'granny.h'); dir = $false },
+      @{ to = (Join-Path $sc 'MilesLib'); from = (Join-Path $stage 'MSS.H'); dir = $false },
+      @{ to = (Join-Path $sc 'SpeedTreeLib'); from = (Join-Path $stage 'SpeedTreeRT.h'); dir = $false }
+    )
+    foreach ($c in $copies) {
+      try {
+        if ($c.dir) { Copy-Item -Path $c.from -Destination $c.to -Recurse -Force }
+        else { Copy-Item -Path $c.from -Destination (Join-Path $c.to (Split-Path $c.from -Leaf)) -Force }
+      } catch { L ("build:owsap copy failed " + $c.from + ": " + $_.Exception.Message) }
+    }
+    $dx = @('d3d8.h','d3d8caps.h','d3d8types.h','d3d.h','d3dcaps.h','d3dtypes.h','d3dx8.h','d3dx8core.h','d3dx8effect.h','d3dx8math.h','d3dx8math.inl','d3dx8mesh.h','d3dx8shape.h','d3dx8tex.h','dxfile.h','dxtrans.h','amstream.h')
+    foreach ($h in $dx) {
+      $src = Join-Path $stage $h
+      if (Test-Path $src) {
+        foreach ($proj in @('EterLib','EffectLib','GameLib','ScriptLib','SphereLib','SpeedTreeLib','PRTerrainLib','EterPythonLib','EterImageLib','CRootLib')) {
+          $dstDir = Join-Path $sc $proj
+          if (Test-Path $dstDir) { Copy-Item -Path $src -Destination (Join-Path $dstDir $h) -Force -ErrorAction SilentlyContinue }
+        }
+      }
+    }
+    L "build:owsap SDK headers placed next to the sources"
   } catch { L ("build:owsap extern setup failed: " + $_.Exception.Message) }
   $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
   $msb = $null
@@ -1007,7 +1036,7 @@ if ($BuildOwsap) {
   L ("build:owsap msbuild=" + $msb)
   $log = Join-Path $env:RUNNER_TEMP 'owsap-build.log'
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  & $msb $sln.FullName /m /nologo /v:m /p:Configuration=Distribute /p:Platform=Win32 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /flp:LogFile=$log`;Verbosity=normal 2>&1 | ForEach-Object { L ("  build| " + $_) }
+  & $msb $sln.FullName /m /nologo /v:m /p:Configuration=Distribute /p:Platform=Win32 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /p:UseEnv=true /flp:LogFile=$log`;Verbosity=normal 2>&1 | ForEach-Object { L ("  build| " + $_) }
   $rc = $LASTEXITCODE
   $sw.Stop()
   L ("build:owsap rc=" + $rc + " seconds=" + [int]$sw.Elapsed.TotalSeconds)
