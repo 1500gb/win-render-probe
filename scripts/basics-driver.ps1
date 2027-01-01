@@ -157,6 +157,17 @@ if ($Steps -match '(?:^|;)\s*build:client\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*build:client\s*(?=;|$)', '').Trim(';')
   L "build:client requested from steps"
 }
+# smoke:built builds the client and then keeps going: the freshly built exe replaces
+# the archive's own exe before launch, so the run can shoot the login screen without
+# logging in anywhere.
+$SmokeBuilt = $false
+$script:BuiltExe = $null
+if ($Steps -match '(?:^|;)\s*smoke:built\s*(?:;|$)') {
+  $SmokeBuilt = $true
+  $BuildClient = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*smoke:built\s*(?=;|$)', '').Trim(';')
+  L "smoke:built requested from steps - build, swap the exe in, launch, do not log in"
+}
 if ($BuildClient) {
   Step "build:client - client source mirror, msbuild retarget"
   try {
@@ -243,12 +254,14 @@ if ($BuildClient) {
         $dest2 = Join-Path $shotDir 'metin2client-built.exe'
         Copy-Item $oe.FullName $dest2 -Force
         L ("build: artifact copy " + $dest2 + " " + (Get-Item $dest2).Length + " bytes")
+        $script:BuiltExe = $oe.FullName
       }
     }
   } catch {
     L ("build FAILED: " + $_.Exception.Message)
   }
-  exit 0
+  if (-not $SmokeBuilt) { exit 0 }
+  L "smoke: continuing into the normal launch with the built exe"
 }
 
 $clientRoot = "C:\client"
@@ -690,6 +703,14 @@ $pick = $cands | Where-Object { $_.Name -match '(?i)metin2(Release|Client)?\.exe
 if (-not $pick) { $pick = $cands | Where-Object { $_.Name -match '(?i)metin|client' } | Select-Object -First 1 }
 if (-not $pick) { $pick = $cands | Sort-Object Length -Descending | Select-Object -First 1 }
 $exe = $pick
+if ($SmokeBuilt -and $script:BuiltExe -and (Test-Path $script:BuiltExe)) {
+  $backup = $exe.FullName + '.archive'
+  if (-not (Test-Path $backup)) { Copy-Item $exe.FullName $backup -Force }
+  Copy-Item $script:BuiltExe $exe.FullName -Force
+  L ("smoke: replaced the archive exe with the built one at " + $exe.FullName + " size=" + (Get-Item $exe.FullName).Length)
+} else {
+  if ($SmokeBuilt) { L "smoke: no built exe to swap in" }
+}
 L ("chosen exe=" + $exe.FullName + " size=" + $exe.Length)
 $workdir = $exe.DirectoryName
 L ("workdir=" + $workdir)
