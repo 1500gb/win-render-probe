@@ -201,7 +201,13 @@ if ($BuildClient) {
       $cerrs = @($clines | Select-String -Pattern ': error ')
       L ("build: cryptopp errors=" + $cerrs.Count)
       $cerrs | Select-Object -First 15 | ForEach-Object { L ("  crypt-err| " + $_.Line.Trim()) }
-      $newLib = Get-ChildItem -Recurse -File $cryptOut -Filter 'cryptlib.lib' -ErrorAction SilentlyContinue | Select-Object -First 1
+      $cryptOuts = Get-ChildItem -Recurse -File $cryptOut -ErrorAction SilentlyContinue | Select-Object -First 20
+      foreach ($co in $cryptOuts) { L ("  crypt-out| " + $co.FullName + " " + $co.Length) }
+      # the project may keep its own OutDir, so look for the lib anywhere it landed
+      $newLib = Get-ChildItem -Recurse -File $cryptOut -Filter 'cryptlib*.lib' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if (-not $newLib) {
+        $newLib = Get-ChildItem -Recurse -File $dest -Filter 'cryptlib*.lib' -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch 'Extern.lib' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+      }
       if ($newLib) {
         $target = Join-Path $sln.DirectoryName '..\Extern\lib\cryptlib-5.6.1MT.lib'
         $target = [IO.Path]::GetFullPath($target)
