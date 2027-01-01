@@ -90,20 +90,33 @@ class ZodiacWindow(ui.ScriptWindow):
 			col = value % COL_COUNT
 			row = value / COL_COUNT
 
-			cell = ui.Window()
+			cell = ui.Button()
 			cell.SetParent(self.checkWindow)
 			cell.SetPosition(col * cellWidth, row * cellHeight)
 			cell.SetSize(cellWidth, cellHeight)
-			self.__BindCellClick(cell, value)
+			try:
+				cell.SetEvent(ui.__mem_func__(_ZodiacCellClick(self, 0, value).__call__))
+				if not hasattr(self, "bindModeLogged"):
+					self.bindModeLogged = True
+					import dbg
+					dbg.TraceError("zodiac cell click bind: button-setevent")
+			except:
+				if not hasattr(self, "bindModeLogged"):
+					self.bindModeLogged = True
+					try:
+						import dbg
+						dbg.TraceError("zodiac cell click bind: button-setevent-failed")
+					except:
+						pass
 			cell.Show()
 
-			yellowCheck = ui.Image()
+			yellowCheck = ui.ImageBox()
 			yellowCheck.SetParent(self.checkWindow)
 			yellowCheck.LoadImage(CHECK_YELLOW_IMAGE)
 			yellowCheck.SetPosition(col * cellWidth, row * cellHeight)
 			yellowCheck.Hide()
 
-			greenCheck = ui.Image()
+			greenCheck = ui.ImageBox()
 			greenCheck.SetParent(self.checkWindow)
 			greenCheck.LoadImage(CHECK_GREEN_IMAGE)
 			greenCheck.SetPosition(col * cellWidth, row * cellHeight)
@@ -119,40 +132,6 @@ class ZodiacWindow(ui.ScriptWindow):
 	# worked is written to syserr.
 	def OnCellClick(self, type, value):
 		self.__OnClickCell(type, value)
-
-	def __BindCellClick(self, cell, value):
-		yellow = ui.__mem_func__(_ZodiacCellClick(self, 0, value).__call__)
-		green = ui.__mem_func__(_ZodiacCellClick(self, 1, value).__call__)
-		mode = "none"
-		if hasattr(cell, "SetMouseLeftButtonDownEvent"):
-			try:
-				cell.SetMouseLeftButtonDownEvent(yellow)
-				cell.SetMouseRightButtonDownEvent(green)
-				mode = "leftright"
-			except:
-				mode = "leftright-failed"
-		elif hasattr(cell, "SetMouseEvent"):
-			try:
-				cell.SetMouseEvent(ui.MOUSE_LEFT_BUTTON_DOWN, yellow)
-				cell.SetMouseEvent(ui.MOUSE_RIGHT_BUTTON_DOWN, green)
-				mode = "mouseevent"
-			except:
-				mode = "mouseevent-failed"
-		elif hasattr(cell, "SetMouseLeftButtonDownEventHandler"):
-			try:
-				cell.SetMouseLeftButtonDownEventHandler(yellow)
-				cell.SetMouseRightButtonDownEventHandler(green)
-				mode = "handler"
-			except:
-				mode = "handler-failed"
-		if not hasattr(self, "bindModeLogged"):
-			self.bindModeLogged = True
-			try:
-				import dbg
-				dbg.TraceError("zodiac cell click bind: " + mode)
-			except:
-				pass
-		return mode
 
 	def __MakeYellowClickEvent(self, value):
 		return lambda : self.__OnClickCell(0, value)
