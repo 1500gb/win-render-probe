@@ -124,6 +124,17 @@ if ($Steps -match '(?:^|;)\s*build:owsap\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*build:owsap\s*(?=;|$)', '').Trim(';')
   L "build:owsap requested from steps"
 }
+# smoke:owsap builds the client from the archive's own source and then keeps going: the exe
+# it produced is swapped in before launch, so the run can shoot the login screen with the
+# client whose packs and keys are its own.
+$SmokeOwsap = $false
+if ($Steps -match '(?:^|;)\s*smoke:owsap\s*(?:;|$)') {
+  $SmokeOwsap = $true
+  $BuildOwsap = $true
+  $SmokeBuilt = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*smoke:owsap\s*(?=;|$)', '').Trim(';')
+  L "smoke:owsap requested from steps - build from the archive source, swap the exe in, launch"
+}
 # packkey:scan searches the archive's own packer and client binaries for the TEA key that
 # owsap's packs were encrypted with, and exits. The oracle is the .eix index: its payload
 # is a TEA-encrypted LZ object, so the right key decrypts the first block to the "MCOZ"
@@ -1008,9 +1019,15 @@ if ($BuildOwsap) {
     foreach ($k2 in ($codes.Keys | Sort-Object)) { L ("  count " + $k2 + " = " + $codes[$k2]) }
     $errs | Select-Object -First 30 | ForEach-Object { L ("  err| " + $_.Line.Trim()) }
   }
-  Get-ChildItem -Recurse -File $clientRoot -Include metin2client.exe,Metin2Release.exe -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 4 | ForEach-Object { L ("build:owsap exe " + $_.FullName + " " + $_.Length + " " + $_.LastWriteTime) }
+  $built = @(Get-ChildItem -Recurse -File $clientRoot -Include metin2client.exe,Metin2Release.exe -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
+  $built | Select-Object -First 4 | ForEach-Object { L ("build:owsap exe " + $_.FullName + " " + $_.Length + " " + $_.LastWriteTime) }
+  if ($built.Count -gt 0) {
+    $script:BuiltExe = $built[0].FullName
+    L ("build:owsap picked exe=" + $script:BuiltExe + " size=" + $built[0].Length)
+  }
   L "build:owsap done"
-  exit 0
+  if (-not $SmokeOwsap) { exit 0 }
+  L "smoke:owsap continuing into the normal launch with the archive-built exe"
 }
 
 Step "launch"
