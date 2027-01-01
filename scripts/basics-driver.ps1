@@ -321,9 +321,11 @@ if ($ZodiacPrep) {
     $gitPatch = "C:\Program Files\Git\usr\bin\patch.exe"
     $sp = Get-Command patch.exe -ErrorAction SilentlyContinue
     $appliers = @()
-    if ($gitExe) { $appliers += @{ kind='git'; exe=$gitExe } }
-    if (Test-Path $gitPatch) { $appliers += @{ kind='patch'; exe=$gitPatch } }
-    if ($sp) { $appliers += @{ kind='patch'; exe=$sp.Source } }
+    foreach ($variant in @('lf','crlf')) {
+      if ($gitExe) { $appliers += @{ kind='git'; exe=$gitExe; variant=$variant } }
+      if (Test-Path $gitPatch) { $appliers += @{ kind='patch'; exe=$gitPatch; variant=$variant } }
+      if ($sp) { $appliers += @{ kind='patch'; exe=$sp.Source; variant=$variant } }
+    }
     L ("zodiac appliers: " + (($appliers | ForEach-Object { $_.kind + ":" + $_.exe }) -join " | "))
     $applied = $false
     foreach ($ap in $appliers) {
@@ -332,20 +334,29 @@ if ($ZodiacPrep) {
       $allOk = $true
       foreach ($zf in @('game.py.patch','interfacemodule.py.patch')) {
         $pf = Join-Path $zDir $zf
+        if ($ap.variant -eq 'crlf') {
+          $pf2 = Join-Path $work ($zf + '.crlf')
+          if (-not (Test-Path $pf2)) {
+            $ptxt = [System.IO.File]::ReadAllText($pf)
+            $ptxt = ($ptxt -replace "`r`n", "`n") -replace "`n", "`r`n"
+            [System.IO.File]::WriteAllText($pf2, $ptxt)
+          }
+          $pf = $pf2
+        }
         if ($ap.kind -eq 'git') {
           $out = (& $ap.exe -C $rootDir apply -p3 --ignore-whitespace --whitespace=nowarn $pf 2>&1 | Out-String); $rc = $LASTEXITCODE
         } else {
           Push-Location $rootDir
           try { $out = (& $ap.exe -p3 --batch --forward --binary -i $pf 2>&1 | Out-String); $rc = $LASTEXITCODE } finally { Pop-Location }
         }
-        L ("zodiac apply[" + $ap.kind + "] " + $zf + " rc=" + $rc)
+        L ("zodiac apply[" + $ap.kind + "/" + $ap.variant + "] " + $zf + " rc=" + $rc)
         ($out -split "`n" | Select-Object -First 6) | ForEach-Object { if ($_ -ne "") { L ("  apply| " + $_) } }
         if ($rc -ne 0) { $allOk = $false; break }
       }
       if ($allOk) {
         $blocks = (Select-String -Path (Join-Path $rootDir 'game.py') -Pattern 'ZODIAC_TEMPLE_DEMO' -SimpleMatch | Measure-Object).Count
         $hooks = (Select-String -Path (Join-Path $rootDir 'interfacemodule.py') -Pattern 'OpenZodiacDemo' -SimpleMatch | Measure-Object).Count
-        L ("zodiac after " + $ap.kind + " (" + $ap.exe + "): game.py blocks=" + $blocks + " interfacemodule hooks=" + $hooks)
+        L ("zodiac after " + $ap.kind + "/" + $ap.variant + " (" + $ap.exe + "): game.py blocks=" + $blocks + " interfacemodule hooks=" + $hooks)
         if ($blocks -gt 0 -and $hooks -gt 0) { $applied = $true }
       }
     }
