@@ -115,6 +115,15 @@ if ($Steps -match '(?:^|;)\s*pack:([A-Za-z0-9_-]+)\s*(?:;|$)') {
   $env:ROOT_PAIR_OVERRIDE = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/' + $packName + '/'
   L ("pack override from steps: " + $packName + " -> " + $env:ROOT_PAIR_OVERRIDE)
 }
+# build:owsap builds the client from the source the archive itself ships (Srcs\Client\M2Client.sln)
+# instead of the mirror branch: that source is the one its packs and keys belong to, so the
+# resulting exe should read the data without any key porting. The run ends after the build.
+$BuildOwsap = $false
+if ($Steps -match '(?:^|;)\s*build:owsap\s*(?:;|$)') {
+  $BuildOwsap = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*build:owsap\s*(?=;|$)', '').Trim(';')
+  L "build:owsap requested from steps"
+}
 # packkey:scan searches the archive's own packer and client binaries for the TEA key that
 # owsap's packs were encrypted with, and exits. The oracle is the .eix index: its payload
 # is a TEA-encrypted LZ object, so the right key decrypts the first block to the "MCOZ"
@@ -942,6 +951,40 @@ public static class PackKeyScan {
     }
   } else { L "packkey: no root.eix found" }
   L "packkey:scan done"
+  exit 0
+}
+
+if ($BuildOwsap) {
+  Step "build:owsap - build the client from the source the archive ships"
+  $sln = Get-ChildItem -Recurse -File $clientRoot -Filter 'M2Client.sln' -ErrorAction SilentlyContinue | Select-Object -First 1
+  if (-not $sln) { L "build:owsap: M2Client.sln not found in the archive"; exit 0 }
+  L ("build:owsap solution=" + $sln.FullName)
+  $epp = Join-Path $sln.Directory.FullName 'EterPack\EterPack.cpp'
+  if (Test-Path $epp) {
+    $k = Select-String -Path $epp -Pattern 's_adwEterPackKey|s_adwEterPackSecurityKey' -Context 0,6 -ErrorAction SilentlyContinue
+    foreach ($x in $k) { L ("  src| " + $x.Line.Trim()); foreach ($c in $x.Context.PostContext) { L ("  src| " + $c.Trim()) } }
+  }
+  $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+  $msb = $null
+  if (Test-Path $vswhere) { $msb = (& $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1) }
+  if (-not $msb) { $g = Get-Command msbuild.exe -ErrorAction SilentlyContinue; if ($g) { $msb = $g.Source } }
+  L ("build:owsap msbuild=" + $msb)
+  $log = Join-Path $env:RUNNER_TEMP 'owsap-build.log'
+  $sw = [Diagnostics.Stopwatch]::StartNew()
+  & $msb $sln.FullName /m /nologo /v:m /p:Configuration=Distribute /p:Platform=Win32 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0 /flp:LogFile=$log`;Verbosity=normal 2>&1 | ForEach-Object { L ("  build| " + $_) }
+  $rc = $LASTEXITCODE
+  $sw.Stop()
+  L ("build:owsap rc=" + $rc + " seconds=" + [int]$sw.Elapsed.TotalSeconds)
+  if (Test-Path $log) {
+    $errs = Select-String -Path $log -Pattern 'error [A-Z]+[0-9]+' -ErrorAction SilentlyContinue
+    L ("build:owsap errors=" + @($errs).Count)
+    $codes = @{}
+    foreach ($e in $errs) { if ($e.Line -match 'error ([A-Z]+[0-9]+)') { $c = $Matches[1]; $codes[$c] = 1 + $codes[$c] } }
+    foreach ($k2 in ($codes.Keys | Sort-Object)) { L ("  count " + $k2 + " = " + $codes[$k2]) }
+    $errs | Select-Object -First 30 | ForEach-Object { L ("  err| " + $_.Line.Trim()) }
+  }
+  Get-ChildItem -Recurse -File $clientRoot -Include metin2client.exe,Metin2Release.exe -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 4 | ForEach-Object { L ("build:owsap exe " + $_.FullName + " " + $_.Length + " " + $_.LastWriteTime) }
+  L "build:owsap done"
   exit 0
 }
 
