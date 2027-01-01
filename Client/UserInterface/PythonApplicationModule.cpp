@@ -290,7 +290,7 @@ PyObject* appLoadLocaleAddr(PyObject* poSelf, PyObject* poArgs)
 
 	char* buf = (char*)_alloca(size);
 	//int decSize =
-	tea_decrypt((unsigned long*)buf, (const unsigned long*)enc, (const unsigned long*)key, size);
+	old_tea_decrypt((unsigned long*)buf, (const unsigned long*)enc, (const unsigned long*)key, size);
 	unsigned int retSize = *(unsigned int*)buf;
 	char* ret = buf + sizeof(unsigned int);
 	return Py_BuildValue("s#", ret, retSize);

@@ -6,14 +6,6 @@
 
 bool CPythonNonPlayer::LoadNonPlayerData(const char * c_szFileName)
 {
-	static DWORD s_adwMobProtoKey[4] =
-	{
-		4813894,
-		18955,
-		552631,
-		6822045
-	};
-
 	CMappedFile file;
 	LPCVOID pvData;
 
@@ -41,7 +33,7 @@ bool CPythonNonPlayer::LoadNonPlayerData(const char * c_szFileName)
 
 	CLZObject zObj;
 
-	if (!CLZO::Instance().Decompress(zObj, pbData, s_adwMobProtoKey))
+	if (!CLZO::Instance().Decompress(zObj, pbData, XTEAMask::EKeyType::XTEA_MOB_PROTO_KEY))
 	{
 		delete [] pbData;
 		return false;

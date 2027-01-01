@@ -33,7 +33,7 @@ void CAccountConnector::__BuildClientKey_20050304Myevan()
 	for (DWORD i = 0; i < 4; ++i)
 		g_adwEncryptKey[i] = random();
 
-	tea_encrypt((DWORD *) g_adwDecryptKey, (const DWORD *) g_adwEncryptKey, (const DWORD *) (c_pszKey+37), 16);
+	old_tea_encrypt((DWORD *) g_adwDecryptKey, (const DWORD *) g_adwEncryptKey, (const DWORD *) (c_pszKey+37), 16);
 //	TEA_Encrypt((DWORD *) g_adwDecryptKey, (const DWORD *) g_adwEncryptKey, (const DWORD *) (c_pszKey+37), 16);
 }
 // END_OF_CHINA_CRYPT_KEY
