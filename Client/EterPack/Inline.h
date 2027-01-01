@@ -1,10 +1,10 @@
-#ifndef __INC_ETERPACK_INLINE_H__
-#define __INC_ETERPACK_INLINE_H__
+#ifndef __INC_ETER_PACK_LIB_INLINE_H__
+#define __INC_ETER_PACK_LIB_INLINE_H__
 
 inline void inlinePathCreate(const char* path)
 {
 	char dir[64];
-	const char* p, *k;
+	const char* p, * k;
 
 	p = path + 3;
 
@@ -19,16 +19,16 @@ inline void inlinePathCreate(const char* path)
 
 inline void inlineConvertPackFilename(char* name)
 {
-	char * p = name;
+	char* p = name;
 
 	while (*p)
 	{
 		if (*p == '\\')
 			*p = '/';
 		else
-			*p = (int) tolower(*p);
+			*p = (int)tolower(*p);
 		p++;
 	}
 }
 
-#endif
+#endif // __INC_ETER_PACK_INLINE_H__

@@ -26,6 +26,8 @@
 #include "../EterBase/Debug.h"
 #include "../EterBase/CRC32.h"
 
+#include "../UserInterface/Locale_inc.h"
+
 #ifdef __THEMIDA__
 #include <ThemidaSDK.h>
 #endif
@@ -33,13 +35,10 @@
 #include <iostream>
 #include <fstream>
 
-#define ENABLE_CRC32_CHECK
-
-
 void CMakePackLog::SetFileName(const char* c_szFileName)
 {
-	m_stFileName=c_szFileName;
-	m_stFileName +=".log";
+	m_stFileName = c_szFileName;
+	m_stFileName += ".log";
 	m_stErrorFileName = c_szFileName;
 	m_stErrorFileName += ".err";
 }
@@ -52,16 +51,16 @@ CMakePackLog& CMakePackLog::GetSingleton()
 
 CMakePackLog::CMakePackLog()
 {
-	m_fp=NULL;
+	m_fp = NULL;
 	m_fp_err = NULL;
 }
 
 CMakePackLog::~CMakePackLog()
 {
-	if (NULL!=m_fp)
+	if (NULL != m_fp)
 	{
 		fclose(m_fp);
-		m_fp=NULL;
+		m_fp = NULL;
 	}
 	if (NULL != m_fp_err)
 	{
@@ -88,7 +87,7 @@ void CMakePackLog::Writef(const char* c_szFormat, ...)
 
 	char szBuf[1024];
 	int nBufLen = _vsnprintf(szBuf, sizeof(szBuf), c_szFormat, args);
-	szBuf[nBufLen] = '\0';
+	szBuf[nBufLen++] = '\0';
 	__Write(szBuf, nBufLen);
 }
 
@@ -100,12 +99,12 @@ void CMakePackLog::Writenf(const char* c_szFormat, ...)
 	va_list args;
 	va_start(args, c_szFormat);
 
-	char szBuf[1024+1];
-	int nBufLen = _vsnprintf(szBuf, sizeof(szBuf)-1, c_szFormat, args);
+	char szBuf[1024 + 1];
+	int nBufLen = _vsnprintf(szBuf, sizeof(szBuf) - 1, c_szFormat, args);
 	if (nBufLen > 0)
 	{
 		szBuf[nBufLen++] = '\n';
-		szBuf[nBufLen] = '\0';
+		szBuf[nBufLen++] = '\0';
 	}
 	__Write(szBuf, nBufLen);
 }
@@ -115,7 +114,7 @@ void CMakePackLog::Write(const char* c_szBuf)
 	if (!__IsLogMode())
 		return;
 
-	__Write(c_szBuf, strlen(c_szBuf)+1);
+	__Write(c_szBuf, strlen(c_szBuf) + 1);
 }
 
 void CMakePackLog::__Write(const char* c_szBuf, int nBufLen)
@@ -123,15 +122,13 @@ void CMakePackLog::__Write(const char* c_szBuf, int nBufLen)
 	if (!__IsLogMode())
 		return;
 
-	if (NULL==m_fp)
-		m_fp=fopen(m_stFileName.c_str(), "w");
+	if (NULL == m_fp)
+		m_fp = fopen(m_stFileName.c_str(), "w");
 
 	fwrite(c_szBuf, nBufLen, 1, m_fp);
 
 	printf("%s", c_szBuf);
 }
-
-
 
 void CMakePackLog::WriteErrorf(const char* c_szFormat, ...)
 {
@@ -143,7 +140,7 @@ void CMakePackLog::WriteErrorf(const char* c_szFormat, ...)
 
 	char szBuf[1024];
 	int nBufLen = _vsnprintf(szBuf, sizeof(szBuf), c_szFormat, args);
-	szBuf[nBufLen] = '\0';
+	szBuf[nBufLen++] = '\0';
 	__WriteError(szBuf, nBufLen);
 }
 
@@ -155,12 +152,12 @@ void CMakePackLog::WriteErrornf(const char* c_szFormat, ...)
 	va_list args;
 	va_start(args, c_szFormat);
 
-	char szBuf[1024+1];
-	int nBufLen = _vsnprintf(szBuf, sizeof(szBuf)-1, c_szFormat, args);
+	char szBuf[1024 + 1];
+	int nBufLen = _vsnprintf(szBuf, sizeof(szBuf) - 1, c_szFormat, args);
 	if (nBufLen > 0)
 	{
 		szBuf[nBufLen++] = '\n';
-		szBuf[nBufLen] = '\0';
+		szBuf[nBufLen++] = '\0';
 	}
 	__WriteError(szBuf, nBufLen);
 }
@@ -170,7 +167,7 @@ void CMakePackLog::WriteError(const char* c_szBuf)
 	if (!__IsLogMode())
 		return;
 
-	__WriteError(c_szBuf, strlen(c_szBuf)+1);
+	__WriteError(c_szBuf, strlen(c_szBuf) + 1);
 }
 
 void CMakePackLog::__WriteError(const char* c_szBuf, int nBufLen)
@@ -178,8 +175,8 @@ void CMakePackLog::__WriteError(const char* c_szBuf, int nBufLen)
 	if (!__IsLogMode())
 		return;
 
-	if (NULL==m_fp_err)
-		m_fp_err=fopen(m_stErrorFileName.c_str(), "w");
+	if (NULL == m_fp_err)
+		m_fp_err = fopen(m_stErrorFileName.c_str(), "w");
 
 	fwrite(c_szBuf, nBufLen, 1, m_fp_err);
 
@@ -189,26 +186,27 @@ void CMakePackLog::__WriteError(const char* c_szBuf, int nBufLen)
 void CMakePackLog::FlushError()
 {
 	std::wifstream iFile(m_stErrorFileName.c_str());
-    std::istream_iterator <std::wstring, wchar_t> iit(iFile);
-    std::istream_iterator <std::wstring, wchar_t> eos;
+	std::istream_iterator <std::wstring, wchar_t> iit(iFile);
+	std::istream_iterator <std::wstring, wchar_t> eos;
 
-    std::vector <std::wstring> vText;
+	std::vector <std::wstring> vText;
 
-    std::copy (iit, eos, std::back_inserter(vText));
+	std::copy(iit, eos, std::back_inserter(vText));
 
-    std::ostream_iterator <std::wstring, wchar_t, std::char_traits <wchar_t> > oit(std::wcout);
+	std::ostream_iterator <std::wstring, wchar_t, std::char_traits <wchar_t> > oit(std::wcout);
 
-    std::sort (vText.begin(), vText.end());
-    std::copy (vText.begin(), vText.end(), oit);
+	std::sort(vText.begin(), vText.end());
+	std::copy(vText.begin(), vText.end(), oit);
 }
+
 #ifdef __MAKE_PACK__
-FILE * CEterPack::ms_PackLogFile = NULL;
+FILE* CEterPack::ms_PackLogFile = NULL;
 #endif
+
 ///////////////////////////////////////////////////////////////////////////////
 CEterPack::CEterPack() : m_indexCount(0), m_indexData(NULL), m_FragmentSize(0), m_bEncrypted(false), m_bReadOnly(false), m_bDecrypedIV(false)
 {
 	m_pCSHybridCryptPolicy = new EterPackPolicy_CSHybridCrypt;
-
 }
 
 CEterPack::~CEterPack()
@@ -242,11 +240,11 @@ const std::string& CEterPack::GetPathName()
 	return m_stPathName;
 }
 
-bool CEterPack::Create(CEterFileDict& rkFileDict, const char * dbname, const char* pathName, bool bReadOnly, const BYTE* iv)
+bool CEterPack::Create(CEterFileDict& rkFileDict, const char* dbname, const char* pathName, bool bReadOnly, const BYTE* iv)
 {
 	if (iv)
 	{
-		m_stIV_Panama.assign((const char*) iv, 32);
+		m_stIV_Panama.assign((const char*)iv, 32);
 		m_bDecrypedIV = false;
 	}
 
@@ -255,14 +253,14 @@ bool CEterPack::Create(CEterFileDict& rkFileDict, const char * dbname, const cha
 	strncpy(m_dbName, dbname, DBNAME_MAX_LEN);
 
 	strncpy(m_indexFileName, dbname, MAX_PATH);
-	strcat(m_indexFileName, ".eix");
+	strcat(m_indexFileName, eter_pack_index_filename);
 
 	m_stDataFileName = dbname;
-	m_stDataFileName += ".epk";
+	m_stDataFileName += eter_pack_data_filename;
 
 	m_bReadOnly = bReadOnly;
 
-	// bReadOnly Î™®ÎìúÍ∞Ä ÏïÑÎãàÍ≥† Îç∞Ïù¥ÌÑ∞ Î≤†Ïù¥Ïä§Í∞Ä Ïó¥Î¶∞Îã§Î©¥ ÏÉùÏÑ± Ïã§Ìå®
+	// bReadOnly ∏µÂ∞° æ∆¥œ∞Ì µ•¿Ã≈Õ ∫£¿ÃΩ∫∞° ø≠∏∞¥Ÿ∏È ª˝º∫ Ω«∆–
 	if (!CreateIndexFile())
 		return false;
 
@@ -274,9 +272,9 @@ bool CEterPack::Create(CEterFileDict& rkFileDict, const char * dbname, const cha
 
 	if (m_bReadOnly)
 	{
-		//m_bIsDataLoaded = true;
-		//if (!m_file.Create(m_stDataFileName.c_str(), (const void**)&m_file_data, 0, 0))
-		//	return false;
+		// m_bIsDataLoaded = true;
+		// if (!m_file.Create(m_stDataFileName.c_str(), (const void**)&m_file_data, 0, 0))
+			// return false;
 	}
 	else
 	{
@@ -291,7 +289,7 @@ bool CEterPack::DecryptIV(DWORD dwPanamaKey)
 	if (m_stIV_Panama.length() != 32)
 		return false;
 
-	if (m_bDecrypedIV) // Ïù¥ÎØ∏ ÏïîÌò∏ÌôîÍ∞Ä ÌíÄÎ†∏ÏúºÎ©¥ Îã§Ïãú Ï≤òÎ¶¨ ÏïàÌï®
+	if (m_bDecrypedIV) // ¿ÃπÃ æœ»£»≠∞° «Æ∑»¿∏∏È ¥ŸΩ√ √≥∏Æ æ»«‘
 		return true;
 
 	DWORD* ivs = (DWORD*)&m_stIV_Panama[0];
@@ -314,8 +312,8 @@ bool CEterPack::DecryptIndexFile()
 	if (!file.Create(m_indexFileName, CFileBase::FILEMODE_WRITE))
 		return false;
 
-	file.Write(&eterpack::c_IndexCC, sizeof(DWORD));
-	file.Write(&eterpack::c_Version, sizeof(DWORD));
+	file.Write(&EterPack::c_IndexCC, sizeof(DWORD));
+	file.Write(&EterPack::c_Version, sizeof(DWORD));
 	file.Write(&m_indexCount, sizeof(long));
 	file.Write(m_indexData, sizeof(TEterPackIndex) * m_indexCount);
 
@@ -324,28 +322,6 @@ bool CEterPack::DecryptIndexFile()
 	m_bEncrypted = false;
 	return true;
 }
-
-// BUILD-FIX (mirror only): pack key matches the owsap packs. The packs the client has to
-// read (root/locale/ui/item/...) are encrypted with owsap's TEA key, not the key this
-// source snapshot shipped with, so the client failed on every object with
-// "LZObject: key incorrect". Values confirmed by unpacking and repacking an owsap pair
-// with them and having the owsap client read the result.
-static DWORD s_adwEterPackKey[] =
-{
-	876249522,
-	3442243797,
-	2736654015,
-	3425589023,
-};
-
-// BUILD-FIX (mirror only): index (security) key matches the owsap packs, same reason.
-static DWORD s_adwEterPackSecurityKey[] =
-{
-	2609793303,
-	3836138094,
-	1599375205,
-	4195366414,
-};
 
 bool CEterPack::EncryptIndexFile()
 {
@@ -358,12 +334,11 @@ bool CEterPack::EncryptIndexFile()
 		return false;
 	}
 
-	BYTE * pbData = new BYTE[file.Size()];
+	BYTE* pbData = new BYTE[file.Size()];
 	memcpy(pbData, pvData, file.Size());
 
 	CLZObject zObj;
-
-	if (!CLZO::Instance().CompressEncryptedMemory(zObj, pbData, file.Size(), s_adwEterPackKey))
+	if (!CLZO::Instance().CompressEncryptedMemory(zObj, pbData, file.Size(), XTEAMask::EKeyType::XTEA_KEY))
 	{
 		TraceError("EncryptIndex: Cannot encrypt! %s", m_dbName);
 		SAFE_DELETE_ARRAY(pbData);
@@ -374,7 +349,7 @@ bool CEterPack::EncryptIndexFile()
 
 	while (!DeleteFile(m_indexFileName));
 
-	FILE * fp;
+	FILE* fp;
 
 	fp = fopen(m_indexFileName, "wb");
 
@@ -396,7 +371,7 @@ bool CEterPack::EncryptIndexFile()
 	fclose(fp);
 
 	m_bEncrypted = true;
-	delete [] pbData;
+	delete[] pbData;
 	return true;
 }
 
@@ -405,6 +380,7 @@ bool CEterPack::__BuildIndex(CEterFileDict& rkFileDict, bool bOverwrite)
 	//DWORD dwBeginTime = ELTimer_GetMSec();
 	CMappedFile file;
 	LPCVOID pvData;
+
 	CLZObject zObj;
 
 	if (NULL == file.Create(m_indexFileName, &pvData, 0, 0))
@@ -413,30 +389,30 @@ bool CEterPack::__BuildIndex(CEterFileDict& rkFileDict, bool bOverwrite)
 		return false;
 	}
 
-	if (file.Size() < eterpack::c_HeaderSize)
+	if (file.Size() < EterPack::c_HeaderSize)
 	{
 		TraceError("Pack index file header error! %s", m_dbName);
 		return false;
 	}
 
-	DWORD fourcc = *(DWORD *) pvData;
+	DWORD fourcc = *(DWORD*)pvData;
 
-	BYTE * pbData;
+	BYTE* pbData;
 	UINT uiFileSize;
 
-	if (fourcc == eterpack::c_IndexCC)
+	if (fourcc == EterPack::c_IndexCC)
 	{
-		pbData = (BYTE *) pvData;
+		pbData = (BYTE*)pvData;
 		uiFileSize = file.Size();
 	}
 	else if (fourcc == CLZObject::ms_dwFourCC)
 	{
 		m_bEncrypted = true;
 
-		if (!CLZO::Instance().Decompress(zObj, (const BYTE *) pvData, s_adwEterPackKey))
+		if (!CLZO::Instance().Decompress(zObj, (const BYTE*)pvData, XTEAMask::EKeyType::XTEA_KEY))
 			return false;
 
-		if (zObj.GetSize() < eterpack::c_HeaderSize)
+		if (zObj.GetSize() < EterPack::c_HeaderSize)
 			return false;
 
 		pbData = zObj.GetBuffer();
@@ -450,30 +426,30 @@ bool CEterPack::__BuildIndex(CEterFileDict& rkFileDict, bool bOverwrite)
 
 	pbData += sizeof(DWORD);
 
-	DWORD ver = *(DWORD *) pbData;
+	DWORD ver = *(DWORD*)pbData;
 	pbData += sizeof(DWORD);
 
-	if (ver != eterpack::c_Version)
+	if (ver != EterPack::c_Version)
 	{
 		TraceError("Pack index file version error! %s", m_dbName);
 		return false;
 	}
 
-	m_indexCount = *(long *) pbData;
+	m_indexCount = *(long*)pbData;
 	pbData += sizeof(long);
 
-	if (uiFileSize < eterpack::c_HeaderSize + sizeof(TEterPackIndex) * m_indexCount)
+	if (uiFileSize < EterPack::c_HeaderSize + sizeof(TEterPackIndex) * m_indexCount)
 	{
 		TraceError("Pack index file size error! %s, indexCount %d", m_dbName, m_indexCount);
 		return false;
 	}
 
-	//Tracef("Loading Pack file %s elements: %d ... ", m_dbName, m_indexCount);
+	// Tracef("Loading Pack file %s elements: %d ... ", m_dbName, m_indexCount);
 
 	m_indexData = new TEterPackIndex[m_indexCount];
 	memcpy(m_indexData, pbData, sizeof(TEterPackIndex) * m_indexCount);
 
-	TEterPackIndex * index = m_indexData;
+	TEterPackIndex* index = m_indexData;
 
 	for (int i = 0; i < m_indexCount; ++i, ++index)
 	{
@@ -488,83 +464,83 @@ bool CEterPack::__BuildIndex(CEterFileDict& rkFileDict, bool bOverwrite)
 
 			m_DataPositionMap.insert(TDataPositionMap::value_type(index->filename_crc, index));
 
-			if (bOverwrite) // ÏÑúÎ≤Ñ Ïó∞Îèô Ìå®ÌÇπ ÌååÏùºÏùÄ ÎÇòÏ§ëÏóê Îì§Ïñ¥Ïò§ÏßÄÎßå ÏµúÏÉÅÏúÑÎ°ú Îì±Î°ùÌï¥ÏïºÌïúÎã§
+			if (bOverwrite) // º≠πˆ ø¨µø ∆–≈∑ ∆ƒ¿œ¿∫ ≥™¡ﬂø° µÈæÓø¿¡ˆ∏∏ √÷ªÛ¿ß∑Œ µÓ∑œ«ÿæﬂ«—¥Ÿ
 				rkFileDict.UpdateItem(this, index);
 			else
 				rkFileDict.InsertItem(this, index);
 		}
 	}
 
-	//Tracef("Done. (spent %dms)\n", ELTimer_GetMSec() - dwBeginTime);
+	// Tracef("Done. (spent %dms)\n", ELTimer_GetMSec() - dwBeginTime);
 	return true;
 }
-//
-//void CEterPack::UpdateLastAccessTime()
-//{
-//	m_tLastAccessTime = time(NULL);
-//}
-//
-//void CEterPack::ClearDataMemoryMap()
-//{
-//	// m_fileÏù¥ data fileÏù¥Îã§...
-//	m_file.Destroy();
-//	m_tLastAccessTime = 0;
-//	m_bIsDataLoaded = false;
-//}
 
-bool CEterPack::Get(CMappedFile& out_file, const char * filename, LPCVOID * data)
+/*
+void CEterPack::UpdateLastAccessTime()
 {
-	TEterPackIndex * index = FindIndex(filename);
+	m_tLastAccessTime = time(NULL);
+}
 
+void CEterPack::ClearDataMemoryMap()
+{
+	// m_file¿Ã data file¿Ã¥Ÿ...
+	m_file.Destroy();
+	m_tLastAccessTime = 0;
+	m_bIsDataLoaded = false;
+}
+*/
+
+bool CEterPack::Get(CMappedFile& out_file, const char* filename, LPCVOID* data)
+{
+	TEterPackIndex* index = FindIndex(filename);
+	return index && Get2(out_file, filename, index, data) != 0;
+}
+
+bool CEterPack::Get2(CMappedFile& out_file, const char* filename, TEterPackIndex* index, LPCVOID* data)
+{
 	if (!index)
-	{
 		return false;
+
+	/*
+	UpdateLastAccessTime();
+	if (!m_bIsDataLoaded)
+	{
+		if (!m_file.Create(m_stDataFileName.c_str(), (const void**)&m_file_data, 0, 0))
+			return false;
+
+		m_bIsDataLoaded = true;
 	}
+	*/
 
-	//UpdateLastAccessTime();
-	//if (!m_bIsDataLoaded)
-	//{
-	//	if (!m_file.Create(m_stDataFileName.c_str(), (const void**)&m_file_data, 0, 0))
-	//		return false;
-	//
-	//	m_bIsDataLoaded = true;
-	//}
-
-	// Í∏∞Ï°¥ÏóêÎäî CEterPackÏóêÏÑú epkÎ•º memory mapÏóê Ïò¨Î†§ÎÜìÍ≥†, ÏöîÏ≤≠Ïù¥ Ïò§Î©¥ Í∑∏ Î∂ÄÎ∂ÑÏùÑ ÎßÅÌÅ¨Ìï¥ÏÑú ÎÑòÍ≤® Ï§¨ÏóàÎäîÎç∞,
-	// Ïù¥Ï†úÎäî ÏöîÏ≤≠Ïù¥ Ïò§Î©¥, ÌïÑÏöîÌïú Î∂ÄÎ∂ÑÎßå memory mapÏóê Ïò¨Î¶¨Í≥†, ÏöîÏ≤≠Ïù¥ ÎÅùÎÇòÎ©¥ Ìï¥Ï†úÌïòÍ≤å Ìï®.
 	out_file.Create(m_stDataFileName.c_str(), data, index->data_position, index->data_size);
 
-	bool bIsSecurityCheckRequired = ( index->compressed_type == COMPRESSED_TYPE_SECURITY ||
-									  index->compressed_type == COMPRESSED_TYPE_PANAMA );
+	bool bIsSecurityCheckRequired = (index->compressed_type == COMPRESSED_TYPE_SECURITY || index->compressed_type == COMPRESSED_TYPE_PANAMA);
 
-
-	if( bIsSecurityCheckRequired )
+	if (bIsSecurityCheckRequired)
 	{
 #ifdef CHECKSUM_CHECK_MD5
 		MD5_CTX context;
-		GenerateMD5Hash( (BYTE*)(*data), index->data_size, context );
+		GenerateMD5Hash((BYTE*)(*data), index->data_size, context);
 
-		if( memcmp( index->MD5Digest, context.digest, 16 ) != 0 )
+		if (memcmp(index->MD5Digest, context.digest, 16) != 0)
 		{
 			return false;
 		}
 #else
-		#ifdef ENABLE_CRC32_CHECK
 		DWORD dwCrc32 = GetCRC32((const char*)(*data), index->data_size);
 
-		if( index->data_crc != dwCrc32 )
+		if (index->data_crc != dwCrc32)
 		{
 			return false;
 		}
-		#endif
 #endif
 	}
 
 	if (COMPRESSED_TYPE_COMPRESS == index->compressed_type)
 	{
-		CLZObject * zObj = new CLZObject;
+		CLZObject* zObj = new CLZObject;
 
-		if (!CLZO::Instance().Decompress(*zObj, static_cast<const BYTE *>(*data)))
+		if (!CLZO::Instance().Decompress(*zObj, static_cast<const BYTE*>(*data)))
 		{
 			TraceError("Failed to decompress : %s", filename);
 			delete zObj;
@@ -576,9 +552,9 @@ bool CEterPack::Get(CMappedFile& out_file, const char * filename, LPCVOID * data
 	}
 	else if (COMPRESSED_TYPE_SECURITY == index->compressed_type)
 	{
-		CLZObject * zObj = new CLZObject;
+		CLZObject* zObj = new CLZObject;
 
-		if (!CLZO::Instance().Decompress(*zObj, static_cast<const BYTE *>(*data), s_adwEterPackSecurityKey))
+		if (!CLZO::Instance().Decompress(*zObj, static_cast<const BYTE*>(*data), XTEAMask::EKeyType::XTEA_SECURITY_KEY))
 		{
 			TraceError("Failed to encrypt : %s", filename);
 			delete zObj;
@@ -590,7 +566,7 @@ bool CEterPack::Get(CMappedFile& out_file, const char * filename, LPCVOID * data
 	}
 	else if (COMPRESSED_TYPE_PANAMA == index->compressed_type)
 	{
-		CLZObject * zObj = new CLZObject;
+		CLZObject* zObj = new CLZObject;
 		__Decrypt_Panama(filename, static_cast<const BYTE*>(*data), index->data_size, *zObj);
 		out_file.BindLZObjectWithBufferedSize(zObj);
 		*data = zObj->GetBuffer();
@@ -601,30 +577,33 @@ bool CEterPack::Get(CMappedFile& out_file, const char * filename, LPCVOID * data
 		VM_START
 #endif
 
-		CLZObject * zObj = new CLZObject;
+		CLZObject* zObj = new CLZObject;
+		std::string strFileName = std::string(filename);
 
-		if( !m_pCSHybridCryptPolicy->DecryptMemory(string(filename), static_cast<const BYTE*>(*data), index->data_size, *zObj) )
+		if (!m_pCSHybridCryptPolicy->DecryptMemory(strFileName, static_cast<const BYTE*>(*data), index->data_size, *zObj))
 		{
+			delete zObj;
 			return false;
 		}
 
 		out_file.BindLZObjectWithBufferedSize(zObj);
-		if( COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB == index->compressed_type)
+		if (COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB == index->compressed_type)
 		{
 			BYTE* pSDBData;
-			int   iSDBSize;
+			int iSDBSize;
 
-			if( !m_pCSHybridCryptPolicy->GetSupplementaryDataBlock(string(filename), pSDBData, iSDBSize) )
+			if (!m_pCSHybridCryptPolicy->GetSupplementaryDataBlock(strFileName, pSDBData, iSDBSize))
 			{
 				return false;
 			}
 
-			*data = out_file.AppendDataBlock( pSDBData, iSDBSize );
+			*data = out_file.AppendDataBlock(pSDBData, iSDBSize);
 		}
 		else
 		{
 			*data = zObj->GetBuffer();
 		}
+
 #ifdef __THEMIDA__
 		VM_END
 #endif
@@ -633,122 +612,7 @@ bool CEterPack::Get(CMappedFile& out_file, const char * filename, LPCVOID * data
 	return true;
 }
 
-bool CEterPack::Get2(CMappedFile& out_file, const char * filename, TEterPackIndex * index, LPCVOID * data)
-{
-	if (!index)
-	{
-		return false;
-	}
-
-	//UpdateLastAccessTime();
-	//if (!m_bIsDataLoaded)
-	//{
-	//	if (!m_file.Create(m_stDataFileName.c_str(), (const void**)&m_file_data, 0, 0))
-	//		return false;
-	//
-	//	m_bIsDataLoaded = true;
-	//}
-	out_file.Create(m_stDataFileName.c_str(), data, index->data_position, index->data_size);
-
-	bool bIsSecurityCheckRequired = ( index->compressed_type == COMPRESSED_TYPE_SECURITY ||
-									  index->compressed_type == COMPRESSED_TYPE_PANAMA );
-
-
-	if( bIsSecurityCheckRequired )
-	{
-#ifdef CHECKSUM_CHECK_MD5
-		MD5_CTX context;
-		GenerateMD5Hash( (BYTE*)(*data), index->data_size, context );
-
-		if( memcmp( index->MD5Digest, context.digest, 16 ) != 0 )
-		{
-			return false;
-		}
-#else
-		#ifdef ENABLE_CRC32_CHECK
-		DWORD dwCrc32 = GetCRC32((const char*)(*data), index->data_size);
-
-		if( index->data_crc != dwCrc32 )
-		{
-			return false;
-		}
-		#endif
-#endif
-	}
-
-	if (COMPRESSED_TYPE_COMPRESS == index->compressed_type)
-	{
-		CLZObject * zObj = new CLZObject;
-
-		if (!CLZO::Instance().Decompress(*zObj, static_cast<const BYTE *>(*data)))
-		{
-			TraceError("Failed to decompress : %s", filename);
-			delete zObj;
-			return false;
-		}
-
-		out_file.BindLZObject(zObj);
-		*data = zObj->GetBuffer();
-	}
-	else if (COMPRESSED_TYPE_SECURITY == index->compressed_type)
-	{
-		CLZObject * zObj = new CLZObject;
-
-		if (!CLZO::Instance().Decompress(*zObj, static_cast<const BYTE *>(*data), s_adwEterPackSecurityKey))
-		{
-			TraceError("Failed to encrypt : %s", filename);
-			delete zObj;
-			return false;
-		}
-
-		out_file.BindLZObject(zObj);
-		*data = zObj->GetBuffer();
-	}
-	else if (COMPRESSED_TYPE_PANAMA == index->compressed_type)
-	{
-		CLZObject * zObj = new CLZObject;
-		__Decrypt_Panama(filename, static_cast<const BYTE*>(*data), index->data_size, *zObj);
-		out_file.BindLZObjectWithBufferedSize(zObj);
-		*data = zObj->GetBuffer();
-	}
-	else if (COMPRESSED_TYPE_HYBRIDCRYPT == index->compressed_type || COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB == index->compressed_type)
-	{
-#ifdef __THEMIDA__
-		VM_START
-#endif
-
-		CLZObject * zObj = new CLZObject;
-
-		if( !m_pCSHybridCryptPolicy->DecryptMemory(string(filename), static_cast<const BYTE*>(*data), index->data_size, *zObj) )
-		{
-			return false;
-		}
-		out_file.BindLZObjectWithBufferedSize(zObj);
-
-		if( COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB == index->compressed_type)
-		{
-			BYTE* pSDBData;
-			int   iSDBSize;
-
-			if( !m_pCSHybridCryptPolicy->GetSupplementaryDataBlock(string(filename), pSDBData, iSDBSize) )
-			{
-				return false;
-			}
-			*data = out_file.AppendDataBlock( pSDBData, iSDBSize );
-		}
-		else
-		{
-			*data = zObj->GetBuffer();
-		}
-#ifdef __THEMIDA__
-		VM_END
-#endif
-	}
-	return true;
-}
-
-
-bool CEterPack::Delete(TEterPackIndex * pIndex)
+bool CEterPack::Delete(TEterPackIndex* pIndex)
 {
 	CFileBase fileIndex;
 
@@ -760,9 +624,9 @@ bool CEterPack::Delete(TEterPackIndex * pIndex)
 	return true;
 }
 
-bool CEterPack::Delete(const char * filename)
+bool CEterPack::Delete(const char* filename)
 {
-	TEterPackIndex * pIndex = FindIndex(filename);
+	TEterPackIndex* pIndex = FindIndex(filename);
 
 	if (!pIndex)
 		return false;
@@ -773,16 +637,14 @@ bool CEterPack::Delete(const char * filename)
 bool CEterPack::Extract()
 {
 	CMappedFile dataMapFile;
-	LPCVOID		data;
+	LPCVOID data;
 
 	if (!dataMapFile.Create(m_stDataFileName.c_str(), &data, 0, 0))
 		return false;
 
 	CLZObject zObj;
 
-	for (TDataPositionMap::iterator i = m_DataPositionMap.begin();
-		i != m_DataPositionMap.end();
-		++i)
+	for (TDataPositionMap::iterator i = m_DataPositionMap.begin(); i != m_DataPositionMap.end(); ++i)
 	{
 		TEterPackIndex* index = i->second;
 		CFileBase writeFile;
@@ -794,7 +656,7 @@ bool CEterPack::Extract()
 
 		if (COMPRESSED_TYPE_COMPRESS == index->compressed_type)
 		{
-			if (!CLZO::Instance().Decompress(zObj, (const BYTE *) data + index->data_position))
+			if (!CLZO::Instance().Decompress(zObj, (const BYTE*)data + index->data_position))
 			{
 				printf("cannot decompress");
 				return false;
@@ -805,7 +667,7 @@ bool CEterPack::Extract()
 		}
 		else if (COMPRESSED_TYPE_SECURITY == index->compressed_type)
 		{
-			if (!CLZO::Instance().Decompress(zObj, (const BYTE *) data + index->data_position, s_adwEterPackSecurityKey))
+			if (!CLZO::Instance().Decompress(zObj, (const BYTE*)data + index->data_position, XTEAMask::EKeyType::XTEA_SECURITY_KEY))
 			{
 				printf("cannot decompress");
 				return false;
@@ -816,7 +678,7 @@ bool CEterPack::Extract()
 		}
 		else if (COMPRESSED_TYPE_PANAMA == index->compressed_type)
 		{
-			__Decrypt_Panama(index->filename, (const BYTE *) data + index->data_position, index->data_size, zObj);
+			__Decrypt_Panama(index->filename, (const BYTE*)data + index->data_position, index->data_size, zObj);
 			writeFile.Write(zObj.GetBuffer(), zObj.GetBufferSize());
 			zObj.Clear();
 		}
@@ -825,21 +687,23 @@ bool CEterPack::Extract()
 #ifdef __THEMIDA__
 			VM_START
 #endif
-			if( !m_pCSHybridCryptPolicy->DecryptMemory(string(index->filename), (const BYTE *) data + index->data_position, index->data_size, zObj) )
+
+				auto strFileName = std::string(index->filename);
+			if (!m_pCSHybridCryptPolicy->DecryptMemory(strFileName, (const BYTE*)data + index->data_position, index->data_size, zObj))
 				return false;
 
-			if( COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB == index->compressed_type)
+			if (COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB == index->compressed_type)
 			{
 				dataMapFile.BindLZObjectWithBufferedSize(&zObj);
 
 				BYTE* pSDBData;
-				int   iSDBSize;
+				int iSDBSize;
 
-				if( !m_pCSHybridCryptPolicy->GetSupplementaryDataBlock(string(index->filename), pSDBData, iSDBSize) )
+				if (!m_pCSHybridCryptPolicy->GetSupplementaryDataBlock(strFileName, pSDBData, iSDBSize))
 					return false;
 
-				dataMapFile.AppendDataBlock( pSDBData, iSDBSize );
-				writeFile.Write(dataMapFile.AppendDataBlock( pSDBData, iSDBSize ),dataMapFile.Size());
+				dataMapFile.AppendDataBlock(pSDBData, iSDBSize);
+				writeFile.Write(dataMapFile.AppendDataBlock(pSDBData, iSDBSize), dataMapFile.Size());
 			}
 			else
 			{
@@ -850,19 +714,19 @@ bool CEterPack::Extract()
 			VM_END
 #endif
 		}
-
 		else if (COMPRESSED_TYPE_NONE == index->compressed_type)
-			writeFile.Write((const char *) data + index->data_position, index->data_size);
+			writeFile.Write((const char*)data + index->data_position, index->data_size);
 
 		writeFile.Destroy();
 	}
+
 	return true;
 }
 
 bool CEterPack::GetNames(std::vector<std::string>* retNames)
 {
 	CMappedFile dataMapFile;
-	LPCVOID		data;
+	LPCVOID data;
 
 	if (!dataMapFile.Create(m_stDataFileName.c_str(), &data, 0, 0))
 		return false;
@@ -882,10 +746,10 @@ bool CEterPack::GetNames(std::vector<std::string>* retNames)
 	return true;
 }
 
-bool CEterPack::Put(const char * filename, const char * sourceFilename, BYTE packType, const std::string& strRelateMapName )
+bool CEterPack::Put(const char* filename, const char* sourceFilename, BYTE packType, const std::string& strRelateMapName)
 {
 	CMappedFile mapFile;
-	LPCVOID		data;
+	LPCVOID data;
 
 	if (sourceFilename)
 	{
@@ -899,19 +763,21 @@ bool CEterPack::Put(const char * filename, const char * sourceFilename, BYTE pac
 		return false;
 	}
 
-	BYTE*  pMappedData    = (BYTE*)data;
-	int	   iMappedDataSize = mapFile.Size();
+	BYTE* pMappedData = (BYTE*)data;
+	int iMappedDataSize = mapFile.Size();
 
-	if( packType == COMPRESSED_TYPE_HYBRIDCRYPT || packType == COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB )
+	if (packType == COMPRESSED_TYPE_HYBRIDCRYPT || packType == COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB)
 	{
 #ifdef __THEMIDA__
 		VM_START
 #endif
-		m_pCSHybridCryptPolicy->GenerateCryptKey( string(filename) );
 
-		if( packType == COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB )
+			auto strFileName = std::string(filename);
+		m_pCSHybridCryptPolicy->GenerateCryptKey(strFileName);
+
+		if (packType == COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB)
 		{
-			if( !m_pCSHybridCryptPolicy->GenerateSupplementaryDataBlock( string(filename), strRelateMapName, (const BYTE*)data, mapFile.Size(), pMappedData, iMappedDataSize ))
+			if (!m_pCSHybridCryptPolicy->GenerateSupplementaryDataBlock(strFileName, strRelateMapName, (const BYTE*)data, mapFile.Size(), pMappedData, iMappedDataSize))
 			{
 				return false;
 			}
@@ -925,28 +791,29 @@ bool CEterPack::Put(const char * filename, const char * sourceFilename, BYTE pac
 }
 
 #ifdef CHECKSUM_CHECK_MD5
-void CEterPack::GenerateMD5Hash( BYTE* pData, int nLength, IN OUT MD5_CTX& mdContext )
+void CEterPack::GenerateMD5Hash(BYTE* pData, int nLength, IN OUT MD5_CTX& mdContext)
 {
-	MD5Init (&mdContext);
+	MD5Init(&mdContext);
 
 	const int nBlockSize = 1024;
 
-	int nLoopCnt   = nLength / nBlockSize;
+	int nLoopCnt = nLength / nBlockSize;
 	int nRemainder = nLength % nBlockSize;
 	int i;
 
-	for(i = 0; i < nLoopCnt; ++i )
+	for (i = 0; i < nLoopCnt; ++i)
 	{
-		MD5Update (&mdContext, reinterpret_cast<BYTE*>(pData + i*nBlockSize), nBlockSize);
+		MD5Update(&mdContext, reinterpret_cast<BYTE*>(pData + i * nBlockSize), nBlockSize);
 	}
 
-	if( nRemainder > 0 )
-		MD5Update (&mdContext, reinterpret_cast<BYTE*>(pData + i*nBlockSize), nRemainder);
+	if (nRemainder > 0)
+		MD5Update(&mdContext, reinterpret_cast<BYTE*>(pData + i * nBlockSize), nRemainder);
 
-	MD5Final (&mdContext);
+	MD5Final(&mdContext);
 }
 #endif
-bool CEterPack::Put(const char * filename, LPCVOID data, long len, BYTE packType)
+
+bool CEterPack::Put(const char* filename, LPCVOID data, long len, BYTE packType)
 {
 	if (m_bEncrypted)
 	{
@@ -968,28 +835,23 @@ bool CEterPack::Put(const char * filename, LPCVOID data, long len, BYTE packType
 		return false;
 	}
 
-	TEterPackIndex * pIndex;
+	TEterPackIndex* pIndex;
 	pIndex = FindIndex(filename);
 
 	CLZObject zObj;
 	std::string encryptStr;
 
-	if (packType == COMPRESSED_TYPE_SECURITY ||
-		packType == COMPRESSED_TYPE_COMPRESS)
+	if (packType == COMPRESSED_TYPE_SECURITY || packType == COMPRESSED_TYPE_COMPRESS)
 	{
 		if (packType == COMPRESSED_TYPE_SECURITY)
 		{
-			if (!CLZO::Instance().CompressEncryptedMemory(zObj, data, len, s_adwEterPackSecurityKey))
-			{
+			if (!CLZO::Instance().CompressEncryptedMemory(zObj, data, len, XTEAMask::EKeyType::XTEA_SECURITY_KEY))
 				return false;
-			}
 		}
 		else
 		{
 			if (!CLZO::Instance().CompressMemory(zObj, data, len))
-			{
 				return false;
-			}
 		}
 
 		data = zObj.GetBuffer();
@@ -997,7 +859,7 @@ bool CEterPack::Put(const char * filename, LPCVOID data, long len, BYTE packType
 	}
 	else if (packType == COMPRESSED_TYPE_PANAMA)
 	{
-		if (!__Encrypt_Panama(filename, (const BYTE *) data, len, zObj))
+		if (!__Encrypt_Panama(filename, (const BYTE*)data, len, zObj))
 		{
 			return false;
 		}
@@ -1005,46 +867,46 @@ bool CEterPack::Put(const char * filename, LPCVOID data, long len, BYTE packType
 		data = zObj.GetBuffer();
 		len = zObj.GetBufferSize();
 	}
-	else if (packType == COMPRESSED_TYPE_HYBRIDCRYPT || packType == COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB )
+	else if (packType == COMPRESSED_TYPE_HYBRIDCRYPT || packType == COMPRESSED_TYPE_HYBRIDCRYPT_WITHSDB)
 	{
 #ifdef __THEMIDA__
 		VM_START
 #endif
 
-		if( !m_pCSHybridCryptPolicy->EncryptMemory( string(filename), (const BYTE *)data, len, zObj ) )
+			auto strFileName = std::string(filename);
+		if (!m_pCSHybridCryptPolicy->EncryptMemory(strFileName, (const BYTE*)data, len, zObj))
 		{
 			return false;
 		}
 
 		data = zObj.GetBuffer();
 		len = zObj.GetBufferSize();
+
 #ifdef __THEMIDA__
 		VM_END
 #endif
-
 	}
-
 
 #ifdef CHECKSUM_CHECK_MD5
 	MD5_CTX context;
-	GenerateMD5Hash( (BYTE*)(data), len, context );
+	GenerateMD5Hash((BYTE*)(data), len, context);
 #else
 	DWORD data_crc;
-	data_crc = GetCRC32((const char *) data, len);
+	data_crc = GetCRC32((const char*)data, len);
 #endif
 
-	// Í∏∞Ï°¥ Îç∞Ïù¥ÌÑ∞Í∞Ä ÏûàÏúºÎ©¥..
+	// ±‚¡∏ µ•¿Ã≈Õ∞° ¿÷¿∏∏È..
 	if (pIndex)
 	{
-		// Í∏∞Ï°¥ data ÌÅ¨Í∏∞Í∞Ä ÎÑ£ÏùÑ Îç∞Ïù¥ÌÑ∞ ÌÅ¨Í∏∞Î•º ÏàòÏö©Ìï† Ïàò ÏûàÎã§Î©¥
+		// ±‚¡∏ data ≈©±‚∞° ≥÷¿ª µ•¿Ã≈Õ ≈©±‚∏¶ ºˆøÎ«“ ºˆ ¿÷¥Ÿ∏È
 		if (pIndex->real_data_size >= len)
 		{
 			++m_map_indexRefCount[pIndex->id];
 
-			// Í∏∏Ïù¥Í∞Ä ÌãÄÎ¶¨Í±∞ÎÇò, checksumÏù¥ ÌãÄÎ¶¥ ÎïåÎßå Ï†ÄÏû• ÌïúÎã§.
-			if ( (pIndex->data_size != len) ||
+			// ±Ê¿Ã∞° ∆≤∏Æ∞≈≥™, checksum¿Ã ∆≤∏± ∂ß∏∏ ¿˙¿Â «—¥Ÿ.
+			if ((pIndex->data_size != len) ||
 #ifdef CHECKSUM_CHECK_MD5
-				(memcmp( pIndex->MD5Digest, context.digest, 16 ) != 0) )
+			(memcmp(pIndex->MD5Digest, context.digest, 16) != 0))
 #else
 				(pIndex->data_crc != data_crc) )
 #endif
@@ -1056,7 +918,7 @@ bool CEterPack::Put(const char * filename, LPCVOID data, long len, BYTE packType
 #endif
 				pIndex->data_size = len;
 #ifdef CHECKSUM_CHECK_MD5
-				memcpy( pIndex->MD5Digest, context.digest, 16 );
+				memcpy(pIndex->MD5Digest, context.digest, 16);
 
 #else
 				pIndex->data_crc = data_crc;
@@ -1073,22 +935,21 @@ bool CEterPack::Put(const char * filename, LPCVOID data, long len, BYTE packType
 			return true;
 		}
 
-		// Í∏∞Ï°¥ Îç∞Ïù¥ÌÑ∞ ÌÅ¨Í∏∞Í∞Ä ÏÉàÎ°ú Îì§Ïñ¥Í∞à Í≤É Î≥¥Îã§ Ï†ÅÎã§Î©¥, ÏÉàÎ°ú Ïù∏Îç±Ïä§Î•º Ìï†ÎãπÌï¥
-		// ÎÑ£Ïñ¥Ïïº ÌïúÎã§. ÏõêÎûò ÏûàÎçò Ïù∏Îç±Ïä§Îäî ÎπÑÏõå ÎëîÎã§.
+		// ±‚¡∏ µ•¿Ã≈Õ ≈©±‚∞° ªı∑Œ µÈæÓ∞• ∞Õ ∫∏¥Ÿ ¿˚¥Ÿ∏È, ªı∑Œ ¿Œµ¶Ω∫∏¶ «“¥Á«ÿ
+		// ≥÷æÓæﬂ «—¥Ÿ. ø¯∑° ¿÷¥¯ ¿Œµ¶Ω∫¥¬ ∫Òøˆ µ–¥Ÿ.
 		PushFreeIndex(pIndex);
 		WriteIndex(fileIndex, pIndex);
 	}
 
-	// ÏÉà Îç∞Ïù¥ÌÑ∞
+	// ªı µ•¿Ã≈Õ
 	pIndex = NewIndex(fileIndex, filename, len);
 	pIndex->data_size = len;
 
 #ifdef CHECKSUM_CHECK_MD5
-		memcpy( pIndex->MD5Digest, context.digest, 16 );
+	memcpy(pIndex->MD5Digest, context.digest, 16);
 #else
-		pIndex->data_crc = data_crc;
+	pIndex->data_crc = data_crc;
 #endif
-
 
 	pIndex->data_position = GetNewDataPosition(fileData);
 	pIndex->compressed_type = packType;
@@ -1102,7 +963,7 @@ bool CEterPack::Put(const char * filename, LPCVOID data, long len, BYTE packType
 	if (ms_PackLogFile)
 		fprintf(ms_PackLogFile, "Write[%d/%d] %s\n", bCompress, bSecurity, pIndex->filename);
 	printf("Write[%d/%d] %s, position %ld realsize %ld size %ld\n",
-			bCompress, bSecurity, pIndex->filename, pIndex->data_position, pIndex->real_data_size, pIndex->data_size);
+		bCompress, bSecurity, pIndex->filename, pIndex->data_position, pIndex->real_data_size, pIndex->data_size);
 #endif
 	CMakePackLog::GetSingleton().Writef("Write[type:%u] %s\n", pIndex->compressed_type, pIndex->filename);
 
@@ -1117,7 +978,7 @@ long CEterPack::GetFragmentSize()
 // Private methods
 bool CEterPack::CreateIndexFile()
 {
-	FILE * fp;
+	FILE* fp;
 
 	if (NULL != (fp = fopen(m_indexFileName, "rb")))
 	{
@@ -1128,27 +989,26 @@ bool CEterPack::CreateIndexFile()
 		return false;
 
 	//
-	// ÌååÏùºÏù¥ ÏóÜÏúºÎØÄÎ°ú ÏÉàÎ°ú ÎßåÎì†Îã§.
+	// ∆ƒ¿œ¿Ã æ¯¿∏π«∑Œ ªı∑Œ ∏∏µÁ¥Ÿ.
 	//
 	fp = fopen(m_indexFileName, "wb");
 
 	if (!fp)
 		return false;
 
-	fwrite(&eterpack::c_IndexCC, sizeof(DWORD), 1, fp);
-	fwrite(&eterpack::c_Version, sizeof(DWORD), 1, fp);
+	fwrite(&EterPack::c_IndexCC, sizeof(DWORD), 1, fp);
+	fwrite(&EterPack::c_Version, sizeof(DWORD), 1, fp);
 	fwrite(&m_indexCount, sizeof(long), 1, fp);
 
 	fclose(fp);
 	return true;
 }
 
-
-void CEterPack::WriteIndex(CFileBase & file, TEterPackIndex * index)
+void CEterPack::WriteIndex(CFileBase& file, TEterPackIndex* index)
 {
 	file.Seek(sizeof(DWORD) + sizeof(DWORD));
 	file.Write(&m_indexCount, sizeof(long));
-	file.Seek(eterpack::c_HeaderSize + (index->id * sizeof(TEterPackIndex)));
+	file.Seek(EterPack::c_HeaderSize + (index->id * sizeof(TEterPackIndex)));
 
 	if (!file.Write(index, sizeof(TEterPackIndex)))
 	{
@@ -1158,17 +1018,17 @@ void CEterPack::WriteIndex(CFileBase & file, TEterPackIndex * index)
 }
 
 /*
- *	Free Block Ïù¥ÎûÄ Îç∞Ïù¥ÌÑ∞ÏóêÏÑú ÏßÄÏõåÏßÑ Î∂ÄÎ∂ÑÏùÑ ÎßêÌïúÎã§.
- *	Free Block Îì§ÏùÄ Í∞ÅÍ∞Å FREE_INDEX_BLOCK_SIZE (32768) Îã®ÏúÑÎ°ú ÎÇòÎàÑÏñ¥Ï†∏
- *	Î¶¨Ïä§Ìä∏Î°ú Í¥ÄÎ¶¨ÎêúÎã§.
- *
- *	ÏòàÎ•º Îì§Ïñ¥ 128k Ïùò Îç∞Ïù¥ÌÑ∞Îäî
- *	128 * 1024 / FREE_INDEX_BLOCK_SIZE = 4 Ïù¥ÎØÄÎ°ú
- *	ÏµúÏ¢Ö Ï†ÅÏúºÎ°úÎäî m_FreeIndexList[4] Ïóê Îì§Ïñ¥Í∞ÑÎã§.
- *
- *	FREE_INDEX_BLOCK_SIZE Ïùò ÏµúÎåÄ Í∞íÏùÄ FREE_INDEX_MAX_SIZE(512) Ïù¥Îã§.
- *	Îî∞ÎùºÏÑú 16MB Ïù¥ÏÉÅÏùò Îç∞Ïù¥ÌÑ∞Îäî Î¨¥Ï°∞Í±¥ Î∞∞Ïó¥Ïùò 512 ÏúÑÏπòÏóê Îì§Ïñ¥Í∞ÑÎã§.
- */
+* Free Block ¿Ã∂ı µ•¿Ã≈Õø°º≠ ¡ˆøˆ¡¯ ∫Œ∫–¿ª ∏ª«—¥Ÿ.
+* Free Block µÈ¿∫ ∞¢∞¢ FREE_INDEX_BLOCK_SIZE (32768) ¥‹¿ß∑Œ ≥™¥©æÓ¡Æ
+* ∏ÆΩ∫∆Æ∑Œ ∞¸∏Æµ»¥Ÿ.
+*
+* øπ∏¶ µÈæÓ 128k ¿« µ•¿Ã≈Õ¥¬
+* 128 * 1024 / FREE_INDEX_BLOCK_SIZE = 4 ¿Ãπ«∑Œ
+* √÷¡æ ¿˚¿∏∑Œ¥¬ m_FreeIndexList[4] ø° µÈæÓ∞£¥Ÿ.
+*
+* FREE_INDEX_BLOCK_SIZE ¿« √÷¥Î ∞™¿∫ FREE_INDEX_MAX_SIZE(512) ¿Ã¥Ÿ.
+* µ˚∂Ûº≠ 16MB ¿ÃªÛ¿« µ•¿Ã≈Õ¥¬ π´¡∂∞« πËø≠¿« 512 ¿ßƒ°ø° µÈæÓ∞£¥Ÿ.
+*/
 int CEterPack::GetFreeBlockIndex(long size)
 {
 	return min(FREE_INDEX_MAX_SIZE, size / FREE_INDEX_BLOCK_SIZE);
@@ -1190,12 +1050,12 @@ void CEterPack::PushFreeIndex(TEterPackIndex* index)
 	int blockidx = GetFreeBlockIndex(index->real_data_size);
 	m_FreeIndexList[blockidx].push_back(index);
 	m_FragmentSize += index->real_data_size;
-	//printf("FreeIndex: size %d: blockidx: %d\n", index->real_data_size, blockidx);
+	// printf("FreeIndex: size %d: blockidx: %d\n", index->real_data_size, blockidx);
 }
 
-long CEterPack::GetNewIndexPosition(CFileBase & file)
+long CEterPack::GetNewIndexPosition(CFileBase& file)
 {
-	long pos = (file.Size() - eterpack::c_HeaderSize) / sizeof(TEterPackIndex);
+	long pos = (file.Size() - EterPack::c_HeaderSize) / sizeof(TEterPackIndex);
 	++m_indexCount;
 	return (pos);
 }
@@ -1204,23 +1064,23 @@ TEterPackIndex* CEterPack::NewIndex(CFileBase& file, const char* filename, long 
 {
 	TEterPackIndex* index = NULL;
 	int block_size = size + (DATA_BLOCK_SIZE - (size % DATA_BLOCK_SIZE));
-//	if ((index = FindIndex(filename))) // Ïù¥ÎØ∏ Ïù∏Îç±Ïä§Í∞Ä Ï°¥Ïû¨ÌïòÎäîÏßÄ ÌôïÏù∏
-//		return index;
+	// if ((index = FindIndex(filename))) // ¿ÃπÃ ¿Œµ¶Ω∫∞° ¡∏¿Á«œ¥¬¡ˆ »Æ¿Œ
+		// return index;
 
 	int blockidx = GetFreeBlockIndex(block_size);
 
 	for (TFreeIndexList::iterator i = m_FreeIndexList[blockidx].begin();
-		 i != m_FreeIndexList[blockidx].end();
-		 ++i)
+		i != m_FreeIndexList[blockidx].end();
+		++i)
 	{
-		 if ((*i)->real_data_size >= size)
-		 {
-			 index = *i;
-			 m_FreeIndexList[blockidx].erase(i);
+		if ((*i)->real_data_size >= size)
+		{
+			index = *i;
+			m_FreeIndexList[blockidx].erase(i);
 
-			 assert(index->filename_crc == 0);
-			 break;
-		 }
+			assert(index->filename_crc == 0);
+			break;
+		}
 	}
 
 	if (!index)
@@ -1234,13 +1094,13 @@ TEterPackIndex* CEterPack::NewIndex(CFileBase& file, const char* filename, long 
 	index->filename[FILENAME_MAX_LEN] = '\0';
 	inlineConvertPackFilename(index->filename);
 
-	index->filename_crc	= GetCRC32(index->filename, strlen(index->filename));
+	index->filename_crc = GetCRC32(index->filename, strlen(index->filename));
 
 	m_DataPositionMap.insert(TDataPositionMap::value_type(index->filename_crc, index));
 	return index;
 }
 
-TEterPackIndex* CEterPack::FindIndex(const char * filename)
+TEterPackIndex* CEterPack::FindIndex(const char* filename)
 {
 	static char tmpFilename[MAX_PATH + 1];
 	strncpy(tmpFilename, filename, MAX_PATH);
@@ -1255,14 +1115,14 @@ TEterPackIndex* CEterPack::FindIndex(const char * filename)
 	return (i->second);
 }
 
-bool CEterPack::IsExist(const char * filename)
+bool CEterPack::IsExist(const char* filename)
 {
 	return FindIndex(filename) ? true : false;
 }
 
 bool CEterPack::CreateDataFile()
 {
-	FILE * fp;
+	FILE* fp;
 
 	if (NULL != (fp = fopen(m_stDataFileName.c_str(), "rb")))
 	{
@@ -1286,7 +1146,7 @@ long CEterPack::GetNewDataPosition(CFileBase& file)
 	return file.Size();
 }
 
-bool CEterPack::ReadData(CFileBase & file, TEterPackIndex* index, LPVOID data, long maxsize)
+bool CEterPack::ReadData(CFileBase& file, TEterPackIndex* index, LPVOID data, long maxsize)
 {
 	if (index->data_size > maxsize)
 		return false;
@@ -1296,7 +1156,7 @@ bool CEterPack::ReadData(CFileBase & file, TEterPackIndex* index, LPVOID data, l
 	return true;
 }
 
-bool CEterPack::WriteData(CFileBase & file, TEterPackIndex* index, LPCVOID data)
+bool CEterPack::WriteData(CFileBase& file, TEterPackIndex* index, LPCVOID data)
 {
 	file.Seek(index->data_position);
 
@@ -1330,7 +1190,7 @@ bool CEterPack::WriteNewData(CFileBase& file, TEterPackIndex* index, LPCVOID dat
 	if (empty_size == 0)
 		return true;
 
-	char * empty_buf = (char *) calloc(empty_size, sizeof(char));
+	char* empty_buf = (char*)calloc(empty_size, sizeof(char));
 
 	if (!file.Write(empty_buf, empty_size))
 	{
@@ -1342,7 +1202,7 @@ bool CEterPack::WriteNewData(CFileBase& file, TEterPackIndex* index, LPCVOID dat
 	return true;
 }
 
-TDataPositionMap & CEterPack::GetIndexMap()
+TDataPositionMap& CEterPack::GetIndexMap()
 {
 	return m_DataPositionMap;
 }
@@ -1354,7 +1214,7 @@ DWORD CEterPack::DeleteUnreferencedData()
 
 	while (i != m_DataPositionMap.end())
 	{
-		TEterPackIndex * pIndex = (i++)->second;
+		TEterPackIndex* pIndex = (i++)->second;
 
 		if (0 == m_map_indexRefCount[pIndex->id])
 		{
@@ -1367,14 +1227,14 @@ DWORD CEterPack::DeleteUnreferencedData()
 	return dwCount;
 }
 
-const char * CEterPack::GetDBName()
+const char* CEterPack::GetDBName()
 {
 	return m_dbName;
 }
 
-void CEterPack::__CreateFileNameKey_Panama(const char * filename, BYTE * key, unsigned int keySize)
+void CEterPack::__CreateFileNameKey_Panama(const char* filename, BYTE* key, unsigned int keySize)
 {
-	// ÌÇ§ ÏïîÌò∏Ìôî
+	// ≈∞ æœ»£»≠
 	if (keySize != 32)
 		return;
 
@@ -1409,15 +1269,15 @@ void CEterPack::__CreateFileNameKey_Panama(const char * filename, BYTE * key, un
 	}
 
 	CryptoPP::StringSource(SrcStringForKey, true,
-					 new CryptoPP::HashFilter(*hm1,
-						//new CryptoPP::HexEncoder(
-							new CryptoPP::ArraySink(key, 16)
-						//) // HexEncoder
-					 ) // HashFilter
-				 ); // StringSource
+		new CryptoPP::HashFilter(*hm1,
+			// new CryptoPP::HexEncoder(
+			new CryptoPP::ArraySink(key, 16)
+			// ) // HexEncoder
+		) // HashFilter
+	); // StringSource
 
-	// ÎßåÎì§Ïñ¥ÏßÑ ÌÇ§Ïùò Ï≤´Î≤àÏß∏ 4Î∞îÏù¥Ìä∏Î°ú Îã§Ïùå 16Î∞îÏù¥Ìä∏ ÌÇ§ ÏÉùÏÑ± ÏïåÍ≥†Î¶¨Ï¶ò ÏÑ†ÌÉù
-	unsigned int idx2 = *(unsigned int*) key;
+	// ∏∏µÈæÓ¡¯ ≈∞¿« √ππ¯¬∞ 4πŸ¿Ã∆Æ∑Œ ¥Ÿ¿Ω 16πŸ¿Ã∆Æ ≈∞ ª˝º∫ æÀ∞Ì∏Æ¡Ú º±≈√
+	unsigned int idx2 = *(unsigned int*)key;
 
 	switch (idx2 & 3)
 	{
@@ -1439,20 +1299,19 @@ void CEterPack::__CreateFileNameKey_Panama(const char * filename, BYTE * key, un
 	}
 
 	CryptoPP::StringSource(SrcStringForKey, true,
-					 new CryptoPP::HashFilter(*hm2,
-						//new CryptoPP::HexEncoder(
-							new CryptoPP::ArraySink(key + 16, 16)
-						//) // HexEncoder
-					 ) // HashFilter
-				 ); // StringSource
-	// ÌÇ§ ÏÉùÏÑ± ÏôÑÎ£å
-}
+		new CryptoPP::HashFilter(*hm2,
+			// new CryptoPP::HexEncoder(
+			new CryptoPP::ArraySink(key + 16, 16)
+			// ) // HexEncoder
+		) // HashFilter
+	); // StringSource
+} // ≈∞ ª˝º∫ øœ∑·
 
 bool CEterPack::__Encrypt_Panama(const char* filename, const BYTE* data, SIZE_T dataSize, CLZObject& zObj)
 {
 	if (32 != m_stIV_Panama.length())
 	{
-		// Ìï¥Ïª§Í∞Ä Ïù¥ Î©îÏÑ∏ÏßÄÎ•º Î≥¥Î©¥ ÌûåÌä∏Î•º ÏñªÏùÑÍπåÎ¥ê ÎîîÎ≤ÑÍ∑∏ÏóêÏÑúÎßå Ï∂úÎ†•
+		// «ÿƒø∞° ¿Ã ∏ﬁºº¡ˆ∏¶ ∫∏∏È »˘∆Æ∏¶ æÚ¿ª±Ó∫¡ µπˆ±◊ø°º≠∏∏ √‚∑¬
 #ifdef _DEBUG
 		TraceError("IV not set (filename: %s)", filename);
 #endif
@@ -1472,9 +1331,9 @@ bool CEterPack::__Encrypt_Panama(const char* filename, const BYTE* data, SIZE_T 
 	BYTE key[32];
 
 	__CreateFileNameKey_Panama(filename, key, sizeof(key));
-	Encryptor.SetKeyWithIV(key, sizeof(key), (const BYTE*) m_stIV_Panama.c_str(), 32);
+	Encryptor.SetKeyWithIV(key, sizeof(key), (const BYTE*)m_stIV_Panama.c_str(), 32);
 
-	// MandatoryBlockSizeÏóê ÎÇòÎàÑÏñ¥ Îñ®Ïñ¥ÏßÄÍ≤å ÎßåÎì§Í≥† ÏµúÎåÄ 2048 Î∞îÏù¥Ìä∏Îßå
+	// MandatoryBlockSizeø° ≥™¥©æÓ ∂≥æÓ¡ˆ∞‘ ∏∏µÈ∞Ì √÷¥Î 2048 πŸ¿Ã∆Æ∏∏
 	DWORD cryptSize = dataSize - (dataSize % Encryptor.MandatoryBlockSize());
 	cryptSize = cryptSize > 2048 ? 2048 : cryptSize;
 
@@ -1509,7 +1368,7 @@ bool CEterPack::__Decrypt_Panama(const char* filename, const BYTE* data, SIZE_T 
 {
 	if (32 != m_stIV_Panama.length())
 	{
-		// Ìï¥Ïª§Í∞Ä Ïù¥ Î©îÏÑ∏ÏßÄÎ•º Î≥¥Î©¥ ÌûåÌä∏Î•º ÏñªÏùÑÍπåÎ¥ê ÎîîÎ≤ÑÍ∑∏ÏóêÏÑúÎßå Ï∂úÎ†•
+		// «ÿƒø∞° ¿Ã ∏ﬁºº¡ˆ∏¶ ∫∏∏È »˘∆Æ∏¶ æÚ¿ª±Ó∫¡ µπˆ±◊ø°º≠∏∏ √‚∑¬
 #ifdef _DEBUG
 		TraceError("IV not set (filename: %s)", filename);
 #endif
@@ -1521,8 +1380,9 @@ bool CEterPack::__Decrypt_Panama(const char* filename, const BYTE* data, SIZE_T 
 	BYTE key[32];
 
 	__CreateFileNameKey_Panama(filename, key, sizeof(key));
-	Decryptor.SetKeyWithIV(key, sizeof(key), (const BYTE*) m_stIV_Panama.c_str(), 32);
-	// MandatoryBlockSizeÏóê ÎÇòÎàÑÏñ¥ Îñ®Ïñ¥ÏßÄÍ≤å ÎßåÎì§Í≥† ÏµúÎåÄ 2048 Î∞îÏù¥Ìä∏Îßå
+	Decryptor.SetKeyWithIV(key, sizeof(key), (const BYTE*)m_stIV_Panama.c_str(), 32);
+
+	// MandatoryBlockSizeø° ≥™¥©æÓ ∂≥æÓ¡ˆ∞‘ ∏∏µÈ∞Ì √÷¥Î 2048 πŸ¿Ã∆Æ∏∏
 	DWORD cryptSize = dataSize - (dataSize % Decryptor.MandatoryBlockSize());
 	cryptSize = cryptSize > 2048 ? 2048 : cryptSize;
 
@@ -1555,9 +1415,8 @@ bool CEterPack::__Decrypt_Panama(const char* filename, const BYTE* data, SIZE_T 
 
 EterPackPolicy_CSHybridCrypt* CEterPack::GetPackPolicy_HybridCrypt() const
 {
-	return  m_pCSHybridCryptPolicy;
+	return m_pCSHybridCryptPolicy;
 }
-
 
 /////////////////////////
 
@@ -1591,11 +1450,10 @@ void CEterFileDict::UpdateItem(CEterPack* pkPack, TEterPackIndex* pkInfo)
 		{
 			TraceError("NAME_COLLISION: OLD: %s NEW: %s", f->second.pkInfo->filename, item.pkInfo->filename);
 		}
-
 	}
 }
 
-CEterFileDict::Item* CEterFileDict::GetItem(DWORD dwFileNameHash, const char * c_pszFileName)
+CEterFileDict::Item* CEterFileDict::GetItem(DWORD dwFileNameHash, const char* c_pszFileName)
 {
 	std::pair<TDict::iterator, TDict::iterator> iter_pair = m_dict.equal_range(dwFileNameHash);
 

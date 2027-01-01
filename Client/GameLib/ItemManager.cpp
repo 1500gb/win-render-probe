@@ -4,13 +4,8 @@
 
 #include "ItemManager.h"
 
-static DWORD s_adwItemProtoKey[4] =
-{
-	173217,
-	72619434,
-	408587239,
-	27973291
-};
+// BUILD-FIX (mirror only): the ported lzo module takes a key type and rebuilds the XTEA key
+// itself; the numbers below are the XTEA_ITEM_PROTO_SEED values (ItemManager's own copy).
 
 BOOL CItemManager::SelectItemData(DWORD dwIndex)
 {
@@ -304,7 +299,7 @@ bool CItemManager::LoadItemTable(const char* c_szFileName)
 
 	CLZObject zObj;
 
-	if (!CLZO::Instance().Decompress(zObj, pbData, s_adwItemProtoKey))
+	if (!CLZO::Instance().Decompress(zObj, pbData, XTEAMask::EKeyType::XTEA_ITEM_PROTO_KEY))
 	{
 		delete [] pbData;
 		return false;
