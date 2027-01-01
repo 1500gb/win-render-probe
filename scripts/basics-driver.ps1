@@ -115,6 +115,14 @@ if ($Steps -match '(?:^|;)\s*pack:([A-Za-z0-9_-]+)\s*(?:;|$)') {
   $env:ROOT_PAIR_OVERRIDE = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/' + $packName + '/'
   L ("pack override from steps: " + $packName + " -> " + $env:ROOT_PAIR_OVERRIDE)
 }
+# dump:pml copies the archive's own packer (PackMakerLite + its config and helpers) into the
+# evidence folder so it can be handed to the user, then exits.
+$DumpPml = $false
+if ($Steps -match '(?:^|;)\s*dump:pml\s*(?:;|$)') {
+  $DumpPml = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*dump:pml\s*(?=;|$)', '').Trim(';')
+  L "dump:pml requested from steps"
+}
 # dump:eterpack copies the archive's own EterPack module (and the EterBase files it leans on)
 # into the evidence folder so it can be diffed against the mirror, then exits.
 $DumpEterpack = $false
@@ -1128,6 +1136,35 @@ if ($DumpEterpack) {
   Get-ChildItem -Recurse -File $ebDst | Sort-Object FullName | ForEach-Object { L ("dump-eb: " + $_.Name + " " + $_.Length) }
   Get-ChildItem -File $shotDir | ForEach-Object { L ("dump-root: " + $_.Name + " " + $_.Length) }
   L "dump:eterpack done"
+  exit 0
+}
+
+if ($DumpPml) {
+  Step "dump:pml - the archive's packer, its config and helpers"
+  $dst = Join-Path $shotDir 'pml'
+  New-Item -ItemType Directory -Force -Path $dst | Out-Null
+  $pmlDirs = @(Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '(?i)^PML$|PackMaker' })
+  $seen = @{}
+  foreach ($d in $pmlDirs) {
+    foreach ($f in (Get-ChildItem -File $d.FullName -ErrorAction SilentlyContinue)) {
+      $key = $f.Name + '|' + $f.Length
+      if ($seen.ContainsKey($key)) { continue }
+      $seen[$key] = 1
+      Copy-Item -Path $f.FullName -Destination (Join-Path $dst ($d.Name + '_' + $f.Name)) -Force
+    }
+  }
+  foreach ($pat in @('PackMakerLite.exe','PackMakerLite.json','PML_Pack.bat','PML_Unpack.bat','PackMakerLite.py','ReadMe.txt')) {
+    foreach ($f in (Get-ChildItem -Recurse -File $clientRoot -Filter $pat -ErrorAction SilentlyContinue)) {
+      $key = $f.Name + '|' + $f.Length
+      if ($seen.ContainsKey($key)) { continue }
+      $seen[$key] = 1
+      Copy-Item -Path $f.FullName -Destination (Join-Path $dst $f.Name) -Force
+    }
+  }
+  Get-ChildItem -Recurse -File $dst | Sort-Object Name | ForEach-Object { L ("dump-pml: " + $_.Name + " " + $_.Length) }
+  $cfg = Join-Path $dst 'PackMakerLite.json'
+  if (Test-Path $cfg) { L "--- PackMakerLite.json ---"; Get-Content $cfg | ForEach-Object { L ("    " + $_) } }
+  L "dump:pml done"
   exit 0
 }
 
