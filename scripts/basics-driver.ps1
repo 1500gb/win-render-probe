@@ -650,7 +650,12 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # 03-before-login).
   $okX = 517; $okY = 519
   $idX = 405; $idY = 249
-  if ($Lang -eq 'ae') { $okX = 281; $okY = 527; $idX = 0; $idY = 0 }
+  # Arabic (run 53078074461, 03a-after-server-ok): the OK button's centre is 284,519
+  # and 281,527 landed in the 4px gap between "موافق" and "إنهاء", so the dialog never
+  # advanced and nothing was ever typed. The login box's own fields sit in the same
+  # place as the Turkish ones (measured on itb45 03a: id field centre 410,251), so the
+  # field click is the same for both languages.
+  if ($Lang -eq 'ae') { $okX = 284; $okY = 519; $idX = 405; $idY = 249 }
   ClickAt $okX $okY
   Start-Sleep -Seconds 6
   Shot "03a-after-server-ok"
