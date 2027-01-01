@@ -922,6 +922,16 @@ foreach ($a in ($Steps -split ';')) {
       Wheel $d
       L ($tag + " wheel " + $d)
       Start-Sleep -Milliseconds 600; Shot ($tag + "-a")
+    } elseif ($a -like 'size:*') {
+      # resize the client window to an exact WxH and film the result twice, so a
+      # capture can be taken at a chosen resolution without touching the desktop mode
+      $p = $a.Substring(5).Split('x')
+      $w2 = [int]$p[0]; $h2 = [int]$p[1]
+      Ensure-Focus $proc.MainWindowHandle | Out-Null
+      [Win]::MoveWindow($proc.MainWindowHandle, 0, 0, $w2, $h2, $true) | Out-Null
+      L ($tag + " resize window to " + $w2 + "x" + $h2)
+      Start-Sleep -Milliseconds 1500; Shot ($tag + "-a")
+      Start-Sleep -Milliseconds 1200; Shot ($tag + "-b")
     } elseif ($a -like 'move:*') {
       $p = $a.Substring(5).Split(',')
       [Win]::SetCursorPos([int]$p[0], [int]$p[1]) | Out-Null
