@@ -115,6 +115,16 @@ if ($Steps -match '(?:^|;)\s*pack:([A-Za-z0-9_-]+)\s*(?:;|$)') {
   $env:ROOT_PAIR_OVERRIDE = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/' + $packName + '/'
   L ("pack override from steps: " + $packName + " -> " + $env:ROOT_PAIR_OVERRIDE)
 }
+# packkey:scan searches the archive's own packer and client binaries for the TEA key that
+# owsap's packs were encrypted with, and exits. The oracle is the .eix index: its payload
+# is a TEA-encrypted LZ object, so the right key decrypts the first block to the "MCOZ"
+# fourcc. Nothing is modified and nothing is launched.
+$PackKeyScan = $false
+if ($Steps -match '(?:^|;)\s*packkey:scan\s*(?:;|$)') {
+  $PackKeyScan = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*packkey:scan\s*(?=;|$)', '').Trim(';')
+  L "packkey:scan requested from steps"
+}
 # srv:<ip>[:<login port>[:<game port>]] points the run at a different server than the one
 # in the CFG secret, so a run can be aimed at a specific test box without touching the
 # secret. The address is not a secret; the account and password still come from CFG.
@@ -884,6 +894,55 @@ if ($FindKey) {
   }
   L ("key hits=" + $hits)
   Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '(?i)key' -and $_.Length -lt 200000 } | Select-Object -First 20 | ForEach-Object { L ("keyfile: " + $_.FullName.Replace($clientRoot,'') + " " + $_.Length) }
+}
+
+if ($PackKeyScan) {
+  Step "packkey:scan - find the pack TEA key in the archive's binaries"
+  Add-Type @"
+using System;
+public static class PackKeyScan {
+  static uint K(uint idx, uint a, uint b, uint c, uint d) { return idx == 0 ? a : (idx == 1 ? b : (idx == 2 ? c : d)); }
+  public static string Scan(string path, byte[] src, int srcOff) {
+    if (!System.IO.File.Exists(path)) return null;
+    byte[] d = System.IO.File.ReadAllBytes(path);
+    uint s0 = BitConverter.ToUInt32(src, srcOff);
+    uint s1 = BitConverter.ToUInt32(src, srcOff + 4);
+    for (int i = 0; i + 16 <= d.Length; i++) {
+      uint k0 = BitConverter.ToUInt32(d, i), k1 = BitConverter.ToUInt32(d, i + 4), k2 = BitConverter.ToUInt32(d, i + 8), k3 = BitConverter.ToUInt32(d, i + 12);
+      uint y = s0, z = s1, sum = 0x9E3779B9u * 32u;
+      for (int r = 0; r < 32; r++) {
+        z -= ((y << 4 ^ y >> 5) + y) ^ (sum + K(sum >> 11 & 3, k0, k1, k2, k3));
+        sum -= 0x9E3779B9u;
+        y -= ((z << 4 ^ z >> 5) + z) ^ (sum + K(sum & 3, k0, k1, k2, k3));
+      }
+      if (y == 0x5A4F434Du) return k0 + "," + k1 + "," + k2 + "," + k3 + " at offset " + i;
+    }
+    return null;
+  }
+}
+"@
+  $eix = Join-Path $gameDir.FullName 'pack\root.eix'
+  if (-not (Test-Path $eix)) { $eix = Get-ChildItem -Recurse -File $clientRoot -Filter 'root.eix' -ErrorAction SilentlyContinue | Select-Object -First 1 }
+  if ($eix -and (Test-Path $eix)) {
+    $eb = [System.IO.File]::ReadAllBytes($eix)
+    L ("packkey: eix=" + $eix + " bytes=" + $eb.Length + " fourcc=" + (BitConverter.ToString($eb, 0, 4)) + " encsize=" + [BitConverter]::ToUInt32($eb,4) + " compsize=" + [BitConverter]::ToUInt32($eb,8) + " realsize=" + [BitConverter]::ToUInt32($eb,12))
+    $cands = @()
+    foreach ($pat in @('Metin2Release.exe','metin2client.exe','PackMakerLite.exe','config.exe')) {
+      $cands += @(Get-ChildItem -Recurse -File $clientRoot -Filter $pat -ErrorAction SilentlyContinue)
+    }
+    $seen = @{}
+    foreach ($c in $cands) {
+      if ($seen.ContainsKey($c.FullName)) { continue }
+      $seen[$c.FullName] = 1
+      foreach ($off in @(16, 12)) {
+        $hit = $null
+        try { $hit = [PackKeyScan]::Scan($c.FullName, $eb, $off) } catch { L ("packkey: scan error on " + $c.Name + ": " + $_.Exception.Message) }
+        if ($hit) { L ("PACKKEY|" + $c.Name + "|payload_off=" + $off + "|" + $hit) } else { L ("packkey: no match in " + $c.Name + " (payload_off=" + $off + ", bytes=" + $c.Length + ")") }
+      }
+    }
+  } else { L "packkey: no root.eix found" }
+  L "packkey:scan done"
+  exit 0
 }
 
 Step "launch"
