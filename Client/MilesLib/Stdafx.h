@@ -9,6 +9,10 @@
 #pragma warning(disable:4100)
 
 #pragma warning(disable:4201)
+// BUILD-FIX (mirror only): mss.h does `#pragma pack(1)` and then pulls in the
+// windows headers, which the modern SDK rejects with a packing static_assert.
+// The define silences that diagnostic; the MSS layout itself is unchanged.
+#define WINDOWS_IGNORE_PACKING_MISMATCH
 #include <mss.h>
 #pragma warning(default:4201)
 #include <windows.h>

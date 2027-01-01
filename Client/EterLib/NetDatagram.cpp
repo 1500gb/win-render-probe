@@ -61,7 +61,7 @@ void CNetworkDatagram::Update()
 	delay.tv_sec = 0;
 	delay.tv_usec = 0;
 
-	if (select(m_sock + 1, &m_fdsRecv, &m_fdsSend, NULL, &delay) == SOCKET_ERROR)
+	if (select(0, &m_fdsRecv, &m_fdsSend, NULL, &delay) == SOCKET_ERROR)
 		return;
 }
 #pragma warning(pop)

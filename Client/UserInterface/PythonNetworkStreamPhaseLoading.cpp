@@ -61,7 +61,7 @@ bool CPythonNetworkStream::LoadConvertTable(DWORD dwEmpireID, const char* c_szFi
 		return false;
 
 	DWORD dwEngCount=26;
-	DWORD dwHanCount=(0xc8-0xb0+1)*(0xfe - 0xa1 + 1);
+	DWORD dwHanCount=(0xc8-0xb0+1)*(0xfe-0xa1+1);
 	DWORD dwHanSize=dwHanCount*2;
 	DWORD dwFileSize=dwEngCount*2+dwHanSize;
 

@@ -1,6 +1,5 @@
 #include "StdAfx.h"
 #include "PythonUtils.h"
-void M2W_PrintPythonError();  // PORT, compat/python2_bridge.cpp
 #define PyLong_AsLong PyLong_AsLongLong
 #define PyLong_AsUnsignedLong PyLong_AsUnsignedLongLong
 IPythonExceptionSender * g_pkExceptionSender = NULL;
@@ -105,7 +104,7 @@ bool PyTuple_GetByte(PyObject* poArgs, int pos, unsigned char* ret)
 {
 	int val;
 	bool result = PyTuple_GetInteger(poArgs,pos,&val);
-	*ret = (unsigned char)(val);
+	*ret = unsigned char(val);
 	return result;
 }
 
@@ -322,7 +321,7 @@ bool __PyCallClassMemberFunc_ByCString(PyObject* poClass, const char* c_szFunc, 
 		if (g_pkExceptionSender)
 			g_pkExceptionSender->Clear();
 
-		M2W_PrintPythonError();  // PORT: SystemExit -> PostQuitMessage, not Py_Exit
+		PyErr_Print();
 
 		if (g_pkExceptionSender)
 			g_pkExceptionSender->Send();

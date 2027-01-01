@@ -2135,33 +2135,7 @@ PyObject * skillGetGradeData(PyObject * poSelf, PyObject * poArgs)
 	if (iGradeIndex < 0 || iGradeIndex >= CPythonSkill::SKILL_GRADE_COUNT)
 		return Py_BuildException("Strange grade index [%d]", iSkillIndex, iGradeIndex);
 
-	// A FLAW OF TMP4 ITSELF, not of the port. `GradeData[i]` is the WHOLE structure
-	// `TGradeData { std::string strName; CGraphicImage* pImage; WORD
-	// wMotionIndex; }`, passed through the ellipsis under the format "i".
-	//
-	// It was broken already in the original: MSVC pushed the structure onto the stack,
-	// and "i" read its FIRST FOUR BYTES - i.e. the start of the internal
-	// buffer of `std::string`, in practice the first four characters of the grade
-	// name taken as a number. Clang does not allow this at all,
-	// because the type is not trivial.
-	//
-	// The format "i" says that ONE INTEGER was to come out, and the only
-	// integer field of this structure is `wMotionIndex` - and that is
-	// the reading I put here. I have no evidence for it besides the
-	// structure and the format, but any answer here is at least as
-	// good as the original one, because the original one was accidental.
-	//
-	// SECOND EVIDENCE, found in the same file: fifty-eight
-	// lines above, `skillGetIconImageNew` does
-	// `Py_BuildValue("i", GradeData[i].pImage)` - i.e. the author picks
-	// a SINGLE field from this structure, and the image pointer is already
-	// handled by a separate function. `strName` would need the format "s".
-	// `wMotionIndex` remains.
-	//
-	// TO CHECK IN THE GAME: whether the scripts call
-	// `skill.GetGradeData` at all. If not, this function is dead and the question
-	// disappears.
-	return Py_BuildValue("i", (int)c_pSkillData->GradeData[iGradeIndex].wMotionIndex);
+	return Py_BuildValue("i", c_pSkillData->GradeData[iGradeIndex]);
 }
 
 PyObject * skillGetNewAffectDataCount(PyObject * poSelf, PyObject * poArgs)

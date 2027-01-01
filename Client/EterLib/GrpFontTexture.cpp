@@ -233,17 +233,9 @@ CGraphicFontTexture::TCharacterInfomation* CGraphicFontTexture::UpdateCharacterI
 	int width = m_dib.GetWidth();
 	int height = m_dib.GetHeight();
 
-	// PORT - GUTTER between atlas cells. The original packed
-	// characters WITHOUT a gap (m_x += size.cx directly) - on our GDI-
-	// via-Canvas2D layer this measurably contaminated neighbours (a
-	// measured, fixed case of 'y' overwriting 'L') and, even after
-	// that fix, leaves a zero gap prone to bleeding
-	// with linear texture filtering. We add it explicitly.
-	const int M2W_GUTTER = 2;
-
-	if (m_x + size.cx + M2W_GUTTER >= (width - 1))
+	if (m_x + size.cx >= (width - 1))
 	{
-		m_y += (m_step + 1 + M2W_GUTTER);
+		m_y += (m_step + 1);
 		m_step = 0;
 		m_x = 0;
 
@@ -297,7 +289,7 @@ CGraphicFontTexture::TCharacterInfomation* CGraphicFontTexture::UpdateCharacterI
 	rNewCharInfo.bottom = float(m_y+size.cy) * rhheight;
 	rNewCharInfo.advance = (float) lAdvance;
 
-	m_x += size.cx + M2W_GUTTER;
+	m_x += size.cx;
 
 	if (m_step < size.cy)
 		m_step = size.cy;

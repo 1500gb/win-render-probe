@@ -16,31 +16,19 @@ CMapOutdoor::TTerrainNumVector CMapOutdoor::FSortPatchDrawStructWithTerrainNum::
 
 void CMapOutdoor::RenderTerrain()
 {
-	// PORT: A REPORT OF WHERE TERRAIN DRAWING STOPS.
-	//
-	// Each of these returns means something else and leads to different
-	// work. Without a report "the terrain is black" is an impression,
-	// not a measurement - and exactly that mistake cost
-	// a dozen rounds of work.
-	static bool s_abReported[8] = { false };
-	#define M2W_TERRAIN_BAIL(nr, reason) \
-		do { if (!s_abReported[nr]) { s_abReported[nr] = true; \
-			printf("m2w terrain: not drawing - %s\n", reason); } \
-			return; } while (0)
-
 	if (!IsVisiblePart(PART_TERRAIN))
-		M2W_TERRAIN_BAIL(0, "the TERRAIN part is turned off");
+		return;
 
 	if (!m_bSettingTerrainVisible)
-		M2W_TERRAIN_BAIL(1, "setting: terrain invisible");
+		return;
 
 	// Inserted by levites
 	if (!m_pTerrainPatchProxyList)
-		M2W_TERRAIN_BAIL(2, "no terrain patch list");
+		return;
 
 	CCamera * pCamera = CCameraManager::Instance().GetCurrentCamera();
 	if (!pCamera)
-		M2W_TERRAIN_BAIL(3, "no camera");
+		return;
 
 	BuildViewFrustum(ms_matView * ms_matProj);
 
@@ -62,7 +50,6 @@ void CMapOutdoor::RenderTerrain()
 		__RenderTerrain_RenderSoftwareTransformPatch();
 	else
 		__RenderTerrain_RenderHardwareTransformPatch();
-	#undef M2W_TERRAIN_BAIL
 }
 
 void CMapOutdoor::__RenderTerrain_RecurseRenderQuadTree(CTerrainQuadtreeNode *Node, bool bCullCheckNeed)
@@ -303,20 +290,9 @@ void CMapOutdoor::OnRender()
 
 	SetBlendOperation();
 	RenderArea();
-	// PORT: experiment `?forest=4` - trees AFTER the terrain. Decides
-	// whether trees get lost in the depth test with the terrain (a different way of computing depth).
-	{
-		extern int M2W_ForestMode();
-		if (M2W_ForestMode() != 4)
-			RenderTree();
-	}
+	RenderTree();
 	if (!m_bEnableTerrainOnlyForHeight)
 		RenderTerrain();
-	{
-		extern int M2W_ForestMode();
-		if (M2W_ForestMode() == 4)
-			RenderTree();
-	}
 	RenderBlendArea();
 #endif
 }

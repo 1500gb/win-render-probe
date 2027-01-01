@@ -939,13 +939,8 @@ bool CInstanceBase::Create(const SCreateData& c_rkCreateData)
 	if (!IsWearingDress())
 	{
 		// NOTE : �ݵ�� Affect ���� ���ʿ� �־�� ��
-		// PORT (decision of the user - a departure from 1:1): NO alpha
-		// fade-in when creating characters (own and of others). Original: alpha 0 -> 1
-		// over 0.5 s (`BlendAlphaValue(1.0f, 0.5f)`); the user: "it looks
-		// better without". The code kept in a comment, so one can go back:
-		//   m_GraphicThingInstance.SetAlphaValue(0.0f);
-		//   m_GraphicThingInstance.BlendAlphaValue(1.0f, 0.5f);
-		m_GraphicThingInstance.SetAlphaValue(1.0f);
+		m_GraphicThingInstance.SetAlphaValue(0.0f);
+		m_GraphicThingInstance.BlendAlphaValue(1.0f, 0.5f);
 	}
 
 	if (!IsGuildWall())

@@ -213,24 +213,6 @@ void TraceError(const char* c_szFormat, ...)
 	szBuf[len] = '\n';
 	szBuf[len + 1] = '\0';
 
-	// PORT - SANITIZATION before going out to JS - A SAFEGUARD,
-	// NOT a fix (the crash "address zero" had its source in LZO;
-	// the canary showed TraceError did not take part in it).
-	// When a `%s` in the format comes from damaged data,
-	// the buffer may contain bytes INVALID as UTF-8 (e.g. a lone
-	// 0xFE), and the emscripten stderr->JS console bridge decodes them as UTF-8
-	// and reports an error. The cost is national characters in syserr. TraceError
-	// is called from dozens of places across the code - one cannot guarantee
-	// in advance that no `%s` argument will ever be broken,
-	// so we cut it off HERE, in one place: every byte >= 0x80
-	// we replace with '?' - an error message may come out a bit uglier,
-	// but it will never again kill the whole game.
-	for (int iSanit = 0; iSanit < len; ++iSanit)
-	{
-		if ((unsigned char)szBuf[iSanit] >= 0x80)
-			szBuf[iSanit] = '?';
-	}
-
 	time_t ct = time(0);
 	struct tm ctm = *localtime(&ct);
 
@@ -264,16 +246,6 @@ void TraceErrorWithoutEnter(const char* c_szFormat, ...)
 	va_start(args, c_szFormat);
 	_vsnprintf(szBuf, sizeof(szBuf), c_szFormat, args);
 	va_end(args);
-
-	// PORT - the same sanitization as in TraceError (see the justification
-	// there): every byte >= 0x80 becomes '?', because the emscripten
-	// stderr->JS console bridge decodes the buffer as UTF-8 and one broken
-	// %s argument would otherwise kill the whole game.
-	for (char* pSanit = szBuf; *pSanit; ++pSanit)
-	{
-		if ((unsigned char)*pSanit >= 0x80)
-			*pSanit = '?';
-	}
 
 	time_t ct = time(0);
 	struct tm ctm = *localtime(&ct);

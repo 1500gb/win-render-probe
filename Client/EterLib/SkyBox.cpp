@@ -119,34 +119,7 @@ CSkyObject::CSkyObject() :
 
 CSkyObject::~CSkyObject()
 {
-	// PORT: A QUALIFIED CALL, BECAUSE `Destroy` IS PURE
-	// VIRTUAL (`virtual void Destroy() = 0;` in the header).
-	//
-	// Calling a virtual method from a destructor hits the method table
-	// of THIS class - and for a pure virtual method it holds
-	// `__cxa_pure_virtual`, a function with a DIFFERENT SIGNATURE than a member
-	// method. In wasm every indirect call has its type checked,
-	// so this ends at once:
-	//
-	//     RuntimeError: function signature mismatch
-	//       CSkyObject::~CSkyObject <- CSkyBox::~CSkyBox
-	//       <- CMapOutdoor::~CMapOutdoor <- CPythonBackground::Destroy
-	//       <- CPythonNetworkStream::Warp
-	//
-	// I.e. at ENTERING THE WORLD, when the client cleans up
-	// the old map.
-	//
-	// Why it worked in the original: in a destructor the dynamic type
-	// is known, so the compiler with optimization on turns
-	// it into a DIRECT call and reaches for `CSkyObject::Destroy`,
-	// which has a body (empty) right below. We build with `-O0`, so
-	// the indirect call stays.
-	//
-	// So I write explicitly what happens there anyway. This is NOT
-	// a change of behaviour: the derived class already cleaned up its own in
-	// its own destructor, which ran EARLIER. Reaching
-	// from here to `Destroy` of the derived class would be impossible anyway.
-	CSkyObject::Destroy();
+	Destroy();
 }
 
 void CSkyObject::Destroy()

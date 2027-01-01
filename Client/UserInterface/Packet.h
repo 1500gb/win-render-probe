@@ -2260,14 +2260,7 @@ typedef struct SPlayerSkill
 {
 	BYTE bMasterType;
 	BYTE bLevel;
-	// PORT: the original compiles with _USE_32BIT_TIME_T
-	// (UserInterface/StdAfx.h:14) - time_t has 4 bytes there, so an entry has
-	// 6 B, and the GC_SKILL_LEVEL_NEW packet 1531 B. In emscripten time_t has 8 B:
-	// entry 10 B, packet 2551 B - the client ate 1020 B of the NEXT packets,
-	// and read the levels shifted (measured: only skill 3 "P",
-	// garbage from index 153 = 1530/10). A fixed-width type, as in
-	// the original ABI.
-	DWORD tNextRead;
+	time_t tNextRead;
 } TPlayerSkill;
 
 typedef struct packet_skill_level_new
@@ -2536,10 +2529,7 @@ typedef struct SPacketGCShopSign
 typedef struct SPacketGCTime
 {
     BYTE        bHeader;
-    // PORT: like TPlayerSkill - the original has a 4 B time_t
-    // (_USE_32BIT_TIME_T). Measured: with 8 B the client read 9 instead of 5 B
-    // and got the time -829223660397594794 (4 bytes of the next packet).
-    DWORD       time;
+    time_t      time;
 } TPacketGCTime;
 
 enum

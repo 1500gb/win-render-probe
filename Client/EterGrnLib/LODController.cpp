@@ -226,36 +226,7 @@ void CGrannyLODController::AddModel(CGraphicThing * pThing, int iSrcModel, CGran
 
 	if (pSkelLODController && pSkelLODController->m_que_pkModelInst.empty())
 	{
-		// PORT: AN EMPTY SKELETON IS AN EXPECTED STATE FOR US.
-		//
-		// As long as there is no `.gr2` reader, NO character model
-		// loads, so the skeleton is always empty. The TMP4 code already
-		// handles that - one line below it simply RETURNS. The `assert` here was
-		// a warning for the programmer and in the `NDEBUG` release, i.e.
-		// the one people ran, it DISAPPEARED.
-		//
-		// Here assertions are on, so the warning turned
-		// into `abort()` and killed the whole runtime.
-		// Symptom: login passes, the client enters
-		// character selection and GOES OUT - a black screen without any error
-		// in `syserr.txt`, because `abort()` is faster than the write.
-		//
-		// I do NOT turn off assertions in the whole build. The rest of them guard
-		// things that CAN break here and I want to know about them
-		// at once. This one describes a gap we made ourselves
-		// deliberately and which is documented.
-		//
-		// Reports ONCE. Every character, every hair and every weapon
-		// passes through here, so without a counter this one gap would flood
-		// `syserr.txt` with hundreds of identical lines and cover
-		// everything else.
-		static bool s_bAlreadyReported = false;
-		if (!s_bAlreadyReported)
-		{
-			s_bAlreadyReported = true;
-			TraceError("PORT: empty skeleton - there is no .gr2 reader, so character models do not load. This is a KNOWN gap, "
-				"not a failure. Reported once.");
-		}
+		assert(!"EMPTY SKELETON(CANNON LINK)");
 		return;
 	}
 

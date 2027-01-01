@@ -1,5 +1,9 @@
 #pragma once
 
+// BUILD-FIX (mirror only): MSVC 2008/2010 pulled <string> in transitively; the
+// modern toolset does not, and SpeedTreeLib includes this header on its own.
+#include <string>
+
 #include <d3d8.h>
 
 typedef BOOL (*PFNCONFIRMDEVICE) (D3DCAPS8& rkD3DCaps, UINT uBehavior, D3DFORMAT eD3DFmt);

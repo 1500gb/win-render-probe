@@ -1323,7 +1323,7 @@ void CPythonNetworkStream::__ConvertEmpireText(DWORD dwEmpireID, char* szText)
 		{
 			if (pbText[0]>=0xb0 && pbText[0]<=0xc8 && pbText[1]>=0xa1 && pbText[1]<=0xfe)
 			{
-				uHanPos=(pbText[0]-0xb0)*(0xfe - 0xa1 + 1)+(pbText[1]-0xa1);
+				uHanPos=(pbText[0]-0xb0)*(0xfe-0xa1+1)+(pbText[1]-0xa1);
 				pbText[0]=rkTextConvTable.aacHan[uHanPos][0];
 				pbText[1]=rkTextConvTable.aacHan[uHanPos][1];
 			}

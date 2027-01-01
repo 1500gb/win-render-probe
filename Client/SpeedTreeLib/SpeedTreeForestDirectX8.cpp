@@ -39,9 +39,6 @@
 #include "../eterlib/Camera.h"
 
 #include "SpeedTreeForestDirectX8.h"
-
-// PORT: switch ?forest=1 - see compat/speedtree_web.cpp.
-extern "C" int M2W_ForestNoClip();
 #include "SpeedTreeConfig.h"
 #include "VertexShaders.h"
 
@@ -237,7 +234,7 @@ void CSpeedTreeForestDirectX8::Render(unsigned long ulRenderBitVector)
 			pMainTree->SetupBranchForTreeType();
 
 			for (UINT i = 0; i < uiCount; ++i)
-				if (ppInstances[i]->isShow() || M2W_ForestNoClip())
+				if (ppInstances[i]->isShow())
 					ppInstances[i]->RenderBranches();
 		}
 	}
@@ -258,7 +255,7 @@ void CSpeedTreeForestDirectX8::Render(unsigned long ulRenderBitVector)
 			pMainTree->SetupFrondForTreeType();
 
 			for (UINT i = 0; i < uiCount; ++i)
-				if (ppInstances[i]->isShow() || M2W_ForestNoClip())
+				if (ppInstances[i]->isShow())
 					ppInstances[i]->RenderFronds();
 		}
 	}
@@ -291,7 +288,7 @@ void CSpeedTreeForestDirectX8::Render(unsigned long ulRenderBitVector)
 			pMainTree->SetupLeafForTreeType();
 
 			for (UINT i = 0; i < uiCount; ++i)
-				if (ppInstances[i]->isShow() || M2W_ForestNoClip())
+				if (ppInstances[i]->isShow())
 					ppInstances[i]->RenderLeaves();
 		}
 

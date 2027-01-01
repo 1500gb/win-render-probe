@@ -177,23 +177,9 @@ bool CPropertyManager::Get(const char * c_pszFileName, CProperty ** ppProperty)
 	return Register(c_pszFileName, ppProperty);
 }
 
-extern "C" const char* M2W_PropertyFile(unsigned long);
-
 bool CPropertyManager::Get(DWORD dwCRC, CProperty ** ppProperty)
 {
 	TPropertyCRCMap::iterator itor = m_PropertyByCRCMap.find(dwCRC);
-
-	// PORT: LAZY REGISTRATION. Nobody lists the property/
-	// directory at start (1835 files in the streamed corpus);
-	// instead a CRC -> file index (compat/properties_web.cpp), and a file
-	// registers at the first question.
-	//
-	if (m_PropertyByCRCMap.end() == itor)
-	{
-		const char* c_szFile = M2W_PropertyFile(dwCRC);
-		if (c_szFile && Register(c_szFile))
-			itor = m_PropertyByCRCMap.find(dwCRC);
-	}
 
 	if (m_PropertyByCRCMap.end() == itor)
 		return false;
