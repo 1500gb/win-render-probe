@@ -83,8 +83,7 @@ class ZodiacWindow(ui.ScriptWindow):
 			cell.SetParent(self.checkWindow)
 			cell.SetPosition(col * cellWidth, row * cellHeight)
 			cell.SetSize(cellWidth, cellHeight)
-			cell.SetMouseLeftButtonDownEvent(ui.__mem_func__(self.__MakeYellowClickEvent(value)))
-			cell.SetMouseRightButtonDownEvent(ui.__mem_func__(self.__MakeGreenClickEvent(value)))
+			self.__BindCellClick(cell, ui.__mem_func__(self.__MakeYellowClickEvent(value)), ui.__mem_func__(self.__MakeGreenClickEvent(value)))
 			cell.Show()
 
 			yellowCheck = ui.Image()
@@ -102,6 +101,41 @@ class ZodiacWindow(ui.ScriptWindow):
 			self.cellList.append(cell)
 			self.yellowCheckList.append(yellowCheck)
 			self.greenCheckList.append(greenCheck)
+
+	# ZODIAC_TEMPLE_DEMO_COMPAT - owsap 6.4.2's ui.Window has no
+	# SetMouseLeftButtonDownEvent/SetMouseRightButtonDownEvent, so the bind is
+	# chosen at runtime and the result is written to syserr, not guessed.
+	def __BindCellClick(self, cell, down, up):
+		mode = "none"
+		if hasattr(cell, "SetMouseLeftButtonDownEvent"):
+			try:
+				cell.SetMouseLeftButtonDownEvent(down)
+				cell.SetMouseRightButtonDownEvent(up)
+				mode = "leftright"
+			except:
+				mode = "leftright-failed"
+		elif hasattr(cell, "SetMouseEvent"):
+			try:
+				cell.SetMouseEvent(ui.MOUSE_LEFT_BUTTON_DOWN, down)
+				cell.SetMouseEvent(ui.MOUSE_RIGHT_BUTTON_DOWN, up)
+				mode = "mouseevent"
+			except:
+				mode = "mouseevent-failed"
+		elif hasattr(cell, "SetMouseLeftButtonDownEventHandler"):
+			try:
+				cell.SetMouseLeftButtonDownEventHandler(down)
+				cell.SetMouseRightButtonDownEventHandler(up)
+				mode = "handler"
+			except:
+				mode = "handler-failed"
+		if not hasattr(self, "bindModeLogged"):
+			self.bindModeLogged = True
+			try:
+				import dbg
+				dbg.TraceError("zodiac cell click bind: " + mode)
+			except:
+				pass
+		return mode
 
 	def __MakeYellowClickEvent(self, value):
 		return lambda : self.__OnClickCell(0, value)
