@@ -123,6 +123,16 @@ if ($Steps -match '(?:^|;)\s*dump:pml\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pml\s*(?=;|$)', '').Trim(';')
   L "dump:pml requested from steps"
 }
+# dump:packkeys prints the pack-key material the archive carries (every ServiceDefs.h seed block,
+# the packer config, any file naming the pack key symbol) plus the header bytes of the shipped
+# root/locale packs, then exits. It touches nothing.
+$DumpPackkeys = $false
+if ($Steps -match '(?:^|;)\s*dump:packkeys\s*(?:;|$)') {
+  $DumpPackkeys = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*dump:packkeys\s*(?=;|$)', '').Trim(';')
+  L "dump:packkeys requested from steps"
+}
+
 # dump:eterpack copies the archive's own EterPack module (and the EterBase files it leans on)
 # into the evidence folder so it can be diffed against the mirror, then exits.
 $DumpEterpack = $false
@@ -1165,6 +1175,53 @@ if ($DumpPml) {
   $cfg = Join-Path $dst 'PackMakerLite.json'
   if (Test-Path $cfg) { L "--- PackMakerLite.json ---"; Get-Content $cfg | ForEach-Object { L ("    " + $_) } }
   L "dump:pml done"
+  exit 0
+}
+
+if ($DumpPackkeys) {
+  Step "dump:packkeys - pack key material and shipped pack headers"
+  $sd = @(Get-ChildItem -Recurse -File $clientRoot -Filter 'ServiceDefs.h' -ErrorAction SilentlyContinue)
+  L ("dump: ServiceDefs.h files=" + $sd.Count)
+  foreach ($f in $sd) {
+    L ("--- " + $f.FullName.Replace($clientRoot,''))
+    $n = 0
+    foreach ($line in (Get-Content $f.FullName -ErrorAction SilentlyContinue)) {
+      if ($line -match 'SEED|TMaskValue|EKeyType|adwEterPackKey|EterPackKey') { L ("    " + $line.Trim()); $n++ }
+      if ($n -ge 40) { break }
+    }
+  }
+  $roots = @()
+  foreach ($d in @('Srcs','Tools','Patcher')) {
+    $p3 = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $d } | Select-Object -First 1
+    if ($p3) { $roots += $p3.FullName }
+  }
+  $hits = @()
+  foreach ($r in $roots) {
+    $hits += @(Get-ChildItem -Recurse -File $r -Include *.h,*.cpp,*.c,*.py,*.json,*.ini,*.txt,*.bat -ErrorAction SilentlyContinue |
+      Where-Object { $_.Length -lt 2000000 } |
+      Select-String -Pattern 'adwEterPackKey|EterPackKey|XTEA_EIX_SEED|XTEA_EPK_SEED' -ErrorAction SilentlyContinue)
+  }
+  L ("dump: key symbol hits=" + $hits.Count)
+  $i = 0
+  foreach ($h in $hits) {
+    if ($i -ge 60) { L "    (truncated)"; break }
+    L ("    " + $h.Path.Replace($clientRoot,'') + ":" + $h.LineNumber + " " + $h.Line.Trim())
+    $i++
+  }
+  foreach ($c in @(Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.json' -ErrorAction SilentlyContinue)) {
+    L ("--- " + $c.FullName.Replace($clientRoot,''))
+    Get-Content $c.FullName -ErrorAction SilentlyContinue | Select-Object -First 60 | ForEach-Object { L ("    " + $_) }
+  }
+  foreach ($rel in @('pack\root.eix','pack\locale.eix','pack\root.epk','pack\locale.epk','pack\Index')) {
+    $fp = Join-Path $gameDir.FullName $rel
+    if (Test-Path $fp) {
+      $b = [System.IO.File]::ReadAllBytes($fp)
+      $n = [Math]::Min(96, $b.Length)
+      $hex = ($b[0..($n-1)] | ForEach-Object { $_.ToString('x2') }) -join ''
+      L ("dump: " + $rel + " size=" + $b.Length + " head=" + $hex)
+    } else { L ("dump: " + $rel + " missing") }
+  }
+  L "dump:packkeys done"
   exit 0
 }
 
