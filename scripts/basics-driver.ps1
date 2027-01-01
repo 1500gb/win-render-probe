@@ -303,30 +303,60 @@ if ($ZodiacPrep) {
     } else { L ("zodiac reusing unpacked root at " + $rootDir) }
     if (-not (Test-Path (Join-Path $rootDir 'game.py'))) { throw "no game.py in the unpacked root at $rootDir" }
     L ("zodiac unpacked files=" + (Get-ChildItem -Recurse -File $rootDir | Measure-Object).Count)
-    $patchExe = $null
-    $pc = Get-Command patch.exe -ErrorAction SilentlyContinue
-    if ($pc) { $patchExe = $pc.Source }
-    if (-not $patchExe) {
-      foreach ($cand in @("$env:ProgramFiles\Git\usr\bin\patch.exe", "C:\Program Files\Git\usr\bin\patch.exe", "$env:ProgramFiles\Git\bin\patch.exe")) {
-        if (Test-Path $cand) { $patchExe = $cand; break }
-      }
+    # the applier matters: Strawberry Perl's bundled patch 2.5.9 aborts with
+    # "Assertation failed! ... Expression: hunk" on these diffs, so try git's own
+    # engine first, then Git for Windows' patch, then whatever patch.exe is on PATH.
+    # Each attempt starts from a pristine copy so a half-applied file cannot hide
+    # behind the next tool.
+    $pyNames = @('game.py','interfacemodule.py')
+    $pristine = @{}
+    foreach ($py in $pyNames) {
+      $dst = Join-Path $work ($py + '.pristine')
+      Copy-Item (Join-Path $rootDir $py) $dst -Force
+      $pristine[$py] = $dst
     }
-    L ("zodiac patch.exe=" + $patchExe)
-    if (-not $patchExe) { throw "patch.exe not found on the runner" }
-    Push-Location $rootDir
-    try {
+    $gitExe = $null
+    $gc = Get-Command git.exe -ErrorAction SilentlyContinue
+    if ($gc) { $gitExe = $gc.Source }
+    $gitPatch = "C:\Program Files\Git\usr\bin\patch.exe"
+    $sp = Get-Command patch.exe -ErrorAction SilentlyContinue
+    $appliers = @()
+    if ($gitExe) { $appliers += @{ kind='git'; exe=$gitExe } }
+    if (Test-Path $gitPatch) { $appliers += @{ kind='patch'; exe=$gitPatch } }
+    if ($sp) { $appliers += @{ kind='patch'; exe=$sp.Source } }
+    L ("zodiac appliers: " + (($appliers | ForEach-Object { $_.kind + ":" + $_.exe }) -join " | "))
+    $applied = $false
+    foreach ($ap in $appliers) {
+      if ($applied) { break }
+      foreach ($py in $pyNames) { Copy-Item ($pristine[$py]) (Join-Path $rootDir $py) -Force }
+      $allOk = $true
       foreach ($zf in @('game.py.patch','interfacemodule.py.patch')) {
         $pf = Join-Path $zDir $zf
-        $out = (& $patchExe -p3 --batch --forward -i $pf 2>&1 | Out-String)
-        L ("zodiac patch " + $zf + " rc=" + $LASTEXITCODE)
-        ($out -split "`n" | Select-Object -First 10) | ForEach-Object { L ("  patch| " + $_) }
+        if ($ap.kind -eq 'git') {
+          $out = (& $ap.exe -C $rootDir apply -p3 --ignore-whitespace --whitespace=nowarn $pf 2>&1 | Out-String); $rc = $LASTEXITCODE
+        } else {
+          Push-Location $rootDir
+          try { $out = (& $ap.exe -p3 --batch --forward --binary -i $pf 2>&1 | Out-String); $rc = $LASTEXITCODE } finally { Pop-Location }
+        }
+        L ("zodiac apply[" + $ap.kind + "] " + $zf + " rc=" + $rc)
+        ($out -split "`n" | Select-Object -First 6) | ForEach-Object { if ($_ -ne "") { L ("  apply| " + $_) } }
+        if ($rc -ne 0) { $allOk = $false; break }
       }
-    } finally { Pop-Location }
+      if ($allOk) {
+        $blocks = (Select-String -Path (Join-Path $rootDir 'game.py') -Pattern 'ZODIAC_TEMPLE_DEMO' -SimpleMatch | Measure-Object).Count
+        $hooks = (Select-String -Path (Join-Path $rootDir 'interfacemodule.py') -Pattern 'OpenZodiacDemo' -SimpleMatch | Measure-Object).Count
+        L ("zodiac after " + $ap.kind + " (" + $ap.exe + "): game.py blocks=" + $blocks + " interfacemodule hooks=" + $hooks)
+        if ($blocks -gt 0 -and $hooks -gt 0) { $applied = $true }
+      }
+    }
+    if (-not $applied) {
+      foreach ($py in $pyNames) { Copy-Item ($pristine[$py]) (Join-Path $rootDir $py) -Force }
+      L "zodiac: EVERY applier failed - root restored, the pack goes out unpatched"
+      Shot "zodiac-fail"
+    }
     Copy-Item (Join-Path $zDir 'uizodiacwindow.py') (Join-Path $rootDir 'uizodiacwindow.py') -Force
-    $gp = Join-Path $rootDir 'game.py'
-    $ip = Join-Path $rootDir 'interfacemodule.py'
-    L ("zodiac game.py demo blocks=" + ((Select-String -Path $gp -Pattern 'ZODIAC_TEMPLE_DEMO' -SimpleMatch | Measure-Object).Count))
-    L ("zodiac interfacemodule.py OpenZodiacDemo=" + ((Select-String -Path $ip -Pattern 'OpenZodiacDemo' -SimpleMatch | Measure-Object).Count))
+    L ("zodiac game.py blocks final=" + ((Select-String -Path (Join-Path $rootDir 'game.py') -Pattern 'ZODIAC_TEMPLE_DEMO' -SimpleMatch | Measure-Object).Count))
+    L ("zodiac interfacemodule hooks final=" + ((Select-String -Path (Join-Path $rootDir 'interfacemodule.py') -Pattern 'OpenZodiacDemo' -SimpleMatch | Measure-Object).Count))
     L ("zodiac uizodiacwindow.py in root=" + (Test-Path (Join-Path $rootDir 'uizodiacwindow.py')))
     Push-Location $work
     try { $pk = (& (Join-Path $work 'PackMakerLite.exe') --parallel --nolog -p root 2>&1 | Out-String); $pkrc = $LASTEXITCODE } finally { Pop-Location }
