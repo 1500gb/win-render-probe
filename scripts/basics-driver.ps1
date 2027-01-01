@@ -168,6 +168,17 @@ if ($Steps -match '(?:^|;)\s*smoke:built\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*smoke:built\s*(?=;|$)', '').Trim(';')
   L "smoke:built requested from steps - build, swap the exe in, launch, do not log in"
 }
+# measure:lib turns the run into a measurement pass instead of a game run: it lists every
+# file under the client's lib/ directory and every Miles file in the client root and in
+# .\miles, with the size and CRC32 the client's own self-check compares against, then
+# exits. The generated table replaces the hardcoded one in the mirror source so the check
+# keeps verifying the real paired files instead of the set the source snapshot shipped with.
+$MeasureLib = $false
+if ($Steps -match '(?:^|;)\s*measure:lib\s*(?:;|$)') {
+  $MeasureLib = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*measure:lib\s*(?=;|$)', '').Trim(';')
+  L "measure:lib requested from steps"
+}
 if ($BuildClient) {
   Step "build:client - client source mirror, msbuild retarget"
   try {
@@ -564,6 +575,58 @@ if ($pack) {
   L ("  pack files=" + $pf.Count + " bytes=" + ($pf | Measure-Object Length -Sum).Sum)
   $pf | Sort-Object Length -Descending | Select-Object -First 12 | ForEach-Object { L ("  big: " + $_.FullName.Replace($clientRoot,'') + " " + $_.Length) }
 } else { L "no pack directory" }
+
+if ($MeasureLib) {
+  Step "measure:lib - size and CRC32 of the files the client self-check verifies"
+  Add-Type @"
+using System;
+using System.IO;
+public static class Crc32Meter {
+  static readonly uint[] T = new uint[256];
+  static Crc32Meter() {
+    for (uint i = 0; i < 256; i++) {
+      uint c = i;
+      for (int k = 0; k < 8; k++) c = ((c & 1) != 0) ? (0xEDB88320u ^ (c >> 1)) : (c >> 1);
+      T[i] = c;
+    }
+  }
+  public static uint File(string path) {
+    using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) {
+      uint c = 0xFFFFFFFFu;
+      byte[] b = new byte[65536];
+      int n;
+      while ((n = fs.Read(b, 0, b.Length)) > 0) {
+        for (int i = 0; i < n; i++) c = T[(c ^ b[i]) & 0xFF] ^ (c >> 8);
+      }
+      return c ^ 0xFFFFFFFFu;
+    }
+  }
+}
+"@
+  $libDir = Join-Path $gameDir.FullName 'lib'
+  if (Test-Path $libDir) {
+    $libFiles = Get-ChildItem -Recurse -File $libDir | Sort-Object FullName
+    L ("MEASURE lib dir=" + $libDir + " files=" + $libFiles.Count + " bytes=" + ($libFiles | Measure-Object Length -Sum).Sum)
+    foreach ($lf in $libFiles) {
+      $rel = $lf.FullName.Substring($libDir.Length).Replace('\', '/')
+      $crc = [Crc32Meter]::File($lf.FullName)
+      L ("LIBTAB|./lib" + $rel + "|" + $lf.Length + "|" + $crc)
+    }
+    $pySrc = $libFiles | Where-Object { $_.Extension -eq '.py' }
+    L ("MEASURE lib .py source files=" + $pySrc.Count)
+  } else { L ("MEASURE lib dir missing: " + $libDir) }
+  foreach ($md in @($gameDir.FullName, (Join-Path $gameDir.FullName 'miles'))) {
+    if (-not (Test-Path $md)) { L ("MEASURE miles dir missing: " + $md); continue }
+    $mf = Get-ChildItem -File $md | Where-Object { $_.Extension.ToLower() -match '^\.(dll|asi|flt|m3d|mix)$' }
+    L ("MEASURE miles dir=" + $md + " files=" + $mf.Count)
+    foreach ($m in $mf) {
+      $crc = [Crc32Meter]::File($m.FullName)
+      L ("MILESTAB|" + $m.Name.ToLower() + "|" + $m.Length + "|" + $crc + "|" + $md)
+    }
+  }
+  L "measure:lib done, exiting before launch"
+  exit 0
+}
 
 Step "display adapters and modes"
 Get-CimInstance Win32_VideoController | ForEach-Object { L ($_.Name + " | driver " + $_.DriverVersion + " | mode " + $_.VideoModeDescription) }
