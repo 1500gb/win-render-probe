@@ -371,6 +371,15 @@ if ($ZodiacPrep) {
     L ("zodiac game.py blocks final=" + ((Select-String -Path (Join-Path $rootDir 'game.py') -Pattern 'ZODIAC_TEMPLE_DEMO' -SimpleMatch | Measure-Object).Count))
     L ("zodiac interfacemodule hooks final=" + ((Select-String -Path (Join-Path $rootDir 'interfacemodule.py') -Pattern 'OpenZodiacDemo' -SimpleMatch | Measure-Object).Count))
     L ("zodiac uizodiacwindow.py in root=" + (Test-Path (Join-Path $rootDir 'uizodiacwindow.py')))
+    # context dump: the mouse handlers in this client's game.py, so a click trigger
+    # can be patched in against real context when a key press will not land
+    $gl = Get-Content (Join-Path $rootDir 'game.py') -ErrorAction SilentlyContinue
+    for ($i = 0; $i -lt $gl.Count; $i++) {
+      if ($gl[$i] -match 'def On(Mouse|Key)(Down|Up|LeftButton|RightButton)') {
+        L ("zodiac game.py:" + ($i + 1) + " " + $gl[$i].TrimEnd())
+        for ($j = $i + 1; $j -le [Math]::Min($i + 3, $gl.Count - 1); $j++) { L ("zodiac game.py:" + ($j + 1) + "   " + $gl[$j].TrimEnd()) }
+      }
+    }
     Push-Location $work
     try { $pk = (& (Join-Path $work 'PackMakerLite.exe') --parallel --nolog -p root 2>&1 | Out-String); $pkrc = $LASTEXITCODE } finally { Pop-Location }
     L ("zodiac repack rc=" + $pkrc)
