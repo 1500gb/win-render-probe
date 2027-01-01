@@ -964,6 +964,31 @@ if ($BuildOwsap) {
     $k = Select-String -Path $epp -Pattern 's_adwEterPackKey|s_adwEterPackSecurityKey' -Context 0,6 -ErrorAction SilentlyContinue
     foreach ($x in $k) { L ("  src| " + $x.Line.Trim()); foreach ($c in $x.Context.PostContext) { L ("  src| " + $c.Trim()) } }
   }
+  # The archive ships the client sources but not the third-party SDKs they include
+  # (lzo, cryptopp, granny, Miles, d3d8). The mirror branch carries them in Extern/, so
+  # fetch it and point INCLUDE/LIB at it. The owsap sources include "lzo/..." while the
+  # mirror keeps the same headers in lzo-2.03/, so a staging dir maps one onto the other.
+  try {
+    $ws = $env:GITHUB_WORKSPACE
+    $mirror = Join-Path $env:RUNNER_TEMP 'mirrorsrc'
+    if (Test-Path $mirror) { Remove-Item -Recurse -Force $mirror }
+    New-Item -ItemType Directory -Force -Path $mirror | Out-Null
+    & git -C $ws fetch --depth 1 origin client-src 2>&1 | Out-Null
+    Push-Location $ws
+    try { & git archive FETCH_HEAD | tar -x -C $mirror } finally { Pop-Location }
+    $extInc = Join-Path $mirror 'Extern\include'
+    $extLib = Join-Path $mirror 'Extern\lib'
+    L ("build:owsap extern include=" + $extInc + " exists=" + (Test-Path $extInc))
+    $stage = Join-Path $env:RUNNER_TEMP 'owsapinc'
+    if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+    Copy-Item -Path $extInc -Destination $stage -Recurse -Force
+    if (Test-Path (Join-Path $stage 'lzo-2.03')) { Copy-Item -Path (Join-Path $stage 'lzo-2.03') -Destination (Join-Path $stage 'lzo') -Recurse -Force }
+    $incs = @($stage, (Join-Path $stage 'cryptopp'), (Join-Path $stage 'lzo-2.03'), (Join-Path $stage 'il'), (Join-Path $stage 'boost'))
+    $env:INCLUDE = ($incs -join ';') + ';' + $env:INCLUDE
+    if (Test-Path $extLib) { $env:LIB = $extLib + ';' + $env:LIB }
+    L ("build:owsap INCLUDE=" + $env:INCLUDE)
+    L ("build:owsap LIB=" + $env:LIB)
+  } catch { L ("build:owsap extern setup failed: " + $_.Exception.Message) }
   $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
   $msb = $null
   if (Test-Path $vswhere) { $msb = (& $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1) }
