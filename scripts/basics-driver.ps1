@@ -279,6 +279,8 @@ if ($ZodiacPrep) {
     if (-not $pml) { throw "PackMakerLite.exe not found under the client" }
     if (-not $packEix) { throw "root.eix not found under the client" }
     L ("zodiac packer=" + $pml.FullName)
+    Get-ChildItem -Recurse -File $clientRoot -Filter 'root.eix' -ErrorAction SilentlyContinue | ForEach-Object { L ("zodiac root.eix candidate: " + $_.FullName + " size=" + $_.Length + " t=" + $_.LastWriteTimeUtc.ToString('HH:mm:ss')) }
+    Get-ChildItem -Recurse -File $clientRoot -Filter 'root.epk' -ErrorAction SilentlyContinue | ForEach-Object { L ("zodiac root.epk candidate: " + $_.FullName + " size=" + $_.Length + " t=" + $_.LastWriteTimeUtc.ToString('HH:mm:ss')) }
     $packDir = $packEix.DirectoryName
     $packEpk = Get-ChildItem -File $packDir -Filter 'root.epk' | Select-Object -First 1
     L ("zodiac pair in client: eix=" + $packEix.Length + " epk=" + $packEpk.Length + " eix_time=" + $packEix.LastWriteTimeUtc.ToString('HH:mm:ss'))
