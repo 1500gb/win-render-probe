@@ -1,17 +1,15 @@
 diff --git a/Pack/root/game.py b/Pack/root/game.py
 --- a/Pack/root/game.py
 +++ b/Pack/root/game.py
-@@ -1664,3 +1664,13 @@
+@@ -1664,3 +1664,11 @@
  	def OnMouseLeftButtonDown(self):
 +		# ZODIAC_TEMPLE_DEMO_MOUSE - branch-only trigger, remove before install
 +		try:
-+			_zx, _zy = mouseModule.GetMousePosition()
-+			if _zx < 80 and _zy < 80:
++			if not self.interface.zodiacWindow or not self.interface.zodiacWindow.IsShow():
 +				self.interface.OpenZodiacDemo()
 +				return
 +		except:
-+			dbg.TraceError("zodiac mouse hook: GetMousePosition failed")
++			dbg.TraceError("zodiac mouse hook failed")
 +		# END_OF_ZODIAC_TEMPLE_DEMO_MOUSE
-+
  		if self.interface.BUILD_OnMouseLeftButtonDown():
  			return
