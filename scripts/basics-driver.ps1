@@ -168,6 +168,24 @@ if ($Steps -match '(?:^|;)\s*smoke:built\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*smoke:built\s*(?=;|$)', '').Trim(';')
   L "smoke:built requested from steps - build, swap the exe in, launch, do not log in"
 }
+# findkey:report logs what the archive itself says about the pack key (PackMakerLite config,
+# packer tools, any source files) without changing the run.
+$FindKey = $false
+if ($Steps -match '(?:^|;)\s*findkey:report\s*(?:;|$)') {
+  $FindKey = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*findkey:report\s*(?=;|$)', '').Trim(';')
+  L "findkey:report requested from steps"
+}
+# loose:copy copies the archive's unpacked Pack tree (locale/root/ui sources) next to the
+# client exe. The client searches packs first and falls back to loose files, so a client
+# whose pack key does not match can still load the login screen from the loose tree.
+$LooseCopy = $false
+if ($Steps -match '(?:^|;)\s*loose:copy\s*(?:;|$)') {
+  $LooseCopy = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*loose:copy\s*(?=;|$)', '').Trim(';')
+  L "loose:copy requested from steps"
+}
+
 # measure:lib turns the run into a measurement pass instead of a game run: it lists every
 # file under the client's lib/ directory and every Miles file in the client root and in
 # .\miles, with the size and CRC32 the client's own self-check compares against, then
@@ -812,6 +830,51 @@ try {
   $t = Test-NetConnection -ComputerName $ServerIp -Port ([int]$LoginPort) -WarningAction SilentlyContinue
   L ("auth port reachable from the runner: " + $t.TcpTestSucceeded)
 } catch { L ("network check failed: " + $_.Exception.Message) }
+
+if ($LooseCopy) {
+  Step "loose:copy - unpacked Pack tree next to the client exe"
+  $unpacked = Get-ChildItem -Recurse -Directory $clientRoot | Where-Object {
+    $_.Name -eq 'Pack' -and @(Get-ChildItem $_.FullName -Directory | Where-Object { $_.Name -match '^(locale|root|ui)$' }).Count -ge 2
+  } | Select-Object -First 1
+  if ($unpacked) {
+    L ("loose: source tree=" + $unpacked.FullName)
+    $dest = $exe.DirectoryName
+    foreach ($child in (Get-ChildItem $unpacked.FullName)) {
+      $target = Join-Path $dest $child.Name
+      try {
+        Copy-Item -Path $child.FullName -Destination $target -Recurse -Force -ErrorAction Stop
+        $n = @(Get-ChildItem -Recurse -File $target -ErrorAction SilentlyContinue).Count
+        L ("loose: copied " + $child.Name + " -> " + $target + " files=" + $n)
+      } catch { L ("loose: copy failed for " + $child.Name + ": " + $_.Exception.Message) }
+    }
+  } else { L "loose: no unpacked Pack tree found" }
+}
+
+if ($FindKey) {
+  Step "findkey:report - what the archive says about the pack key"
+  Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.json' -ErrorAction SilentlyContinue | Select-Object -First 2 | ForEach-Object {
+    L ("--- " + $_.FullName + " (" + $_.Length + ")")
+    try { Get-Content $_.FullName | Select-Object -First 80 | ForEach-Object { L ("    " + $_) } } catch { L "    (unreadable)" }
+  }
+  Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '(?i)^pml$|packmaker' } | Select-Object -First 5 | ForEach-Object {
+    L ("PML dir: " + $_.FullName)
+    Get-ChildItem $_.FullName | ForEach-Object { L ("    " + $(if ($_.PSIsContainer) {"DIR  "} else {"FILE "}) + $_.Name + $(if ($_.PSIsContainer) {""} else {" " + $_.Length})) }
+  }
+  $src = @(Get-ChildItem -Recurse -File $clientRoot -Include *.sln,*.vcxproj,*.vcproj -ErrorAction SilentlyContinue)
+  L ("source projects in the archive=" + $src.Count)
+  $src | Select-Object -First 20 | ForEach-Object { L ("  proj: " + $_.FullName.Replace($clientRoot,'')) }
+  $cands = @(Get-ChildItem -Recurse -File $clientRoot -Include *.txt,*.json,*.cfg,*.ini,*.py,*.h,*.cpp -ErrorAction SilentlyContinue | Where-Object { $_.Length -lt 300000 -and $_.FullName -notmatch '\\pack\\' })
+  L ("key-hunt files=" + $cands.Count)
+  $hits = 0
+  foreach ($t in $cands) {
+    try {
+      $m = Select-String -Path $t.FullName -Pattern 'EterPackKey|EterPackSecurityKey|pack_key|PACK_KEY|packkey|EterPackKey' -ErrorAction Stop | Select-Object -First 2
+      if ($m) { foreach ($x in $m) { $hits++; L ("KEYHIT " + $t.FullName.Replace($clientRoot,'') + ":" + $x.LineNumber + " " + $x.Line.Trim()) } }
+    } catch {}
+  }
+  L ("key hits=" + $hits)
+  Get-ChildItem -Recurse -File $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '(?i)key' -and $_.Length -lt 200000 } | Select-Object -First 20 | ForEach-Object { L ("keyfile: " + $_.FullName.Replace($clientRoot,'') + " " + $_.Length) }
+}
 
 Step "launch"
 Shot "00-desktop-before"
