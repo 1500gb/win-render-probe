@@ -371,6 +371,11 @@ if ($ZodiacPrep) {
       Shot "zodiac-fail"
     }
     Copy-Item (Join-Path $zDir 'uizodiacwindow.py') (Join-Path $rootDir 'uizodiacwindow.py') -Force
+    $msHits = @()
+    Get-ChildItem -Recurse -File $rootDir -Filter '*.py' -ErrorAction SilentlyContinue | ForEach-Object {
+      $msHits += (Select-String -Path $_.FullName -Pattern 'SetMouse[A-Za-z]+' -AllMatches -ErrorAction SilentlyContinue).Matches | ForEach-Object { $_.Value }
+    }
+    L ("zodiac SetMouse api names in the client root: " + (($msHits | Sort-Object -Unique) -join ", "))
     L ("zodiac game.py blocks final=" + ((Select-String -Path (Join-Path $rootDir 'game.py') -Pattern 'ZODIAC_TEMPLE_DEMO' -SimpleMatch | Measure-Object).Count))
     L ("zodiac interfacemodule hooks final=" + ((Select-String -Path (Join-Path $rootDir 'interfacemodule.py') -Pattern 'OpenZodiacDemo' -SimpleMatch | Measure-Object).Count))
     L ("zodiac uizodiacwindow.py in root=" + (Test-Path (Join-Path $rootDir 'uizodiacwindow.py')))
