@@ -1044,7 +1044,23 @@ if ($BuildOwsap) {
   $log = Join-Path $env:RUNNER_TEMP 'owsap-build.log'
   $buildStart = Get-Date
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  $sdkArg = @(); if ($sdk) { $sdkArg = @("/p:WindowsTargetPlatformVersion=$sdk") }
+  # Their projects pin both the toolset and an exact Windows SDK version. The runner has
+  # one SDK and no v100/v120 toolset, and MSBuild refuses the pinned version outright, so
+  # strip the pin (let MSBuild use its default) and move every project to v143. The archive
+  # is a throwaway copy, so this is a build-time retarget, not a change to their source.
+  $projs = @(Get-ChildItem -Recurse -File $sln.Directory.FullName -Filter *.vcxproj -ErrorAction SilentlyContinue)
+  $patched = 0
+  foreach ($pj in $projs) {
+    try {
+      $txt = Get-Content $pj.FullName -Raw
+      $orig = $txt
+      $txt = [regex]::Replace($txt, '<WindowsTargetPlatformVersion>[^<]*</WindowsTargetPlatformVersion>', '')
+      $txt = [regex]::Replace($txt, '<PlatformToolset>[^<]*</PlatformToolset>', '<PlatformToolset>v143</PlatformToolset>')
+      if ($txt -ne $orig) { Set-Content -Path $pj.FullName -Value $txt -Encoding UTF8; $patched++ }
+    } catch { L ("build:owsap retarget failed " + $pj.Name + ": " + $_.Exception.Message) }
+  }
+  L ("build:owsap retargeted projects=" + $patched + " of " + $projs.Count)
+  $sdkArg = @()
   & $msb $sln.FullName /m /nologo /v:m @sdkArg /p:Configuration=Distribute /p:Platform=Win32 /p:PlatformToolset=v143 /p:UseEnv=true /flp:LogFile=$log`;Verbosity=normal 2>&1 | ForEach-Object { L ("  build| " + $_) }
   $rc = $LASTEXITCODE
   $sw.Stop()
