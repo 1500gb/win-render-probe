@@ -132,6 +132,18 @@ if ($Steps -match '(?:^|;)\s*card:(\d)\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*card:\d\s*(?=;|$)', '').Trim(';')
   L ("card row from steps: " + $CardRow)
 }
+# zodiac:<on> patches the client pack on the runner: unpack the root pair, apply
+# the F9 hook patch (game.py + interfacemodule.py) and drop uizodiacwindow.py in,
+# then repack and reinstall it. The patch files live beside this script in
+# scripts/zodiac/. No workflow input is needed, so a patched client can never
+# leak into another tester's run.
+$ZodiacPrep = $false
+if ($Steps -match '(?:^|;)\s*zodiac:([A-Za-z0-9_-]+)\s*(?:;|$)') {
+  $ZodiacPrep = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*zodiac:[A-Za-z0-9_-]+\s*(?=;|$)', '').Trim(';')
+  L "zodiac prep from steps: on"
+}
+
 if ($ChatCommands) { L ("chat commands queued: " + $ChatCommands) }
 
 $clientRoot = "C:\client"
@@ -253,6 +265,87 @@ if ($Mode -eq 'pack' -or $Mode -eq 'login') {
   $RootPairUrl = ""
   $Mode = "login"
   L "pack mode: pair rebuilt on the runner; continuing into the normal launch and login flow"
+}
+
+if ($ZodiacPrep) {
+  Step "zodiac prep: unpack root, apply the F9 hook, repack"
+  try {
+    $zDir = Join-Path $PSScriptRoot 'zodiac'
+    foreach ($zf in @('game.py.patch','interfacemodule.py.patch','uizodiacwindow.py')) {
+      L ("zodiac file " + $zf + " present=" + (Test-Path (Join-Path $zDir $zf)))
+    }
+    $pml = Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    $packEix = Get-ChildItem -Recurse -File $clientRoot -Filter 'root.eix' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $pml) { throw "PackMakerLite.exe not found under the client" }
+    if (-not $packEix) { throw "root.eix not found under the client" }
+    L ("zodiac packer=" + $pml.FullName)
+    $packDir = $packEix.DirectoryName
+    $packEpk = Get-ChildItem -File $packDir -Filter 'root.epk' | Select-Object -First 1
+    L ("zodiac pair in client: eix=" + $packEix.Length + " epk=" + $packEpk.Length + " eix_time=" + $packEix.LastWriteTimeUtc.ToString('HH:mm:ss'))
+    # reuse pack-pair's work dir when it is still there: it already holds the
+    # unpacked root that was just repacked, with the test server's rewrites in it
+    $work = "C:\packwork"
+    $rootDir = Join-Path $work 'root'
+    if (-not (Test-Path (Join-Path $rootDir 'game.py'))) {
+      $work = Join-Path $env:RUNNER_TEMP 'zodwork'
+      if (Test-Path $work) { Remove-Item -Recurse -Force $work }
+      New-Item -ItemType Directory -Force -Path $work | Out-Null
+      Copy-Item $pml.FullName $work -Force
+      $pj = Get-ChildItem -File $pml.DirectoryName -Filter 'PackMakerLite.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($pj) { Copy-Item $pj.FullName $work -Force } else { throw "PackMakerLite.json missing beside the packer" }
+      Copy-Item $packEix.FullName (Join-Path $work 'root.eix') -Force
+      Copy-Item $packEpk.FullName (Join-Path $work 'root.epk') -Force
+      Push-Location $work
+      try { $un = (& (Join-Path $work 'PackMakerLite.exe') --parallel --nolog -u root 2>&1 | Out-String); $unrc = $LASTEXITCODE } finally { Pop-Location }
+      L ("zodiac unpack rc=" + $unrc)
+      ($un -split "`n" | Select-Object -Last 8) | ForEach-Object { L ("  unpack| " + $_) }
+      $rootDir = Join-Path $work 'root'
+    } else { L ("zodiac reusing unpacked root at " + $rootDir) }
+    if (-not (Test-Path (Join-Path $rootDir 'game.py'))) { throw "no game.py in the unpacked root at $rootDir" }
+    L ("zodiac unpacked files=" + (Get-ChildItem -Recurse -File $rootDir | Measure-Object).Count)
+    $patchExe = $null
+    $pc = Get-Command patch.exe -ErrorAction SilentlyContinue
+    if ($pc) { $patchExe = $pc.Source }
+    if (-not $patchExe) {
+      foreach ($cand in @("$env:ProgramFiles\Git\usr\bin\patch.exe", "C:\Program Files\Git\usr\bin\patch.exe", "$env:ProgramFiles\Git\bin\patch.exe")) {
+        if (Test-Path $cand) { $patchExe = $cand; break }
+      }
+    }
+    L ("zodiac patch.exe=" + $patchExe)
+    if (-not $patchExe) { throw "patch.exe not found on the runner" }
+    Push-Location $rootDir
+    try {
+      foreach ($zf in @('game.py.patch','interfacemodule.py.patch')) {
+        $pf = Join-Path $zDir $zf
+        $out = (& $patchExe -p3 --batch --forward -i $pf 2>&1 | Out-String)
+        L ("zodiac patch " + $zf + " rc=" + $LASTEXITCODE)
+        ($out -split "`n" | Select-Object -First 10) | ForEach-Object { L ("  patch| " + $_) }
+      }
+    } finally { Pop-Location }
+    Copy-Item (Join-Path $zDir 'uizodiacwindow.py') (Join-Path $rootDir 'uizodiacwindow.py') -Force
+    $gp = Join-Path $rootDir 'game.py'
+    $ip = Join-Path $rootDir 'interfacemodule.py'
+    L ("zodiac game.py demo blocks=" + ((Select-String -Path $gp -Pattern 'ZODIAC_TEMPLE_DEMO' -SimpleMatch | Measure-Object).Count))
+    L ("zodiac interfacemodule.py OpenZodiacDemo=" + ((Select-String -Path $ip -Pattern 'OpenZodiacDemo' -SimpleMatch | Measure-Object).Count))
+    L ("zodiac uizodiacwindow.py in root=" + (Test-Path (Join-Path $rootDir 'uizodiacwindow.py')))
+    Push-Location $work
+    try { $pk = (& (Join-Path $work 'PackMakerLite.exe') --parallel --nolog -p root 2>&1 | Out-String); $pkrc = $LASTEXITCODE } finally { Pop-Location }
+    L ("zodiac repack rc=" + $pkrc)
+    ($pk -split "`n" | Select-Object -Last 8) | ForEach-Object { L ("  repack| " + $_) }
+    $newEix = Join-Path $work 'root.eix'
+    $newEpk = Join-Path $work 'root.epk'
+    if (-not (Test-Path $newEix) -or -not (Test-Path $newEpk)) { throw "repack produced no root.eix/root.epk in $work" }
+    $ni = Get-Item $newEix; $nk = Get-Item $newEpk
+    L ("zodiac repacked: eix=" + $ni.Length + " (" + $ni.LastWriteTimeUtc.ToString('HH:mm:ss') + ") epk=" + $nk.Length + " (" + $nk.LastWriteTimeUtc.ToString('HH:mm:ss') + ")")
+    L ("zodiac timestamps changed eix=" + ($ni.LastWriteTimeUtc -ne $packEix.LastWriteTimeUtc) + " epk=" + ($nk.LastWriteTimeUtc -ne $packEpk.LastWriteTimeUtc))
+    Copy-Item $newEix $packEix.FullName -Force
+    Copy-Item $newEpk $packEpk.FullName -Force
+    $fi = Get-Item $packEix.FullName; $fk = Get-Item $packEpk.FullName
+    L ("zodiac installed patched pair: eix=" + $fi.Length + " (" + $fi.LastWriteTimeUtc.ToString('HH:mm:ss') + ") epk=" + $fk.Length + " (" + $fk.LastWriteTimeUtc.ToString('HH:mm:ss') + ")")
+  } catch {
+    L ("zodiac prep FAILED: " + $_.Exception.Message)
+    Shot "zodiac-fail"
+  }
 }
 
 Step "inventory: layout"
