@@ -1,0 +1,58 @@
+diff --git a/Pack/root/game.py b/Pack/root/game.py
+index d13cb8b..420bc12 100755
+--- a/Pack/root/game.py
++++ b/Pack/root/game.py
+@@ -1589,12 +1589,18 @@ class GameWindow(ui.ScriptWindow):
+ 
+ 	###############################################################################################
+ 	###############################################################################################
+ 	## Event Handler
+ 
+ 	def OnKeyDown(self, key):
++		# ZODIAC_TEMPLE_DEMO - branch f9-hook only, remove before install
++		if key == app.DIK_F9:
++			self.interface.OpenZodiacDemo()
++			return
++		# END_OF_ZODIAC_TEMPLE_DEMO
++
+ 		if self.interface.wndWeb and self.interface.wndWeb.IsShow():
+ 			return
+ 
+ 		if app.ENABLE_POPUP_NOTICE:
+ 			if self.interface.wndPopupNotice and self.interface.wndPopupNotice.IsShow():
+ 				return
+@@ -2621,22 +2627,34 @@ class GameWindow(ui.ScriptWindow):
+ 
+ 		serverCommandList["notice_priv_empire"] = self.__NoticePrivEmpire
+ 
+ 		if app.ENABLE_SELECT_REWARD_BOX:
+ 			serverCommandList["select_reward_box"] = self.__OpenSelectRewardBox
+ 
++		# ZODIAC_TEMPLE
++		serverCommandList["OpenUI12zi"] = self.__OpenUI12zi
++		# END_OF_ZODIAC_TEMPLE
++
+ 		self.serverCommander = stringCommander.Analyzer()
+ 		for serverCommandItem in serverCommandList.items():
+ 			self.serverCommander.SAFE_RegisterCallBack(
+ 				serverCommandItem[0], serverCommandItem[1]
+ 			)
+ 
+ 	if app.ENABLE_CHANGE_LOOK_SYSTEM:
+ 		def __ChangeWindowOpen(self, type):
+ 			self.interface.ChangeWindowOpen(type)
+ 
++	# ZODIAC_TEMPLE
++	def __OpenUI12zi(self, yellowMark, greenMark, yellowReward, greenReward, goldReward):
++		try:
++			self.interface.OpenZodiacWindow(int(yellowMark), int(greenMark), int(yellowReward), int(greenReward), int(goldReward))
++		except RuntimeError, msg:
++			dbg.TraceError(str(msg))
++	# END_OF_ZODIAC_TEMPLE
++
+ 	def BINARY_ServerCommand_Run(self, line):
+ 		#dbg.TraceError(line)
+ 		try:
+ 			#print " BINARY_ServerCommand_Run", line
+ 			return self.serverCommander.Run(line)
+ 		except RuntimeError, msg:
