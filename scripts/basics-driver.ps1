@@ -471,6 +471,7 @@ using System.Runtime.InteropServices;
 public class Win {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, ref RECT r);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
@@ -922,6 +923,14 @@ foreach ($a in ($Steps -split ';')) {
       Wheel $d
       L ($tag + " wheel " + $d)
       Start-Sleep -Milliseconds 600; Shot ($tag + "-a")
+    } elseif ($a -like 'quit:*') {
+      # close the client the way its own X button does, so the server sees a clean
+      # logout and the character is offline for whatever happens next
+      L ($tag + " quit: posting WM_CLOSE to the client window")
+      [Win]::PostMessage($proc.MainWindowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+      Start-Sleep -Milliseconds 2500; Shot ($tag + "-a")
+      Start-Sleep -Milliseconds 2500; Shot ($tag + "-b")
+      L ($tag + " client exited=" + $proc.HasExited)
     } elseif ($a -like 'size:*') {
       # resize the client window to an exact WxH and film the result twice, so a
       # capture can be taken at a chosen resolution without touching the desktop mode
