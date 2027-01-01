@@ -24,10 +24,14 @@
 // against an old CRT and reference two symbols the modern CRT renamed or removed.
 // These shims forward to the current CRT so the shipped static libs still link.
 #if _MSC_VER >= 1900
-extern "C" int __cdecl __vsnprintf(char * buf, size_t count, const char * fmt, va_list args)
+// d3dx8.lib(cleanmesh.obj) asks for the decorated symbol __vsnprintf, i.e. the C
+// name _vsnprintf from the old CRT. Defining _vsnprintf ourselves would collide
+// with the CRT, so alias the unresolved name to our own function instead.
+extern "C" int __cdecl M2W_vsnprintf(char * buf, size_t count, const char * fmt, va_list args)
 {
 	return _vsnprintf(buf, count, fmt, args);
 }
+#pragma comment(linker, "/alternatename:__vsnprintf=_M2W_vsnprintf")
 extern "C" FILE * __cdecl __iob_func(void)
 {
 	return __acrt_iob_func(0);
