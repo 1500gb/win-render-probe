@@ -123,6 +123,14 @@ if ($Steps -match '(?:^|;)\s*dump:pml\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pml\s*(?=;|$)', '').Trim(';')
   L "dump:pml requested from steps"
 }
+# nopair keeps the archive's own root.eix/root.epk instead of installing the configured pair,
+# so a run can tell whether the client reads the shipped packs or only our rebuilt pair.
+$NoPair = $false
+if ($Steps -match '(?:^|;)\s*nopair\s*(?:;|$)') {
+  $NoPair = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*nopair\s*(?=;|$)', '').Trim(';')
+  L "nopair requested from steps"
+}
 # dump:packkeys prints the pack-key material the archive carries (every ServiceDefs.h seed block,
 # the packer config, any file naming the pack key symbol) plus the header bytes of the shipped
 # root/locale packs, then exits. It touches nothing.
@@ -804,7 +812,8 @@ else {
 
 Step "install the client's own root pack"
 $rootPack = Get-ChildItem -Recurse -File $clientRoot -Filter 'root.eix' -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $rootPack) { L "no root.eix found in the archive, cannot install the client pair" }
+if ($NoPair) { L ("nopair: keeping the archive's own pair, root.eix=" + (Get-Item $rootPack.FullName).Length) }
+elseif (-not $rootPack) { L "no root.eix found in the archive, cannot install the client pair" }
 else {
   $packDir = $rootPack.DirectoryName
   L ("pack dir=" + $packDir)
