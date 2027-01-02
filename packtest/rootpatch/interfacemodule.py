@@ -28,6 +28,7 @@ import uiRestart
 import uiToolTip
 import uiMiniMap
 import uiParty
+import uicombatzone
 import uiSafebox
 import uiGuild
 import uiQuest
@@ -2315,6 +2316,9 @@ class Interface(object):
 		if self.wndChat:
 			if self.wndChat.IsShow():
 				self.wndChat.show_btnChatSizing()
+
+	def BINARY_CombatZone_Manager(self, *args):
+		uicombatzone.HandleManagerCommand(*args)
 
 	def BINARY_OpenAtlasWindow(self):
 		if self.wndMiniMap:

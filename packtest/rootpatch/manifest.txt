@@ -6,3 +6,4 @@ uiscriptlocale.py
 game.py
 interfacemodule.py
 uizodiacwindow.py
+uicombatzone.py
