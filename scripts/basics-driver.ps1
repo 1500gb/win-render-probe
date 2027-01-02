@@ -1338,7 +1338,7 @@ if ($DumpPyFile) {
       L ("--- " + $f.FullName.Replace($clientRoot,'') + " " + $f.Length)
       $lines = Get-Content $f.FullName -ErrorAction SilentlyContinue
       L ("dump: lines=" + $lines.Count)
-      for ($i = 1; $i -le [Math]::Min(400, $lines.Count); $i++) { L ("py|" + $i + " " + $lines[$i-1]) }
+      for ($i = 1; $i -le [Math]::Min(1400, $lines.Count); $i++) { L ("py|" + $i + " " + $lines[$i-1]) }
     } else { L "dump: file not found" }
   }
   L "dump:py done"
