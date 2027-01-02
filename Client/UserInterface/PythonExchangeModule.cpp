@@ -191,6 +191,56 @@ PyObject * exchangeGetItemTransmutation(PyObject * poTarget, PyObject * poArgs)
 }
 #endif
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_exchange_GetChangeLookVnumFromSelf(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing exchange.GetChangeLookVnumFromSelf"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_exchange_GetChangeLookVnumFromTarget(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing exchange.GetChangeLookVnumFromTarget"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_exchange_GetItemApplyRandomFromSelf(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing exchange.GetItemApplyRandomFromSelf"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_exchange_GetItemApplyRandomFromTarget(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing exchange.GetItemApplyRandomFromTarget"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_exchange_GetItemRefineElementFromSelf(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing exchange.GetItemRefineElementFromSelf"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_exchange_GetItemRefineElementFromTarget(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing exchange.GetItemRefineElementFromTarget"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_exchange_GetItemSetValueFromSelf(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing exchange.GetItemSetValueFromSelf"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_exchange_GetItemSetValueFromTarget(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing exchange.GetItemSetValueFromTarget"); }
+	Py_RETURN_NONE;
+}
+
 void initTrade()
 {
 	static PyMethodDef s_methods[] =
@@ -236,6 +286,14 @@ void initTrade()
 		{"GetItemTransmutation",		exchangeGetItemTransmutation,		METH_VARARGS},
 #endif	
 
+		{ "GetChangeLookVnumFromSelf",	compat_exchange_GetChangeLookVnumFromSelf,	METH_VARARGS },
+		{ "GetChangeLookVnumFromTarget",	compat_exchange_GetChangeLookVnumFromTarget,	METH_VARARGS },
+		{ "GetItemApplyRandomFromSelf",	compat_exchange_GetItemApplyRandomFromSelf,	METH_VARARGS },
+		{ "GetItemApplyRandomFromTarget",	compat_exchange_GetItemApplyRandomFromTarget,	METH_VARARGS },
+		{ "GetItemRefineElementFromSelf",	compat_exchange_GetItemRefineElementFromSelf,	METH_VARARGS },
+		{ "GetItemRefineElementFromTarget",	compat_exchange_GetItemRefineElementFromTarget,	METH_VARARGS },
+		{ "GetItemSetValueFromSelf",	compat_exchange_GetItemSetValueFromSelf,	METH_VARARGS },
+		{ "GetItemSetValueFromTarget",	compat_exchange_GetItemSetValueFromTarget,	METH_VARARGS },
 		{NULL, NULL},
 	};
 

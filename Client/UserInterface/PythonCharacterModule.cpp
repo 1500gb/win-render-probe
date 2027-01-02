@@ -1286,6 +1286,20 @@ PyObject * chrIsStone(PyObject* poSelf, PyObject* poArgs)
 }
 #endif
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_chr_IsShop(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing chr.IsShop"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_chr_SetScale(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing chr.SetScale"); }
+	Py_RETURN_NONE;
+}
+
 void initchr()
 {
 	static PyMethodDef s_methods[] =
@@ -1395,6 +1409,8 @@ void initchr()
 		{ "IsStone",                        chrIsStone,                         METH_VARARGS },
 #endif	
 
+		{ "IsShop",	compat_chr_IsShop,	METH_VARARGS },
+		{ "SetScale",	compat_chr_SetScale,	METH_VARARGS },
 		{ NULL,								NULL,								NULL		 },
 	};
 
@@ -1609,4 +1625,101 @@ void initchr()
 	PyModule_AddIntConstant(poModule, "AFFECT_SOUL_BLUE",					CInstanceBase::AFFECT_SOUL_BLUE);
 	PyModule_AddIntConstant(poModule, "AFFECT_SOUL_MIX",					CInstanceBase::AFFECT_SOUL_MIX);
 #endif
+	// BUILD-COMPAT (mirror only): names the shipped python reads that this build did not add.
+	PyModule_AddIntConstant(poModule, "AFFECT_AUTOLOOT", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_AUTO_HP_RECOVERY", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_AUTO_SP_RECOVERY", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_BUILDING_CONSTRUCTION_LARGE", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_BUILDING_CONSTRUCTION_SMALL", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_BUILDING_UPGRADE", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_CONFUSION", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_CURSE_OF_ELEMENTAL", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_DEFENSEWAVE_LASER", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_DRAGON_SOUL_DECK1", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_DRAGON_SOUL_DECK2", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_DRAGON_SOUL_QUALIFIED", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_DS_SET", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_ELECTRIC_SHOCK", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_EXP_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_EXP_BONUS_EURO_FREE", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_EXP_BONUS_EURO_FREE_UNDER_15", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_FISHING_GOLD_TUNA", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_FISHING_MOVE_SPEED_DOWN", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_FLOWER_EVENT", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_GOLD_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_HALLOWEEN_EVENT", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_ITEM_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_LATE_SUMMER_EVENT_BUFF", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_LATE_SUMMER_EVENT_PRIMIUM_BUFF", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_LOOTING_SYSTEM", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_MALL", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_MARRIAGE_FAST", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_MOUNT_FALL", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_NO_DEATH_PENALTY", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_POLYMORPH", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_POTION_OF_ELEMENTAL", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_PROTECTION_OF_ELEMENTAL", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_RED_DRAGONLAIR_BUFF", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_RESEARCHER_ELIXIR", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SAFEBOX", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SAFE_BOX_BUFF", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SET_ITEM", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SET_ITEM_SET_VALUE_1", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SET_ITEM_SET_VALUE_2", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SET_ITEM_SET_VALUE_3", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SET_ITEM_SET_VALUE_4", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SET_ITEM_SET_VALUE_5", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SKILL_9_CHEONUN", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SKILL_BOOK_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SKILL_BOOK_NO_DELAY", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SNOWFLAKE_STICK_EVENT_RANK_BUFF", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SNOWFLAKE_STICK_EVENT_SNOWFLAKE_BUFF", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_SUNGMA_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "AFFECT_TARGET_VICTIM", 0);
+	PyModule_AddIntConstant(poModule, "AFF_ATT_SPEED_POTION", 0);
+	PyModule_AddIntConstant(poModule, "AFF_BLEEDING", 0);
+	PyModule_AddIntConstant(poModule, "AFF_BLUE_POSSESSION", 0);
+	PyModule_AddIntConstant(poModule, "AFF_BOHO", 0);
+	PyModule_AddIntConstant(poModule, "AFF_CHEONGEUN", 0);
+	PyModule_AddIntConstant(poModule, "AFF_CHEONGEUN_WITH_FALL", 0);
+	PyModule_AddIntConstant(poModule, "AFF_CHINA_FIREWORK", 0);
+	PyModule_AddIntConstant(poModule, "AFF_DUNGEON_READY", 0);
+	PyModule_AddIntConstant(poModule, "AFF_EUNHYUNG", 0);
+	PyModule_AddIntConstant(poModule, "AFF_FIRE", 0);
+	PyModule_AddIntConstant(poModule, "AFF_FISH_MIND", 0);
+	PyModule_AddIntConstant(poModule, "AFF_GEOMGYEONG", 0);
+	PyModule_AddIntConstant(poModule, "AFF_GICHEON", 0);
+	PyModule_AddIntConstant(poModule, "AFF_GWIGUM", 0);
+	PyModule_AddIntConstant(poModule, "AFF_GYEONGGONG", 0);
+	PyModule_AddIntConstant(poModule, "AFF_HOSIN", 0);
+	PyModule_AddIntConstant(poModule, "AFF_JEONGWIHON", 0);
+	PyModule_AddIntConstant(poModule, "AFF_JEUNGRYEOK", 0);
+	PyModule_AddIntConstant(poModule, "AFF_JUMAGAP", 0);
+	PyModule_AddIntConstant(poModule, "AFF_KWAESOK", 0);
+	PyModule_AddIntConstant(poModule, "AFF_MANASHIELD", 0);
+	PyModule_AddIntConstant(poModule, "AFF_MOV_SPEED_POTION", 0);
+	PyModule_AddIntConstant(poModule, "AFF_MUYEONG", 0);
+	PyModule_AddIntConstant(poModule, "AFF_PABEOP", 0);
+	PyModule_AddIntConstant(poModule, "AFF_POISON", 0);
+	PyModule_AddIntConstant(poModule, "AFF_POLYMORPH", 0);
+	PyModule_AddIntConstant(poModule, "AFF_RED_POSSESSION", 0);
+	PyModule_AddIntConstant(poModule, "AFF_SLOW", 0);
+	PyModule_AddIntConstant(poModule, "AFF_STUN", 0);
+	PyModule_AddIntConstant(poModule, "AFF_TERROR", 0);
+	PyModule_AddIntConstant(poModule, "AFF_WAR_FLAG1", 0);
+	PyModule_AddIntConstant(poModule, "AFF_WAR_FLAG2", 0);
+	PyModule_AddIntConstant(poModule, "AFF_WAR_FLAG3", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_EMOTION_DANCE_7", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_EMOTION_DOZE", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_EMOTION_EXERCISE", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_EMOTION_PUSH_UP", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_EMOTION_SELFIE", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_MODE_HORSE_STAND", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_MODE_HORSE_STAND_BELL", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_MODE_HORSE_STAND_BOW", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_MODE_HORSE_STAND_CLAW", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_MODE_HORSE_STAND_DUALHAND_SWORD", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_MODE_HORSE_STAND_FAN", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_MODE_HORSE_STAND_ONEHAND_SWORD", 0);
+	PyModule_AddIntConstant(poModule, "MOTION_MODE_HORSE_STAND_TWOHAND_SWORD", 0);
 }

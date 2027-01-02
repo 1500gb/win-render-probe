@@ -299,6 +299,14 @@ PyObject* miniMapGetGuildAreaID(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildValue("i", dwGuildID);
 }
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_minimap_sub(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing minimap.sub"); }
+	Py_RETURN_NONE;
+}
+
 void initMiniMap()
 {
 	static PyMethodDef s_methods[] =
@@ -340,6 +348,7 @@ void initMiniMap()
 
 		{ "GetGuildAreaID",					miniMapGetGuildAreaID,							METH_VARARGS },
 
+		{ "sub",	compat_minimap_sub,	METH_VARARGS },
 		{ NULL, NULL },
 	};
 

@@ -253,6 +253,14 @@ PyObject * questClear(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildNone();
 }
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_quest_GetQuestButtonNoticeCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing quest.GetQuestButtonNoticeCount"); }
+	Py_RETURN_NONE;
+}
+
 void initquest()
 {
 	static PyMethodDef s_methods[] =
@@ -262,9 +270,25 @@ void initquest()
 		{ "GetQuestIndex",				questGetQuestIndex,				METH_VARARGS },
 		{ "GetQuestLastTime",			questGetQuestLastTime,			METH_VARARGS },
 		{ "Clear",						questClear,						METH_VARARGS },
+		{ "GetQuestButtonNoticeCount",	compat_quest_GetQuestButtonNoticeCount,	METH_VARARGS },
 		{ NULL,							NULL,							NULL },
 	};
 
 	PyObject * poModule = Py_InitModule("quest", s_methods);
 	PyModule_AddIntConstant(poModule, "QUEST_MAX_NUM", 5);
+	// BUILD-COMPAT (mirror only): names the shipped python reads that this build did not add.
+	PyModule_AddIntConstant(poModule, "QUEST_SKIN_LEVELUP", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_STRING_TYPE_CLOCK", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_STRING_TYPE_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_STRING_TYPE_NORMAL", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_COLLECTION", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_DAILY", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_EVENT", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_LEVELUP", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_MAIN", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_MAX", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_SCROLL", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_SUB", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_SYSTEM", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_TYPE_UNEXPOSED", 0);
 }

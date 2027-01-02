@@ -566,6 +566,110 @@ PyObject * backgroundSetEnvironmentFog(PyObject * poSelf, PyObject * poArgs)
 }
 #endif
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_background_ChangeEnvironmentData(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.ChangeEnvironmentData"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_CreatePrivateShopPos(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.CreatePrivateShopPos"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_DeletePrivateShopPos(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.DeletePrivateShopPos"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_EnableSnowMode(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.EnableSnowMode"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_EnableSnowTextureMode(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.EnableSnowTextureMode"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_GetDayMode(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.GetDayMode"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_GetFogMode(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.GetFogMode"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_IsBoomMap(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.IsBoomMap"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_IsMapInfoByMapName(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.IsMapInfoByMapName"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_SetFogMode(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.SetFogMode"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_SetLateSummerEvent(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.SetLateSummerEvent"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_SetNightModeOption(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.SetNightModeOption"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_SetShadowQualityLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.SetShadowQualityLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_SetShadowTargetLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.SetShadowTargetLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_SetSnowModeOption(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.SetSnowModeOption"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_SetSnowTextureModeOption(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.SetSnowTextureModeOption"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_background_SetXMasShowEvent(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing background.SetXMasShowEvent"); }
+	Py_RETURN_NONE;
+}
+
 void initBackground()
 {
 	static PyMethodDef s_methods[] =
@@ -634,6 +738,23 @@ void initBackground()
 
 		{ "WarpTest",							backgroundWarpTest,							METH_VARARGS },
 
+		{ "ChangeEnvironmentData",	compat_background_ChangeEnvironmentData,	METH_VARARGS },
+		{ "CreatePrivateShopPos",	compat_background_CreatePrivateShopPos,	METH_VARARGS },
+		{ "DeletePrivateShopPos",	compat_background_DeletePrivateShopPos,	METH_VARARGS },
+		{ "EnableSnowMode",	compat_background_EnableSnowMode,	METH_VARARGS },
+		{ "EnableSnowTextureMode",	compat_background_EnableSnowTextureMode,	METH_VARARGS },
+		{ "GetDayMode",	compat_background_GetDayMode,	METH_VARARGS },
+		{ "GetFogMode",	compat_background_GetFogMode,	METH_VARARGS },
+		{ "IsBoomMap",	compat_background_IsBoomMap,	METH_VARARGS },
+		{ "IsMapInfoByMapName",	compat_background_IsMapInfoByMapName,	METH_VARARGS },
+		{ "SetFogMode",	compat_background_SetFogMode,	METH_VARARGS },
+		{ "SetLateSummerEvent",	compat_background_SetLateSummerEvent,	METH_VARARGS },
+		{ "SetNightModeOption",	compat_background_SetNightModeOption,	METH_VARARGS },
+		{ "SetShadowQualityLevel",	compat_background_SetShadowQualityLevel,	METH_VARARGS },
+		{ "SetShadowTargetLevel",	compat_background_SetShadowTargetLevel,	METH_VARARGS },
+		{ "SetSnowModeOption",	compat_background_SetSnowModeOption,	METH_VARARGS },
+		{ "SetSnowTextureModeOption",	compat_background_SetSnowTextureModeOption,	METH_VARARGS },
+		{ "SetXMasShowEvent",	compat_background_SetXMasShowEvent,	METH_VARARGS },
 		{ NULL, NULL, NULL },
 	};
 

@@ -2206,6 +2206,20 @@ PyObject * skillTEST(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildNone();
 }
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_skill_GetRoleProficiencyLeaderBonusByLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing skill.GetRoleProficiencyLeaderBonusByLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_skill_GetSkillPowerByLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing skill.GetSkillPowerByLevel"); }
+	Py_RETURN_NONE;
+}
+
 void initskill()
 {
 	static PyMethodDef s_methods[] =
@@ -2256,6 +2270,8 @@ void initskill()
 
 		{ "TEST",									skillTEST,									METH_VARARGS },
 
+		{ "GetRoleProficiencyLeaderBonusByLevel",	compat_skill_GetRoleProficiencyLeaderBonusByLevel,	METH_VARARGS },
+		{ "GetSkillPowerByLevel",	compat_skill_GetSkillPowerByLevel,	METH_VARARGS },
 		{ NULL,										NULL,										NULL },
 	};
 

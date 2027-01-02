@@ -2489,6 +2489,680 @@ PyObject * playerGetCombatZonePoints(PyObject* poSelf, PyObject* poArgs)
 }
 #endif
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_player_CanAcceClearItem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.CanAcceClearItem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_CanAttachToCombItemSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.CanAttachToCombItemSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_CanAttachToCombMediumSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.CanAttachToCombMediumSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_CanAuraClearItem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.CanAuraClearItem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_CanChangeLookClearItem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.CanChangeLookClearItem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_CanEscapeState(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.CanEscapeState"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_CanSetItemClear(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.CanSetItemClear"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_ClearSpecialActionSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.ClearSpecialActionSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_CountEmptyInventory(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.CountEmptyInventory"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_EmptySetItemEffect(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.EmptySetItemEffect"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_FindActivatedAcceSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.FindActivatedAcceSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_FindActivatedAuraSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.FindActivatedAuraSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_FindMoveAcceItemSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.FindMoveAcceItemSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_FindMoveAuraItemSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.FindMoveAuraItemSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_FindSpecialActionSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.FindSpecialActionSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_FindUsingAcceSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.FindUsingAcceSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_FindUsingAuraSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.FindUsingAuraSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_FishingGameGoal(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.FishingGameGoal"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_FishingGameQuit(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.FishingGameQuit"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceCurrentItemCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceCurrentItemCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceItemApplyRandom(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceItemApplyRandom"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceItemAttribute(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceItemAttribute"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceItemFlags(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceItemFlags"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceItemID(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceItemID"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceItemMetinSocket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceItemMetinSocket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceItemRefineElement(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceItemRefineElement"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceItemSetValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceItemSetValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceItemSize(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceItemSize"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceRefineWindowOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceRefineWindowOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceRefineWindowType(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceRefineWindowType"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAcceWindowChangeLookVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAcceWindowChangeLookVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAffectData(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAffectData"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraCurrentItemSlotCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraCurrentItemSlotCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraItemCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraItemCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraItemID(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraItemID"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraRefineInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraRefineInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraRefineInfoExpPer(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraRefineInfoExpPer"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraRefineInfoLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraRefineInfoLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraSlotItemApplyRandom(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraSlotItemApplyRandom"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraSlotItemAttribute(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraSlotItemAttribute"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraSlotItemFlags(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraSlotItemFlags"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraSlotItemMetinSocket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraSlotItemMetinSocket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraSlotItemSetValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraSlotItemSetValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetAuraWindowType(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetAuraWindowType"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetChangeChangeLookPrice(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetChangeChangeLookPrice"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetChangeLookFreeYangInvenSlotPos(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetChangeLookFreeYangInvenSlotPos"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetChangeLookFreeYangItemID(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetChangeLookFreeYangItemID"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetChangeLookItemID(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetChangeLookItemID"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetChangeLookItemInvenSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetChangeLookItemInvenSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetChangeLookVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetChangeLookVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetChangeLookWindowOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetChangeLookWindowOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetChangeWIndowChangeLookVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetChangeWIndowChangeLookVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetConbWindowSlotByAttachedInvenSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetConbWindowSlotByAttachedInvenSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetCubeItem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetCubeItem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetExtendInvenMax(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetExtendInvenMax"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetExtendInvenStage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetExtendInvenStage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetFlowerEventEnable(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetFlowerEventEnable"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetGem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetGem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetGemShopItemID(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetGemShopItemID"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetGemShopOpenSlotCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetGemShopOpenSlotCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetGemShopOpenSlotItemCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetGemShopOpenSlotItemCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetGemShopRefreshTime(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetGemShopRefreshTime"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetInvenSlotAttachedToConbWindowSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetInvenSlotAttachedToConbWindowSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetItemApplyRandom(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetItemApplyRandom"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetItemChangedAttribute(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetItemChangedAttribute"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetItemRefineElement(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetItemRefineElement"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetItemSetValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetItemSetValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetLoadingTip(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetLoadingTip"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetMiniGameOkeyNormal(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetMiniGameOkeyNormal"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetSetItemEffect(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetSetItemEffect"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetSnowflakeStickEvent(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetSnowflakeStickEvent"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_GetSpecialActionSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.GetSpecialActionSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsActingTargetEmotion(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsActingTargetEmotion"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsAuraSlotEmpty(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsAuraSlotEmpty"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsAuraWindowOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsAuraWindowOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsCubeSetAddCategory(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsCubeSetAddCategory"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsDead(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsDead"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsGemShopWindowOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsGemShopWindowOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsOpenKeySettingWindow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsOpenKeySettingWindow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsOpenMall(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsOpenMall"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsOpenSafeBox(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsOpenSafeBox"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsPoly(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsPoly"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsSetAffectFlag(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsSetAffectFlag"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_IsUserReportExist(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.IsUserReportExist"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_KeySetting(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.KeySetting"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_KeySettingClear(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.KeySettingClear"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_MyShopDecoShow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.MyShopDecoShow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_OnKeyDown(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.OnKeyDown"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_OnKeyUp(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.OnKeyUp"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_OnUpdate(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.OnUpdate"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_OpenKeyChangeWindow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.OpenKeyChangeWindow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_PartyMemberVIDToPID(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.PartyMemberVIDToPID"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SelectShopModel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SelectShopModel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SendLuckyBoxAction(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SendLuckyBoxAction"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetAcceActivatedItemSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetAcceActivatedItemSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetAvailableIndex(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetAvailableIndex"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetChangeLookWindow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetChangeLookWindow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetChangeLookWindowType(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetChangeLookWindowType"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetCubeWindowOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetCubeWindowOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetFlowerEventEnable(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetFlowerEventEnable"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetGemShopWindowOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetGemShopWindowOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetItemCombinationWindowActivedItemSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetItemCombinationWindowActivedItemSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetMiniGameOkeyNormal(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetMiniGameOkeyNormal"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetOpenMall(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetOpenMall"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetOpenSafeBox(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetOpenSafeBox"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetParalysis(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetParalysis"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetSnowflakeStickEvent(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetSnowflakeStickEvent"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_SetSpecialActionSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.SetSpecialActionSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_WindowTypeToSlotType(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.WindowTypeToSlotType"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_YutnoriChangeMotion(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.YutnoriChangeMotion"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_player_YutnoriShow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing player.YutnoriShow"); }
+	Py_RETURN_NONE;
+}
+
 void initPlayer()
 {
 	static PyMethodDef s_methods[] =
@@ -2691,6 +3365,118 @@ void initPlayer()
 		{ "GetCombatZonePoints",        playerGetCombatZonePoints,          METH_VARARGS },
 #endif	
 
+		{ "CanAcceClearItem",	compat_player_CanAcceClearItem,	METH_VARARGS },
+		{ "CanAttachToCombItemSlot",	compat_player_CanAttachToCombItemSlot,	METH_VARARGS },
+		{ "CanAttachToCombMediumSlot",	compat_player_CanAttachToCombMediumSlot,	METH_VARARGS },
+		{ "CanAuraClearItem",	compat_player_CanAuraClearItem,	METH_VARARGS },
+		{ "CanChangeLookClearItem",	compat_player_CanChangeLookClearItem,	METH_VARARGS },
+		{ "CanEscapeState",	compat_player_CanEscapeState,	METH_VARARGS },
+		{ "CanSetItemClear",	compat_player_CanSetItemClear,	METH_VARARGS },
+		{ "ClearSpecialActionSlot",	compat_player_ClearSpecialActionSlot,	METH_VARARGS },
+		{ "CountEmptyInventory",	compat_player_CountEmptyInventory,	METH_VARARGS },
+		{ "EmptySetItemEffect",	compat_player_EmptySetItemEffect,	METH_VARARGS },
+		{ "FindActivatedAcceSlot",	compat_player_FindActivatedAcceSlot,	METH_VARARGS },
+		{ "FindActivatedAuraSlot",	compat_player_FindActivatedAuraSlot,	METH_VARARGS },
+		{ "FindMoveAcceItemSlot",	compat_player_FindMoveAcceItemSlot,	METH_VARARGS },
+		{ "FindMoveAuraItemSlot",	compat_player_FindMoveAuraItemSlot,	METH_VARARGS },
+		{ "FindSpecialActionSlot",	compat_player_FindSpecialActionSlot,	METH_VARARGS },
+		{ "FindUsingAcceSlot",	compat_player_FindUsingAcceSlot,	METH_VARARGS },
+		{ "FindUsingAuraSlot",	compat_player_FindUsingAuraSlot,	METH_VARARGS },
+		{ "FishingGameGoal",	compat_player_FishingGameGoal,	METH_VARARGS },
+		{ "FishingGameQuit",	compat_player_FishingGameQuit,	METH_VARARGS },
+		{ "GetAcceCurrentItemCount",	compat_player_GetAcceCurrentItemCount,	METH_VARARGS },
+		{ "GetAcceItemApplyRandom",	compat_player_GetAcceItemApplyRandom,	METH_VARARGS },
+		{ "GetAcceItemAttribute",	compat_player_GetAcceItemAttribute,	METH_VARARGS },
+		{ "GetAcceItemFlags",	compat_player_GetAcceItemFlags,	METH_VARARGS },
+		{ "GetAcceItemID",	compat_player_GetAcceItemID,	METH_VARARGS },
+		{ "GetAcceItemMetinSocket",	compat_player_GetAcceItemMetinSocket,	METH_VARARGS },
+		{ "GetAcceItemRefineElement",	compat_player_GetAcceItemRefineElement,	METH_VARARGS },
+		{ "GetAcceItemSetValue",	compat_player_GetAcceItemSetValue,	METH_VARARGS },
+		{ "GetAcceItemSize",	compat_player_GetAcceItemSize,	METH_VARARGS },
+		{ "GetAcceRefineWindowOpen",	compat_player_GetAcceRefineWindowOpen,	METH_VARARGS },
+		{ "GetAcceRefineWindowType",	compat_player_GetAcceRefineWindowType,	METH_VARARGS },
+		{ "GetAcceWindowChangeLookVnum",	compat_player_GetAcceWindowChangeLookVnum,	METH_VARARGS },
+		{ "GetAffectData",	compat_player_GetAffectData,	METH_VARARGS },
+		{ "GetAuraCurrentItemSlotCount",	compat_player_GetAuraCurrentItemSlotCount,	METH_VARARGS },
+		{ "GetAuraItemCount",	compat_player_GetAuraItemCount,	METH_VARARGS },
+		{ "GetAuraItemID",	compat_player_GetAuraItemID,	METH_VARARGS },
+		{ "GetAuraRefineInfo",	compat_player_GetAuraRefineInfo,	METH_VARARGS },
+		{ "GetAuraRefineInfoExpPer",	compat_player_GetAuraRefineInfoExpPer,	METH_VARARGS },
+		{ "GetAuraRefineInfoLevel",	compat_player_GetAuraRefineInfoLevel,	METH_VARARGS },
+		{ "GetAuraSlotItemApplyRandom",	compat_player_GetAuraSlotItemApplyRandom,	METH_VARARGS },
+		{ "GetAuraSlotItemAttribute",	compat_player_GetAuraSlotItemAttribute,	METH_VARARGS },
+		{ "GetAuraSlotItemFlags",	compat_player_GetAuraSlotItemFlags,	METH_VARARGS },
+		{ "GetAuraSlotItemMetinSocket",	compat_player_GetAuraSlotItemMetinSocket,	METH_VARARGS },
+		{ "GetAuraSlotItemSetValue",	compat_player_GetAuraSlotItemSetValue,	METH_VARARGS },
+		{ "GetAuraWindowType",	compat_player_GetAuraWindowType,	METH_VARARGS },
+		{ "GetChangeChangeLookPrice",	compat_player_GetChangeChangeLookPrice,	METH_VARARGS },
+		{ "GetChangeLookFreeYangInvenSlotPos",	compat_player_GetChangeLookFreeYangInvenSlotPos,	METH_VARARGS },
+		{ "GetChangeLookFreeYangItemID",	compat_player_GetChangeLookFreeYangItemID,	METH_VARARGS },
+		{ "GetChangeLookItemID",	compat_player_GetChangeLookItemID,	METH_VARARGS },
+		{ "GetChangeLookItemInvenSlot",	compat_player_GetChangeLookItemInvenSlot,	METH_VARARGS },
+		{ "GetChangeLookVnum",	compat_player_GetChangeLookVnum,	METH_VARARGS },
+		{ "GetChangeLookWindowOpen",	compat_player_GetChangeLookWindowOpen,	METH_VARARGS },
+		{ "GetChangeWIndowChangeLookVnum",	compat_player_GetChangeWIndowChangeLookVnum,	METH_VARARGS },
+		{ "GetConbWindowSlotByAttachedInvenSlot",	compat_player_GetConbWindowSlotByAttachedInvenSlot,	METH_VARARGS },
+		{ "GetCubeItem",	compat_player_GetCubeItem,	METH_VARARGS },
+		{ "GetExtendInvenMax",	compat_player_GetExtendInvenMax,	METH_VARARGS },
+		{ "GetExtendInvenStage",	compat_player_GetExtendInvenStage,	METH_VARARGS },
+		{ "GetFlowerEventEnable",	compat_player_GetFlowerEventEnable,	METH_VARARGS },
+		{ "GetGem",	compat_player_GetGem,	METH_VARARGS },
+		{ "GetGemShopItemID",	compat_player_GetGemShopItemID,	METH_VARARGS },
+		{ "GetGemShopOpenSlotCount",	compat_player_GetGemShopOpenSlotCount,	METH_VARARGS },
+		{ "GetGemShopOpenSlotItemCount",	compat_player_GetGemShopOpenSlotItemCount,	METH_VARARGS },
+		{ "GetGemShopRefreshTime",	compat_player_GetGemShopRefreshTime,	METH_VARARGS },
+		{ "GetInvenSlotAttachedToConbWindowSlot",	compat_player_GetInvenSlotAttachedToConbWindowSlot,	METH_VARARGS },
+		{ "GetItemApplyRandom",	compat_player_GetItemApplyRandom,	METH_VARARGS },
+		{ "GetItemChangedAttribute",	compat_player_GetItemChangedAttribute,	METH_VARARGS },
+		{ "GetItemRefineElement",	compat_player_GetItemRefineElement,	METH_VARARGS },
+		{ "GetItemSetValue",	compat_player_GetItemSetValue,	METH_VARARGS },
+		{ "GetLevel",	compat_player_GetLevel,	METH_VARARGS },
+		{ "GetLoadingTip",	compat_player_GetLoadingTip,	METH_VARARGS },
+		{ "GetMiniGameOkeyNormal",	compat_player_GetMiniGameOkeyNormal,	METH_VARARGS },
+		{ "GetSetItemEffect",	compat_player_GetSetItemEffect,	METH_VARARGS },
+		{ "GetSnowflakeStickEvent",	compat_player_GetSnowflakeStickEvent,	METH_VARARGS },
+		{ "GetSpecialActionSlot",	compat_player_GetSpecialActionSlot,	METH_VARARGS },
+		{ "IsActingTargetEmotion",	compat_player_IsActingTargetEmotion,	METH_VARARGS },
+		{ "IsAuraSlotEmpty",	compat_player_IsAuraSlotEmpty,	METH_VARARGS },
+		{ "IsAuraWindowOpen",	compat_player_IsAuraWindowOpen,	METH_VARARGS },
+		{ "IsCubeSetAddCategory",	compat_player_IsCubeSetAddCategory,	METH_VARARGS },
+		{ "IsDead",	compat_player_IsDead,	METH_VARARGS },
+		{ "IsGemShopWindowOpen",	compat_player_IsGemShopWindowOpen,	METH_VARARGS },
+		{ "IsOpenKeySettingWindow",	compat_player_IsOpenKeySettingWindow,	METH_VARARGS },
+		{ "IsOpenMall",	compat_player_IsOpenMall,	METH_VARARGS },
+		{ "IsOpenSafeBox",	compat_player_IsOpenSafeBox,	METH_VARARGS },
+		{ "IsPoly",	compat_player_IsPoly,	METH_VARARGS },
+		{ "IsSetAffectFlag",	compat_player_IsSetAffectFlag,	METH_VARARGS },
+		{ "IsUserReportExist",	compat_player_IsUserReportExist,	METH_VARARGS },
+		{ "KeySetting",	compat_player_KeySetting,	METH_VARARGS },
+		{ "KeySettingClear",	compat_player_KeySettingClear,	METH_VARARGS },
+		{ "MyShopDecoShow",	compat_player_MyShopDecoShow,	METH_VARARGS },
+		{ "OnKeyDown",	compat_player_OnKeyDown,	METH_VARARGS },
+		{ "OnKeyUp",	compat_player_OnKeyUp,	METH_VARARGS },
+		{ "OnUpdate",	compat_player_OnUpdate,	METH_VARARGS },
+		{ "OpenKeyChangeWindow",	compat_player_OpenKeyChangeWindow,	METH_VARARGS },
+		{ "PartyMemberVIDToPID",	compat_player_PartyMemberVIDToPID,	METH_VARARGS },
+		{ "SelectShopModel",	compat_player_SelectShopModel,	METH_VARARGS },
+		{ "SendLuckyBoxAction",	compat_player_SendLuckyBoxAction,	METH_VARARGS },
+		{ "SetAcceActivatedItemSlot",	compat_player_SetAcceActivatedItemSlot,	METH_VARARGS },
+		{ "SetAvailableIndex",	compat_player_SetAvailableIndex,	METH_VARARGS },
+		{ "SetChangeLookWindow",	compat_player_SetChangeLookWindow,	METH_VARARGS },
+		{ "SetChangeLookWindowType",	compat_player_SetChangeLookWindowType,	METH_VARARGS },
+		{ "SetCubeWindowOpen",	compat_player_SetCubeWindowOpen,	METH_VARARGS },
+		{ "SetFlowerEventEnable",	compat_player_SetFlowerEventEnable,	METH_VARARGS },
+		{ "SetGemShopWindowOpen",	compat_player_SetGemShopWindowOpen,	METH_VARARGS },
+		{ "SetItemCombinationWindowActivedItemSlot",	compat_player_SetItemCombinationWindowActivedItemSlot,	METH_VARARGS },
+		{ "SetMiniGameOkeyNormal",	compat_player_SetMiniGameOkeyNormal,	METH_VARARGS },
+		{ "SetOpenMall",	compat_player_SetOpenMall,	METH_VARARGS },
+		{ "SetOpenSafeBox",	compat_player_SetOpenSafeBox,	METH_VARARGS },
+		{ "SetParalysis",	compat_player_SetParalysis,	METH_VARARGS },
+		{ "SetSnowflakeStickEvent",	compat_player_SetSnowflakeStickEvent,	METH_VARARGS },
+		{ "SetSpecialActionSlot",	compat_player_SetSpecialActionSlot,	METH_VARARGS },
+		{ "WindowTypeToSlotType",	compat_player_WindowTypeToSlotType,	METH_VARARGS },
+		{ "YutnoriChangeMotion",	compat_player_YutnoriChangeMotion,	METH_VARARGS },
+		{ "YutnoriShow",	compat_player_YutnoriShow,	METH_VARARGS },
 		{ NULL,							NULL,								NULL },
 	};
 
@@ -2973,4 +3759,301 @@ void initPlayer()
 #endif
 #endif
 
+	// BUILD-COMPAT (mirror only): names the shipped python reads that this build did not add.
+	PyModule_AddIntConstant(poModule, "ACCEREFINE", 0);
+	PyModule_AddIntConstant(poModule, "ACCE_MAX_DRAINRATE", 0);
+	PyModule_AddIntConstant(poModule, "ACCE_SLOT_LEFT", 0);
+	PyModule_AddIntConstant(poModule, "ACCE_SLOT_MAX", 0);
+	PyModule_AddIntConstant(poModule, "ACCE_SLOT_RIGHT", 0);
+	PyModule_AddIntConstant(poModule, "ACCE_SLOT_TYPE_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "ACCE_SLOT_TYPE_COMBINE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RANDOM_SLOT_MAX_NUM", 0);
+	PyModule_AddIntConstant(poModule, "ATTACH_METIN_CAN_OPEN_FOOTS_SOCKET", 0);
+	PyModule_AddIntConstant(poModule, "ATTACH_METIN_DUPLICATED", 0);
+	PyModule_AddIntConstant(poModule, "AURA_MAX_LEVEL", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_SLOT_CURRENT", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_SLOT_EVOLVED", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_SLOT_NEXT", 0);
+	PyModule_AddIntConstant(poModule, "AURA_SLOT_MAIN", 0);
+	PyModule_AddIntConstant(poModule, "AURA_SLOT_MAX", 0);
+	PyModule_AddIntConstant(poModule, "AURA_SLOT_SUB", 0);
+	PyModule_AddIntConstant(poModule, "AURA_WINDOW_TYPE_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "AURA_WINDOW_TYPE_EVOLVE", 0);
+	PyModule_AddIntConstant(poModule, "AURA_WINDOW_TYPE_GROWTH", 0);
+	PyModule_AddIntConstant(poModule, "BELT_INVENTORY", 0);
+	PyModule_AddIntConstant(poModule, "BOT_USING", 0);
+	PyModule_AddIntConstant(poModule, "CATCHKING_GC_NO_MORE_GAIN", 0);
+	PyModule_AddIntConstant(poModule, "CATCHKING_GC_SET_CARD_FLAG", 0);
+	PyModule_AddIntConstant(poModule, "CATCHKING_GC_SET_CARD_PIECE_FLAG", 0);
+	PyModule_AddIntConstant(poModule, "CHANGE_LOOK_TYPE_MOUNT", 0);
+	PyModule_AddIntConstant(poModule, "CHEATING", 0);
+	PyModule_AddIntConstant(poModule, "CHEQUE_MAX", 0);
+	PyModule_AddIntConstant(poModule, "CLIENT_TIMER_SUBHEADER_GC_DELETE", 0);
+	PyModule_AddIntConstant(poModule, "CLIENT_TIMER_SUBHEADER_GC_SET", 0);
+	PyModule_AddIntConstant(poModule, "COMB_WND_SLOT_BASE", 0);
+	PyModule_AddIntConstant(poModule, "COMB_WND_SLOT_MATERIAL", 0);
+	PyModule_AddIntConstant(poModule, "COMB_WND_SLOT_MAX", 0);
+	PyModule_AddIntConstant(poModule, "COMB_WND_SLOT_MEDIUM", 0);
+	PyModule_AddIntConstant(poModule, "COMB_WND_SLOT_RESULT", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_ACCESSORY", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_ALCHEMY", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_ARMOR", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_ARMOR_GLOVE", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_BELT", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_ETC", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_EVENT", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_JOB", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_MAX_MAKE_QUANTITY", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_MAX_MATERIAL_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_MAX_MATERIAL_QUANTITY", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_MIN_ITEM_ATTR_WARNING", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_PET", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_SETADD_ARMOR_BODY", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_SETADD_ARMOR_HELMET", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_SETADD_WEAPON", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_SKILL_BOOK", 0);
+	PyModule_AddIntConstant(poModule, "CUBE_WEAPON", 0);
+	PyModule_AddIntConstant(poModule, "DEAD_DIALOG_GIVE_UP", 0);
+	PyModule_AddIntConstant(poModule, "DEAD_DIALOG_NORMAL", 0);
+	PyModule_AddIntConstant(poModule, "DS_SUB_HEADER_DO_CHANGE_ATTR", 0);
+	PyModule_AddIntConstant(poModule, "ECLIENT_TIMER_ALARM_SECOND", 0);
+	PyModule_AddIntConstant(poModule, "ECLIENT_TIMER_END_TIME", 0);
+	PyModule_AddIntConstant(poModule, "EX_INVENTORY_PAGE_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "EX_INVENTORY_PAGE_START", 0);
+	PyModule_AddIntConstant(poModule, "EX_INVENTORY_STAGE_MAX", 0);
+	PyModule_AddIntConstant(poModule, "EX_INVEN_FAIL_FALL_SHORT", 0);
+	PyModule_AddIntConstant(poModule, "EX_INVEN_FAIL_FOURTH_PAGE_STAGE_MAX", 0);
+	PyModule_AddIntConstant(poModule, "EX_INVEN_SUCCESS", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_ENVELOPE_MAX", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_CHRYSANTHEMUM", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_CHRYSANTHEMUM_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_DAFFODIL", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_DAFFODIL_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_ENVELOPE", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_LILY", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_LILY_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_MAY_BELL", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_MAY_BELL_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_SUNFLOWER", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_GET_SHOOT_SUNFLOWER_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_ITEM_FULL_AND_NOT_USE", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_NOT_ENOUGH_EVENTORY_SPACE", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_NOT_ENOUGH_SHOOT_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_CHAT_TYPE_NOT_ENOUGH_SHOOT_ENVELOPE", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_EXCHANGE_COOLTIME_SEC", 0);
+	PyModule_AddIntConstant(poModule, "FOOTS_SOCKET_VALUE_CAN_OPEN", 0);
+	PyModule_AddIntConstant(poModule, "GEM_MAX", 0);
+	PyModule_AddIntConstant(poModule, "GOLD_MAX", 0);
+	PyModule_AddIntConstant(poModule, "GUILDBANK", 0);
+	PyModule_AddIntConstant(poModule, "ILLEGAL_SELLER", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_METIN_SOCKET_MAX", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_SLOT_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "KEY_ADDKEYBUFFERALT", 0);
+	PyModule_AddIntConstant(poModule, "KEY_ADDKEYBUFFERCONTROL", 0);
+	PyModule_AddIntConstant(poModule, "KEY_ADDKEYBUFFERSHIFT", 0);
+	PyModule_AddIntConstant(poModule, "KEY_ATTACK", 0);
+	PyModule_AddIntConstant(poModule, "KEY_AUTO_RUN", 0);
+	PyModule_AddIntConstant(poModule, "KEY_BYEMYHORS", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_PITCH_NEGATIVE_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_PITCH_NEGATIVE_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_PITCH_POSITIVE_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_PITCH_POSITIVE_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_ROTATE_NEGATIVE_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_ROTATE_NEGATIVE_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_ROTATE_POSITIVE_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_ROTATE_POSITIVE_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_ZOOM_NEGATIVE_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_ZOOM_NEGATIVE_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_ZOOM_POSITIVE_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_CAMERA_ZOOM_POSITIVE_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_DRAGON_GATE", 0);
+	PyModule_AddIntConstant(poModule, "KEY_EMOTION1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_EMOTION2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_EMOTION3", 0);
+	PyModule_AddIntConstant(poModule, "KEY_EMOTION4", 0);
+	PyModule_AddIntConstant(poModule, "KEY_EMOTION5", 0);
+	PyModule_AddIntConstant(poModule, "KEY_EMOTION6", 0);
+	PyModule_AddIntConstant(poModule, "KEY_EMOTION7", 0);
+	PyModule_AddIntConstant(poModule, "KEY_EMOTION8", 0);
+	PyModule_AddIntConstant(poModule, "KEY_EMOTION9", 0);
+	PyModule_AddIntConstant(poModule, "KEY_FEEDMYHORS", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MERCENARY", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MIN_MINIMAP", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MONSTER_CARD", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MOVE_DOWN_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MOVE_DOWN_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MOVE_LEFT_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MOVE_LEFT_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MOVE_RIGHT_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MOVE_RIGHT_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MOVE_UP_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_MOVE_UP_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_NEXT_TARGET", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_ACTION", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_AUTO", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_DDS", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_GUILD", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_HELP", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_INVENTORY", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_IN_GAME_EVENT", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_LOGCHAT", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_MESSENGER", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_MINIMAP", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_PET", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_QUEST", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_SKILL", 0);
+	PyModule_AddIntConstant(poModule, "KEY_OPEN_STATE", 0);
+	PyModule_AddIntConstant(poModule, "KEY_PARTY_MATCH", 0);
+	PyModule_AddIntConstant(poModule, "KEY_PASSIVE_ATTR1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_PASSIVE_ATTR2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_PLUS_MINIMAP", 0);
+	PyModule_AddIntConstant(poModule, "KEY_RIDEHORS", 0);
+	PyModule_AddIntConstant(poModule, "KEY_RIDEMYHORS", 0);
+	PyModule_AddIntConstant(poModule, "KEY_ROOTING_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_ROOTING_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SCREENSHOT", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SCROLL_ONOFF", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SELECT_DSS_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SELECT_DSS_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SHOW_NAME_BAR", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_3", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_4", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_5", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_6", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_7", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_8", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_CHANGE_1", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_CHANGE_2", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_CHANGE_3", 0);
+	PyModule_AddIntConstant(poModule, "KEY_SLOT_CHANGE_4", 0);
+	PyModule_AddIntConstant(poModule, "LEFT_SEAT_LOGOUT_TIME_120_MIN", 0);
+	PyModule_AddIntConstant(poModule, "LEFT_SEAT_LOGOUT_TIME_180_MIN", 0);
+	PyModule_AddIntConstant(poModule, "LEFT_SEAT_LOGOUT_TIME_30_MIN", 0);
+	PyModule_AddIntConstant(poModule, "LEFT_SEAT_LOGOUT_TIME_60_MIN", 0);
+	PyModule_AddIntConstant(poModule, "LEFT_SEAT_LOGOUT_TIME_OFF", 0);
+	PyModule_AddIntConstant(poModule, "LEFT_SEAT_TIME_10_MIN", 0);
+	PyModule_AddIntConstant(poModule, "LEFT_SEAT_TIME_30_MIN", 0);
+	PyModule_AddIntConstant(poModule, "LEFT_SEAT_TIME_90_MIN", 0);
+	PyModule_AddIntConstant(poModule, "LEVEL_TYPE_BASE", 0);
+	PyModule_AddIntConstant(poModule, "LEVEL_TYPE_CONQUEROR", 0);
+	PyModule_AddIntConstant(poModule, "LUCKY_BOX_ACTION_RECEIVE", 0);
+	PyModule_AddIntConstant(poModule, "LUCKY_BOX_ACTION_RETRY", 0);
+	PyModule_AddIntConstant(poModule, "MINIGAME_CATCHKING", 0);
+	PyModule_AddIntConstant(poModule, "MINIGAME_ROULETTE", 0);
+	PyModule_AddIntConstant(poModule, "MINIGAME_RUMI", 0);
+	PyModule_AddIntConstant(poModule, "MINIGAME_TYPE_MAX", 0);
+	PyModule_AddIntConstant(poModule, "MINIGAME_YUTNORI", 0);
+	PyModule_AddIntConstant(poModule, "NPOS", 0);
+	PyModule_AddIntConstant(poModule, "ON_TOP_WND_ATTR67", 0);
+	PyModule_AddIntConstant(poModule, "ON_TOP_WND_LUCKY_BOX", 0);
+	PyModule_AddIntConstant(poModule, "ON_TOP_WND_MAILBOX", 0);
+	PyModule_AddIntConstant(poModule, "ON_TOP_WND_SELECT_REWARD_BOX", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_ANIMAL", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_CZ", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_DESERT", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_DEVIL", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_HUMAN", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_INSECT", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_MILGYO", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_MONSTER", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_ORC", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_ANIMAL", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_CZ", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_DESERT", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_DEVIL", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_HUMAN", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_INSECT", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_MILGYO", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_MONSTER", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_ORC", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_STONE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_PER_UNDEAD", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_STONE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ATTBONUS_UNDEAD", 0);
+	PyModule_AddIntConstant(poModule, "POINT_CONQUEROR_EXP", 0);
+	PyModule_AddIntConstant(poModule, "POINT_CONQUEROR_LEVEL", 0);
+	PyModule_AddIntConstant(poModule, "POINT_CONQUEROR_NEXT_EXP", 0);
+	PyModule_AddIntConstant(poModule, "POINT_CONQUEROR_POINT", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_DARK", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_EARTH", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_ELECT", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_FIRE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_ICE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_PER_DARK", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_PER_EARTH", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_PER_ELECT", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_PER_FIRE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_PER_ICE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_PER_WIND", 0);
+	PyModule_AddIntConstant(poModule, "POINT_ENCHANT_WIND", 0);
+	PyModule_AddIntConstant(poModule, "POINT_MEDAL_OF_HONOR", 0);
+	PyModule_AddIntConstant(poModule, "POINT_MELEE_MAGIC_ATT_BONUS_PER", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_DARK", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_EARTH", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_ELEC", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_FIRE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_HUMAN", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_ICE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_MAGIC", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_PER_DARK", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_PER_EARTH", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_PER_ELEC", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_PER_FIRE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_PER_HUMAN", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_PER_ICE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_PER_MAGIC", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_PER_WIND", 0);
+	PyModule_AddIntConstant(poModule, "POINT_RESIST_WIND", 0);
+	PyModule_AddIntConstant(poModule, "POINT_SUNGMA_HP", 0);
+	PyModule_AddIntConstant(poModule, "POINT_SUNGMA_IMMUNE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_SUNGMA_MOVE", 0);
+	PyModule_AddIntConstant(poModule, "POINT_SUNGMA_STR", 0);
+	PyModule_AddIntConstant(poModule, "REFINE_ELEMENT_CHANGE", 0);
+	PyModule_AddIntConstant(poModule, "REFINE_ELEMENT_DOWNGRADE", 0);
+	PyModule_AddIntConstant(poModule, "REFINE_ELEMENT_GC_OPEN", 0);
+	PyModule_AddIntConstant(poModule, "REFINE_ELEMENT_GC_RESULT", 0);
+	PyModule_AddIntConstant(poModule, "REFINE_ELEMENT_UPGRADE", 0);
+	PyModule_AddIntConstant(poModule, "ROULETTE_GC_CLOSE", 0);
+	PyModule_AddIntConstant(poModule, "ROULETTE_GC_END", 0);
+	PyModule_AddIntConstant(poModule, "ROULETTE_GC_OPEN", 0);
+	PyModule_AddIntConstant(poModule, "ROULETTE_GC_REQUEST", 0);
+	PyModule_AddIntConstant(poModule, "ROULETTE_GC_START", 0);
+	PyModule_AddIntConstant(poModule, "RUMI_GC_SUBHEADER_NO_MORE_GAIN", 0);
+	PyModule_AddIntConstant(poModule, "RUMI_GC_SUBHEADER_SET_CARD_FLAG", 0);
+	PyModule_AddIntConstant(poModule, "RUMI_GC_SUBHEADER_SET_CARD_PIECE_FLAG", 0);
+	PyModule_AddIntConstant(poModule, "SET_ITEM_SET_VALUE_1", 0);
+	PyModule_AddIntConstant(poModule, "SET_ITEM_SET_VALUE_2", 0);
+	PyModule_AddIntConstant(poModule, "SET_ITEM_SET_VALUE_3", 0);
+	PyModule_AddIntConstant(poModule, "SET_ITEM_SET_VALUE_4", 0);
+	PyModule_AddIntConstant(poModule, "SET_ITEM_SET_VALUE_5", 0);
+	PyModule_AddIntConstant(poModule, "SEX_FEMALE", 0);
+	PyModule_AddIntConstant(poModule, "SEX_MALE", 0);
+	PyModule_AddIntConstant(poModule, "SHOOT_CHRYSANTHEMUM", 0);
+	PyModule_AddIntConstant(poModule, "SHOOT_DAFFODIL", 0);
+	PyModule_AddIntConstant(poModule, "SHOOT_ENVELOPE", 0);
+	PyModule_AddIntConstant(poModule, "SHOOT_LILY", 0);
+	PyModule_AddIntConstant(poModule, "SHOOT_MAY_BELL", 0);
+	PyModule_AddIntConstant(poModule, "SHOOT_SUNFLOWER", 0);
+	PyModule_AddIntConstant(poModule, "SHOOT_TYPE_MAX", 0);
+	PyModule_AddIntConstant(poModule, "SHOW_UI_WINDOW_LIMIT_RANGE", 0);
+	PyModule_AddIntConstant(poModule, "SKILLBOOK_COMB_SLOT_MAX", 0);
+	PyModule_AddIntConstant(poModule, "SKILL_INDEX_AUTO_ATTACK", 0);
+	PyModule_AddIntConstant(poModule, "SKILL_INDEX_HIT", 0);
+	PyModule_AddIntConstant(poModule, "SKILL_INDEX_INSIGHT", 0);
+	PyModule_AddIntConstant(poModule, "SKILL_INDEX_ROLE_PROFICIENCY", 0);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_ACCE", 0);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_AURA", 0);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_BELT_INVENTORY", 0);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_CHANGE_LOOK", 0);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_EQUIPMENT", 0);
+	PyModule_AddIntConstant(poModule, "SLOT_TYPE_GUILDBANK", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT", 0);
+	PyModule_AddIntConstant(poModule, "WEAR_MAX", 0);
+	PyModule_AddIntConstant(poModule, "YUTNORI_GC_SUBHEADER_NO_MORE_GAIN", 0);
+	PyModule_AddIntConstant(poModule, "YUTNORI_GC_SUBHEADER_SET_YUT_BOARD_FLAG", 0);
+	PyModule_AddIntConstant(poModule, "YUTNORI_GC_SUBHEADER_SET_YUT_PIECE_FLAG", 0);
 }

@@ -528,6 +528,272 @@ PyObject * itemIsUnSealScroll(PyObject * poSelf, PyObject * poArgs)
 }
 #endif
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_item_AddLine(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.AddLine"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_Arrange(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.Arrange"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_CheckAffect(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.CheckAffect"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_CloseCategory(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.CloseCategory"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetApplyPoint(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetApplyPoint"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetAttr67MaterialVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetAttr67MaterialVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetCommonRewardData(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetCommonRewardData"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetDSAdditionalApplyValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetDSAdditionalApplyValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetDSBasicApplyCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetDSBasicApplyCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetDSBasicApplyValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetDSBasicApplyValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetDSSetWeight(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetDSSetWeight"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetDescCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetDescCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetDragonSoulItemGradeIndex(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetDragonSoulItemGradeIndex"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetItemNameBySetValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetItemNameBySetValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetItemNameByVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetItemNameByVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetPointApply(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetPointApply"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetQuestObjectHeight(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetQuestObjectHeight"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetRefineLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetRefineLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetRefinedVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetRefinedVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetStepWidth(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetStepWidth"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetUnlimitedSealDate(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetUnlimitedSealDate"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_GetVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.GetVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_Hide(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.Hide"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsAcceScroll(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsAcceScroll"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsChangeLookClearScroll(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsChangeLookClearScroll"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsChangeLookFreePassYangItem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsChangeLookFreePassYangItem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsConfirmed(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsConfirmed"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsItemUsedForDragonSoul(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsItemUsedForDragonSoul"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsOn(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsOn"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsPetPay(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsPetPay"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsPossibleChangeLookLeft(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsPossibleChangeLookLeft"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsPossibleChangeLookRight(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsPossibleChangeLookRight"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsSetClearScroll(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsSetClearScroll"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_IsWeddingItem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.IsWeddingItem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_RemoveLine(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.RemoveLine"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_SetHeight(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.SetHeight"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_SetName(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.SetName"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_SetPosition(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.SetPosition"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_SetPreName(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.SetPreName"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_SetSize(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.SetSize"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_SetTop(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.SetTop"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_Show(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.Show"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_UpdatePosition(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.UpdatePosition"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_item_UpdateYPosition(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing item.UpdateYPosition"); }
+	Py_RETURN_NONE;
+}
+
 void initItem()
 {
 	static PyMethodDef s_methods[] =
@@ -577,6 +843,50 @@ void initItem()
 		{ "IsUnSealScroll",					itemIsUnSealScroll,						METH_VARARGS },
 #endif
 
+		{ "AddLine",	compat_item_AddLine,	METH_VARARGS },
+		{ "Arrange",	compat_item_Arrange,	METH_VARARGS },
+		{ "CheckAffect",	compat_item_CheckAffect,	METH_VARARGS },
+		{ "CloseCategory",	compat_item_CloseCategory,	METH_VARARGS },
+		{ "GetApplyPoint",	compat_item_GetApplyPoint,	METH_VARARGS },
+		{ "GetAttr67MaterialVnum",	compat_item_GetAttr67MaterialVnum,	METH_VARARGS },
+		{ "GetCommonRewardData",	compat_item_GetCommonRewardData,	METH_VARARGS },
+		{ "GetDSAdditionalApplyValue",	compat_item_GetDSAdditionalApplyValue,	METH_VARARGS },
+		{ "GetDSBasicApplyCount",	compat_item_GetDSBasicApplyCount,	METH_VARARGS },
+		{ "GetDSBasicApplyValue",	compat_item_GetDSBasicApplyValue,	METH_VARARGS },
+		{ "GetDSSetWeight",	compat_item_GetDSSetWeight,	METH_VARARGS },
+		{ "GetDescCount",	compat_item_GetDescCount,	METH_VARARGS },
+		{ "GetDragonSoulItemGradeIndex",	compat_item_GetDragonSoulItemGradeIndex,	METH_VARARGS },
+		{ "GetItemNameBySetValue",	compat_item_GetItemNameBySetValue,	METH_VARARGS },
+		{ "GetItemNameByVnum",	compat_item_GetItemNameByVnum,	METH_VARARGS },
+		{ "GetPointApply",	compat_item_GetPointApply,	METH_VARARGS },
+		{ "GetQuestObjectHeight",	compat_item_GetQuestObjectHeight,	METH_VARARGS },
+		{ "GetRefineLevel",	compat_item_GetRefineLevel,	METH_VARARGS },
+		{ "GetRefinedVnum",	compat_item_GetRefinedVnum,	METH_VARARGS },
+		{ "GetStepWidth",	compat_item_GetStepWidth,	METH_VARARGS },
+		{ "GetUnlimitedSealDate",	compat_item_GetUnlimitedSealDate,	METH_VARARGS },
+		{ "GetVnum",	compat_item_GetVnum,	METH_VARARGS },
+		{ "Hide",	compat_item_Hide,	METH_VARARGS },
+		{ "IsAcceScroll",	compat_item_IsAcceScroll,	METH_VARARGS },
+		{ "IsChangeLookClearScroll",	compat_item_IsChangeLookClearScroll,	METH_VARARGS },
+		{ "IsChangeLookFreePassYangItem",	compat_item_IsChangeLookFreePassYangItem,	METH_VARARGS },
+		{ "IsConfirmed",	compat_item_IsConfirmed,	METH_VARARGS },
+		{ "IsItemUsedForDragonSoul",	compat_item_IsItemUsedForDragonSoul,	METH_VARARGS },
+		{ "IsOn",	compat_item_IsOn,	METH_VARARGS },
+		{ "IsPetPay",	compat_item_IsPetPay,	METH_VARARGS },
+		{ "IsPossibleChangeLookLeft",	compat_item_IsPossibleChangeLookLeft,	METH_VARARGS },
+		{ "IsPossibleChangeLookRight",	compat_item_IsPossibleChangeLookRight,	METH_VARARGS },
+		{ "IsSetClearScroll",	compat_item_IsSetClearScroll,	METH_VARARGS },
+		{ "IsWeddingItem",	compat_item_IsWeddingItem,	METH_VARARGS },
+		{ "RemoveLine",	compat_item_RemoveLine,	METH_VARARGS },
+		{ "SetHeight",	compat_item_SetHeight,	METH_VARARGS },
+		{ "SetName",	compat_item_SetName,	METH_VARARGS },
+		{ "SetPosition",	compat_item_SetPosition,	METH_VARARGS },
+		{ "SetPreName",	compat_item_SetPreName,	METH_VARARGS },
+		{ "SetSize",	compat_item_SetSize,	METH_VARARGS },
+		{ "SetTop",	compat_item_SetTop,	METH_VARARGS },
+		{ "Show",	compat_item_Show,	METH_VARARGS },
+		{ "UpdatePosition",	compat_item_UpdatePosition,	METH_VARARGS },
+		{ "UpdateYPosition",	compat_item_UpdateYPosition,	METH_VARARGS },
 		{ NULL,								NULL,									NULL		 },
 	};
 
@@ -961,4 +1271,266 @@ void initItem()
 #ifdef ENABLE_STONE_BONUS
 	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_STONE", CItemData::APPLY_ATTBONUS_STONE);
 #endif
+	// BUILD-COMPAT (mirror only): names the shipped python reads that this build did not add.
+	PyModule_AddIntConstant(poModule, "APPLY_ACCEDRAIN_RATE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ALIGNMENT_DAMAGE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_DRAGON", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_MOON", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_MYSTERY_DUNGEON", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_ANIMAL", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_CZ", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_DESERT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_DEVIL", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_HUMAN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_INSECT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_MILGYO", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_MONSTER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_ORC", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_STONE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ATTBONUS_PER_UNDEAD", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_AUTO_PICKUP", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_BLOCK_PENETRATE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_CONFUSION_TO_MOB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_DAMAGE_HP_RECOVERY", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_DAMAGE_SP_RECOVERY", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_DISMOUNT_MOVE_SPEED_BONUS_PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ENCHANT_PER_DARK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ENCHANT_PER_EARTH", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ENCHANT_PER_ELECT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ENCHANT_PER_FIRE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ENCHANT_PER_ICE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_ENCHANT_PER_WIND", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_FIFTH_ATTRIBUTE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_FIRST_ATTRIBUTE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_FOURTH_ATTRIBUTE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_GLOVE_BASE_EFFECT_INCREASE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_AREA_ELEC_ATTACK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_AUTO_HP_RECOVERY", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_AUTO_SP_RECOVERY", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_ENCHANT_DARK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_ENCHANT_EARTH", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_ENCHANT_ELEC", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_ENCHANT_FIRE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_ENCHANT_ICE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_ENCHANT_WIND", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_RESIST_DARK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_RESIST_EARTH", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_RESIST_ELEC", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_RESIST_FIRE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_RESIST_ICE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_RESIST_WIND", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_SUNGMA_HP", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_SUNGMA_IMMUNE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_SUNGMA_MOVE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_BUFF_SUNGMA_STR", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_STONE_ATTBONUS_STONE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_HIT_STONE_DEF_GRADE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_IMMUNE_BLEEDING100", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_IMMUNE_POISON100", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_KILL_BOSS_ITEM_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_MOB_HIT_MOB_AGGRESSIVE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_MONSTER_DEFEND_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_MORE_THEN_HP90_DAMAGE_REDUCE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_MOUNT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_MOUNT_MELEE_MAGIC_ATTBONUS_PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_MOUNT_NO_KNOCKBACK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_NORMAL_DAMAGE_GUARD", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_NORMAL_HIT_DAMAGE_BONUS_BOSS_OR_MORE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_NORMAL_HIT_DEFEND_BONUS_BOSS_OR_MORE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_NO_DEATH_AND_HP_RECOVERY30", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_NO_FALLEN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RANDOM", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RESIST_PER_DARK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RESIST_PER_EARTH", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RESIST_PER_ELEC", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RESIST_PER_FIRE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RESIST_PER_HUMAN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RESIST_PER_ICE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RESIST_PER_MAGIC", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_RESIST_PER_WIND", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SECOND_ATTRIBUTE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_AMSEOP", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_BIPABU", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_BONUS_BOSS_OR_MORE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_BYEURAK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_CHAIN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_CHARYUN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_CHAYEOL", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_GEOMPUNG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_GIGONGCHAM", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_GIGUNG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_GONGDAB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_GUNGSIN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_GYOKSAN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_HWAJO", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_HWAYEOMPOK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_KWANKYEOK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_MAHWAN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_MARYUNG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_NOEJEON", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_PABEOB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_PAERYONG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_PALBANG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_PASWAE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_SALPOONG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_SAMYEON", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_SANGONG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_SWAERYUNG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_TANHWAN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_YEONSA", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_YONGBI", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DAMAGE_YONGKWON", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DEFEND_BONUS_BOSS_OR_MORE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DURATION_INCREASE_EUNHYUNG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DURATION_INCREASE_GEOMKYUNG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DURATION_INCREASE_GYEONGGONG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SKILL_DURATION_INCREASE_JEOKRANG", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SUNGMA_HP", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SUNGMA_IMMUNE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SUNGMA_MOVE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SUNGMA_PER_HP", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SUNGMA_PER_IMMUNE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SUNGMA_PER_MOVE", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SUNGMA_PER_STR", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_SUNGMA_STR", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_THIRD_ATTRIBUTE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_AMSEOP_HP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_BIPABU_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_BIPABU_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_BYEURAK_HP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_CHAIN_HP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_CHARYUN_STUN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_CHAYEOL_CRITICAL_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_CHAYEOL_HP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_CHEONGRANG_CASTING_SPEED", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_CHEONGRANG_MOV_SPEED", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_CHEONUN_NEXT_COOLTIME_DECREASE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_CHUNKEON_CASTING_SPEED", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_COOLTIME_DECREASE_ALL", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_FINISH_NEXT_COOLTIME_DECREASE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GEOMAGGWI_NEXT_COOLTIME_DECREASE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GEOMPUNG_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GEOMPUNG_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GICHEON_ATT_GRADE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GIGONGCHAM_STUN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GIGUNG_ATT_GRADE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GIHYEOL_ATT_GRADE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GONGDAB_KNOCKBACK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GONGDAB_STUN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GUNGSIN_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GUNGSIN_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GWIGEOM_DEF_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_GYOKSAN_KNOCKBACK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_HOSIN_DEF_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_HWAYEOMPOK_KNOCKBACK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_ILGWANGPYO_NEXT_COOLTIME_DECREASE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_ILIPUNGU_NEXT_COOLTIME_DECREASE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_JEOKRANG_DEF_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_JEONGEOP_ATT_GRADE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_JEUNGRYEOK_DEF_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_KWANKYEOK_KNOCKBACK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_KWANKYEOK_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_KWANKYEOK_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_MABEOBAGGWI_NEXT_COOLTIME_DECREASE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_MAHWAN_STUN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_MANASHILED_CASTING_SPEED", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_MARYUNG_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_MARYUNG_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_METEO_NEXT_COOLTIME_DECREASE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_MUYEONG_ATT_GRADE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_NOEGEOM_ATT_GRADE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_NOEJEON_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_NOEJEON_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_PABEOB_STUN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_PAERYONG_HP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_PALBANG_HP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_PASWAE_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_PASWAE_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_PASWAE_SP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_PUNGLOEPO_NEXT_COOLTIME_DECREASE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_SALPOONG_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_SALPOONG_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_SAMYEON_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_SAMYEON_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_SAMYEON_STUN", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_SANGONG_ATT_GRADE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_SEOMJEON_KNOCKBACK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_SWAERYUNG_KNOCKBACK", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_TERROR_ATT_GRADE_BONUS", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_TUSOK_HP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_YEONSA_HP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_YONGBI_HP_ABSORB", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_YONGKWON_NEXT_COOLTIME_DECREASE_10PER", 0);
+	PyModule_AddIntConstant(poModule, "APPLY_USE_SKILL_YONGKWON_NEXT_COOLTIME_DECREASE_20PER", 0);
+	PyModule_AddIntConstant(poModule, "ARMOR_GLOVE", 0);
+	PyModule_AddIntConstant(poModule, "AURA_GRADE_RADIANT", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_EVOLVE_PCT", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_LEVEL_MAX", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_MATERIAL_COUNT", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_MATERIAL_VNUM", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_NEED_EXP", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_NEED_GOLD", 0);
+	PyModule_AddIntConstant(poModule, "AURA_REFINE_INFO_STEP", 0);
+	PyModule_AddIntConstant(poModule, "BELT_INVENTORY_SLOT_HEIGHT", 0);
+	PyModule_AddIntConstant(poModule, "BELT_INVENTORY_SLOT_WIDTH", 0);
+	PyModule_AddIntConstant(poModule, "COSTUME_SLOT_AURA", 0);
+	PyModule_AddIntConstant(poModule, "COSTUME_TYPE_AURA", 0);
+	PyModule_AddIntConstant(poModule, "DS_SLOT1", 0);
+	PyModule_AddIntConstant(poModule, "DS_SLOT2", 0);
+	PyModule_AddIntConstant(poModule, "DS_SLOT3", 0);
+	PyModule_AddIntConstant(poModule, "DS_SLOT4", 0);
+	PyModule_AddIntConstant(poModule, "DS_SLOT5", 0);
+	PyModule_AddIntConstant(poModule, "DS_SLOT6", 0);
+	PyModule_AddIntConstant(poModule, "DS_SLOT7", 0);
+	PyModule_AddIntConstant(poModule, "EQUIPMENT_GLOVE", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_SLOT_START_INDEX", 210);
+	PyModule_AddIntConstant(poModule, "ITEM_ANTIFLAG_DESTROY", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_ANTIFLAG_ENCHANT", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_ANTIFLAG_REINFORCE", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_FLAG_APPLICABLE", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_FLAG_STACKABLE", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_SOCKET_ATK_MINMAX_RANDOM", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_SOCKET_AURA_DRAIN_ITEM_VNUM", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_SOCKET_AURA_LEVEL_VALUE", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_SOCKET_BELT_DEF_MINMAX_RANDOM", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_SOCKET_DEF_MINMAX_RANDOM", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_SOCKET_ELEMENTAL_STONE_INDEX", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_SOCKET_MTK_MINMAX_RANDOM", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_SOCKET_SUNGMA_STONE", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_TYPE_ALCHEMY", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_TYPE_GIFTBOX", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_TYPE_PET", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_TYPE_SKILLFORGET", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VALUE_MINMAX_RANDOM_DIVISION_VALUE", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_AURA_CLEAR", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_CATCH_KING_PACK", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_CATCH_KING_PIECE", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_GEM_CONVERTER", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_GEM_STONE", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_RUMI_CARD_PACK", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_RUMI_CARD_PIECE", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_SCROLL_OF_CORRECTION", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_SNOWFLAKE_STICK", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_SNOWFLAKE_STICK_EVENT_MOUNT", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_SNOWFLAKE_STICK_EVENT_PET", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_YUT_BOARD", 0);
+	PyModule_AddIntConstant(poModule, "ITEM_VNUM_YUT_PIECE", 0);
+	PyModule_AddIntConstant(poModule, "LIMIT_DURATION", 0);
+	PyModule_AddIntConstant(poModule, "LIMIT_NEWWORLD_LEVEL", 0);
+	PyModule_AddIntConstant(poModule, "MEDIUM_MOVE_ACCE_ATTR", 0);
+	PyModule_AddIntConstant(poModule, "MEDIUM_MOVE_COSTUME_ATTR", 0);
+	PyModule_AddIntConstant(poModule, "METIN_ELEMENTAL", 0);
+	PyModule_AddIntConstant(poModule, "METIN_SUNGMA", 0);
+	PyModule_AddIntConstant(poModule, "PET_EGG", 0);
+	PyModule_AddIntConstant(poModule, "PET_PAY", 0);
+	PyModule_AddIntConstant(poModule, "PET_UPBRINGING", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_GEM_BAG", 0);
+	PyModule_AddIntConstant(poModule, "QUEST_PET_PAY", 0);
+	PyModule_AddIntConstant(poModule, "REFINE_ELEMENT_MAX", 0);
+	PyModule_AddIntConstant(poModule, "RESOURCE_AURA", 0);
+	PyModule_AddIntConstant(poModule, "USE_CLEAN_SOCKET", 0);
+	PyModule_AddIntConstant(poModule, "USE_GACHA", 0);
+	PyModule_AddIntConstant(poModule, "USE_SELECT_BOX", 0);
+	PyModule_AddIntConstant(poModule, "WEARABLE_GLOVE", 0);
 }

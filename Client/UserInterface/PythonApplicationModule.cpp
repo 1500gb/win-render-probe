@@ -1206,6 +1206,98 @@ PyObject * appSetReloadLocale(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildNone();
 }
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_app_FlashApplication(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.FlashApplication"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_GetLoginType(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.GetLoginType"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_GetTextLength(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.GetTextLength"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_GetTextWidth(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.GetTextWidth"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_GetTimeString(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.GetTimeString"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_GuildWhiteDragonlairWindow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.GuildWhiteDragonlairWindow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_IllustratedCreate(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.IllustratedCreate"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_LoadSharedData(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.LoadSharedData"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_MyShopDecoBGCreate(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.MyShopDecoBGCreate"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_ReloadLocaConfig(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.ReloadLocaConfig"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_ServerName(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.ServerName"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_SetcmrZ(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.SetcmrZ"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_YutnoriCreate(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.YutnoriCreate"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app___COMMAND_LINE__(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.__COMMAND_LINE__"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_app_loggined(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing app.loggined"); }
+	Py_RETURN_NONE;
+}
+
 void initapp()
 {
 	static PyMethodDef s_methods[] =
@@ -1349,6 +1441,21 @@ void initapp()
 		{ "OnLogoClose",				appLogoClose,					METH_VARARGS },
 
 
+		{ "FlashApplication",	compat_app_FlashApplication,	METH_VARARGS },
+		{ "GetLoginType",	compat_app_GetLoginType,	METH_VARARGS },
+		{ "GetTextLength",	compat_app_GetTextLength,	METH_VARARGS },
+		{ "GetTextWidth",	compat_app_GetTextWidth,	METH_VARARGS },
+		{ "GetTimeString",	compat_app_GetTimeString,	METH_VARARGS },
+		{ "GuildWhiteDragonlairWindow",	compat_app_GuildWhiteDragonlairWindow,	METH_VARARGS },
+		{ "IllustratedCreate",	compat_app_IllustratedCreate,	METH_VARARGS },
+		{ "LoadSharedData",	compat_app_LoadSharedData,	METH_VARARGS },
+		{ "MyShopDecoBGCreate",	compat_app_MyShopDecoBGCreate,	METH_VARARGS },
+		{ "ReloadLocaConfig",	compat_app_ReloadLocaConfig,	METH_VARARGS },
+		{ "ServerName",	compat_app_ServerName,	METH_VARARGS },
+		{ "SetcmrZ",	compat_app_SetcmrZ,	METH_VARARGS },
+		{ "YutnoriCreate",	compat_app_YutnoriCreate,	METH_VARARGS },
+		{ "__COMMAND_LINE__",	compat_app___COMMAND_LINE__,	METH_VARARGS },
+		{ "loggined",	compat_app_loggined,	METH_VARARGS },
 		{ NULL, NULL },
 	};
 

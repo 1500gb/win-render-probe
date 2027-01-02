@@ -542,4 +542,21 @@ void initChat()
 
 	PyModule_AddIntConstant(poModule, "CHAT_SET_CHAT_WINDOW",	0);
 	PyModule_AddIntConstant(poModule, "CHAT_SET_LOG_WINDOW",	1);
+	// BUILD-COMPAT (mirror only): names the shipped python reads that this build did not add.
+	PyModule_AddIntConstant(poModule, "CHAT_TYPE_EXP_INFO", 0);
+	PyModule_AddIntConstant(poModule, "CHAT_TYPE_ITEM_INFO", 0);
+	PyModule_AddIntConstant(poModule, "CHAT_TYPE_MONEY_INFO", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_APPLY_RANDOM_TYPE0", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_APPLY_RANDOM_VALUE2", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_ATTRIBUTE_TYPE0", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_CHANGE_ITEM_VNUM", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_FLAGS", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_MAX", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_REFINE_ELEMENT_APPLY_TYPE", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_REFINE_ELEMENT_BONUS_VALUE0", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_REFINE_ELEMENT_GRADE", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_REFINE_ELEMENT_VALUE0", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_SOCKET0", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_SOCKET2", 0);
+	PyModule_AddIntConstant(poModule, "HYPER_LINK_ITEM_SOCKET5", 0);
 }

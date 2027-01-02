@@ -477,6 +477,146 @@ PyObject * shopGetItemTransmutation(PyObject * poSelf, PyObject * poArgs)
 }
 #endif
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_shop_GetItemApplyRandom(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetItemApplyRandom"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetItemChangeLookVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetItemChangeLookVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetItemPriceCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetItemPriceCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetItemRefineElement(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetItemRefineElement"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetItemSetValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetItemSetValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetLimitLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetLimitLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetLimitMaxPoint(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetLimitMaxPoint"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetNameDialogOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetNameDialogOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopItemApplyRandom(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopItemApplyRandom"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopItemChangeLookVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopItemChangeLookVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopItemRefineElement(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopItemRefineElement"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopItemSetValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopItemSetValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopSearchResult(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopSearchResult"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopSearchResultCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopSearchResultCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopSearchResultMaxCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopSearchResultMaxCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopSearchResultPage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopSearchResultPage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopSelectItemAttribute(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopSelectItemAttribute"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopSelectItemChrVID(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopSelectItemChrVID"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopSelectItemMetinSocket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopSelectItemMetinSocket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetPrivateShopSelectItemVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetPrivateShopSelectItemVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_GetUsablePoint(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.GetUsablePoint"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_SetItemData(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.SetItemData"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_shop_SetNameDialogOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing shop.SetNameDialogOpen"); }
+	Py_RETURN_NONE;
+}
+
 void initshop()
 {
 	static PyMethodDef s_methods[] =
@@ -511,6 +651,29 @@ void initshop()
 #ifdef ENABLE_CHANGELOOK_SYSTEM
 		{"GetItemTransmutation",        shopGetItemTransmutation,       METH_VARARGS },
 #endif
+		{ "GetItemApplyRandom",	compat_shop_GetItemApplyRandom,	METH_VARARGS },
+		{ "GetItemChangeLookVnum",	compat_shop_GetItemChangeLookVnum,	METH_VARARGS },
+		{ "GetItemPriceCount",	compat_shop_GetItemPriceCount,	METH_VARARGS },
+		{ "GetItemRefineElement",	compat_shop_GetItemRefineElement,	METH_VARARGS },
+		{ "GetItemSetValue",	compat_shop_GetItemSetValue,	METH_VARARGS },
+		{ "GetLimitLevel",	compat_shop_GetLimitLevel,	METH_VARARGS },
+		{ "GetLimitMaxPoint",	compat_shop_GetLimitMaxPoint,	METH_VARARGS },
+		{ "GetNameDialogOpen",	compat_shop_GetNameDialogOpen,	METH_VARARGS },
+		{ "GetPrivateShopItemApplyRandom",	compat_shop_GetPrivateShopItemApplyRandom,	METH_VARARGS },
+		{ "GetPrivateShopItemChangeLookVnum",	compat_shop_GetPrivateShopItemChangeLookVnum,	METH_VARARGS },
+		{ "GetPrivateShopItemRefineElement",	compat_shop_GetPrivateShopItemRefineElement,	METH_VARARGS },
+		{ "GetPrivateShopItemSetValue",	compat_shop_GetPrivateShopItemSetValue,	METH_VARARGS },
+		{ "GetPrivateShopSearchResult",	compat_shop_GetPrivateShopSearchResult,	METH_VARARGS },
+		{ "GetPrivateShopSearchResultCount",	compat_shop_GetPrivateShopSearchResultCount,	METH_VARARGS },
+		{ "GetPrivateShopSearchResultMaxCount",	compat_shop_GetPrivateShopSearchResultMaxCount,	METH_VARARGS },
+		{ "GetPrivateShopSearchResultPage",	compat_shop_GetPrivateShopSearchResultPage,	METH_VARARGS },
+		{ "GetPrivateShopSelectItemAttribute",	compat_shop_GetPrivateShopSelectItemAttribute,	METH_VARARGS },
+		{ "GetPrivateShopSelectItemChrVID",	compat_shop_GetPrivateShopSelectItemChrVID,	METH_VARARGS },
+		{ "GetPrivateShopSelectItemMetinSocket",	compat_shop_GetPrivateShopSelectItemMetinSocket,	METH_VARARGS },
+		{ "GetPrivateShopSelectItemVnum",	compat_shop_GetPrivateShopSelectItemVnum,	METH_VARARGS },
+		{ "GetUsablePoint",	compat_shop_GetUsablePoint,	METH_VARARGS },
+		{ "SetItemData",	compat_shop_SetItemData,	METH_VARARGS },
+		{ "SetNameDialogOpen",	compat_shop_SetNameDialogOpen,	METH_VARARGS },
 		{ NULL,							NULL,							NULL },
 	};
 	PyObject * poModule = Py_InitModule("shop", s_methods);
@@ -521,4 +684,7 @@ void initshop()
 #if defined(ENABLE_COMBAT_ZONE)
 	PyModule_AddIntConstant(poModule, "SHOP_COIN_TYPE_COMBAT_ZONE", SHOP_COIN_TYPE_COMBAT_ZONE);
 #endif	
+	// BUILD-COMPAT (mirror only): names the shipped python reads that this build did not add.
+	PyModule_AddIntConstant(poModule, "SHOP_COIN_TYPE_ITEM", 0);
+	PyModule_AddIntConstant(poModule, "SHOP_COIN_TYPE_MEDAL_OF_HONOR", 0);
 }

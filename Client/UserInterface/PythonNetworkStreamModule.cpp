@@ -1795,6 +1795,716 @@ PyObject* netSendFishShapeAdd(PyObject* poSelf, PyObject* poArgs)
 }
 #endif
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_net_ClearServerInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.ClearServerInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_ClosePrivateShopSearchWindow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.ClosePrivateShopSearchWindow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_DisableLeftSeatLogOutState(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.DisableLeftSeatLogOutState"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_ExitGameLanguageChange(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.ExitGameLanguageChange"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_GetChannelCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.GetChannelCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_GetChannelName(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.GetChannelName"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_GetChannelNumber(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.GetChannelNumber"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_GetLoginID(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.GetLoginID"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_GetMapIndex(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.GetMapIndex"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_IsLeftSeatLogOutState(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.IsLeftSeatLogOutState"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_MoveChannelGame(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.MoveChannelGame"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_RegisterEmoticonType(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.RegisterEmoticonType"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_RequestPostAddData(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.RequestPostAddData"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_RequestTargetInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.RequestTargetInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAcceRefineAccept(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAcceRefineAccept"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAcceRefineCancel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAcceRefineCancel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAcceRefineCheckIn(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAcceRefineCheckIn"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAcceRefineCheckOut(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAcceRefineCheckOut"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAttr67AddPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAttr67AddPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAttr67ClosePacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAttr67ClosePacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAuraRefineAccept(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAuraRefineAccept"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAuraRefineCancel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAuraRefineCancel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAuraRefineCheckIn(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAuraRefineCheckIn"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendAuraRefineCheckOut(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendAuraRefineCheckOut"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendChagedItemAttributePacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendChagedItemAttributePacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendChangeLookAccept(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendChangeLookAccept"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendChangeLookCancel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendChangeLookCancel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendChangeLookCheckIn(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendChangeLookCheckIn"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendChangeLookCheckInFreeYangItem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendChangeLookCheckInFreeYangItem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendChangeLookCheckOut(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendChangeLookCheckOut"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendChangeLookCheckOutFreeYangItem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendChangeLookCheckOutFreeYangItem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendCommandPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendCommandPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendCubeClose(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendCubeClose"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendCubeMake(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendCubeMake"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendExtendInvenButtonClick(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendExtendInvenButtonClick"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendExtendInvenUpgrade(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendExtendInvenUpgrade"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendFlowerEventExchange(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendFlowerEventExchange"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendFlowerEventRequestInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendFlowerEventRequestInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGemShopBuy(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGemShopBuy"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGemShopClose(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGemShopClose"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGemShopRefresh(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGemShopRefresh"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGemShopSlotAdd(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGemShopSlotAdd"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildAttendancePacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildAttendancePacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildBankCheckOut(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildBankCheckOut"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildBankCheckin(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildBankCheckin"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildBankClose(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildBankClose"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildBankInfoOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildBankInfoOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildBankMove(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildBankMove"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildBankOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildBankOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildChangeMaster(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildChangeMaster"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildDonateClosePacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildDonateClosePacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildDonateOpenPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildDonateOpenPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildDonatePacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildDonatePacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildGoldInOut(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildGoldInOut"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildGoldInOutWindowOpen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildGoldInOutWindowOpen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildLandAbandon(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildLandAbandon"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendGuildMemberOut(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendGuildMemberOut"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendItemCombinationPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendItemCombinationPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendItemCombinationPacketCancel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendItemCombinationPacketCancel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendItemDestroyPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendItemDestroyPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendLeftSeatOffPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendLeftSeatOffPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendLeftSeatWaitTimeIndexPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendLeftSeatWaitTimeIndexPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendLootingSettings(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendLootingSettings"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMailBoxClose(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMailBoxClose"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMessengerBlockAddByNamePacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMessengerBlockAddByNamePacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMessengerBlockAddByVIDPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMessengerBlockAddByVIDPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMessengerBlockRemoveByVIDPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMessengerBlockRemoveByVIDPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMessengerBlockRemovePacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMessengerBlockRemovePacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameCatchKing(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameCatchKing"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameCatchKingRequestQuestFlag(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameCatchKingRequestQuestFlag"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRouletteClose(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRouletteClose"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRouletteEnd(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRouletteEnd"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRouletteRequest(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRouletteRequest"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRouletteStart(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRouletteStart"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRumiDeckCardClick(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRumiDeckCardClick"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRumiExit(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRumiExit"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRumiFieldCardClick(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRumiFieldCardClick"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRumiHandCardClick(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRumiHandCardClick"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRumiRequestQuestFlag(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRumiRequestQuestFlag"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameRumiStart(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameRumiStart"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameYutnoriCharClick(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameYutnoriCharClick"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameYutnoriGiveup(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameYutnoriGiveup"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameYutnoriMove(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameYutnoriMove"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameYutnoriProb(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameYutnoriProb"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameYutnoriRequestComAction(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameYutnoriRequestComAction"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameYutnoriRequestQuestFlag(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameYutnoriRequestQuestFlag"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameYutnoriReward(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameYutnoriReward"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameYutnoriStart(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameYutnoriStart"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMiniGameYutnoriThrow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMiniGameYutnoriThrow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMyShopDecoSet(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMyShopDecoSet"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendMyShopDecoState(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendMyShopDecoState"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendPostAllDelete(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendPostAllDelete"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendPostAllGetItems(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendPostAllGetItems"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendPostDelete(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendPostDelete"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendPostGetItems(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendPostGetItems"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendPostWrite(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendPostWrite"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendPostWriteConfirm(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendPostWriteConfirm"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendPrivateShopSearchInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendPrivateShopSearchInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendPrivateShopSearchInfoSub(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendPrivateShopSearchInfoSub"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendPrivateShopSerchBuyItem(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendPrivateShopSerchBuyItem"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendQuestInputStringLongPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendQuestInputStringLongPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendRefineElementPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendRefineElementPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendRequestApplicant(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendRequestApplicant"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendRequestApplicantGuildList(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendRequestApplicantGuildList"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendRequestApplicantList(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendRequestApplicantList"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendRequestGuildInfos(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendRequestGuildInfos"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendRequestGuildList(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendRequestGuildList"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendRequestSearchGuild(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendRequestSearchGuild"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendSelectMetinStone(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendSelectMetinStone"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendSkillBookCombinationPacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendSkillBookCombinationPacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendSnowflakeStickEventRequestExchangeMount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendSnowflakeStickEventRequestExchangeMount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendSnowflakeStickEventRequestExchangePet(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendSnowflakeStickEventRequestExchangePet"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendSnowflakeStickEventRequestExchangeStick(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendSnowflakeStickEventRequestExchangeStick"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendSnowflakeStickEventRequestInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendSnowflakeStickEventRequestInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SendStrangePacket(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SendStrangePacket"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SetChannelName(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SetChannelName"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SetMapIndex(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SetMapIndex"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_net_SetServerName(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing net.SetServerName"); }
+	Py_RETURN_NONE;
+}
+
 void initnet()
 {
 	static PyMethodDef s_methods[] =
@@ -1975,6 +2685,124 @@ void initnet()
 		{ "SendAddFishBox",							netSendFishShapeAdd,						METH_VARARGS },
 #endif
 
+		{ "ClearServerInfo",	compat_net_ClearServerInfo,	METH_VARARGS },
+		{ "ClosePrivateShopSearchWindow",	compat_net_ClosePrivateShopSearchWindow,	METH_VARARGS },
+		{ "DisableLeftSeatLogOutState",	compat_net_DisableLeftSeatLogOutState,	METH_VARARGS },
+		{ "ExitGameLanguageChange",	compat_net_ExitGameLanguageChange,	METH_VARARGS },
+		{ "GetChannelCount",	compat_net_GetChannelCount,	METH_VARARGS },
+		{ "GetChannelName",	compat_net_GetChannelName,	METH_VARARGS },
+		{ "GetChannelNumber",	compat_net_GetChannelNumber,	METH_VARARGS },
+		{ "GetLoginID",	compat_net_GetLoginID,	METH_VARARGS },
+		{ "GetMapIndex",	compat_net_GetMapIndex,	METH_VARARGS },
+		{ "IsLeftSeatLogOutState",	compat_net_IsLeftSeatLogOutState,	METH_VARARGS },
+		{ "MoveChannelGame",	compat_net_MoveChannelGame,	METH_VARARGS },
+		{ "RegisterEmoticonType",	compat_net_RegisterEmoticonType,	METH_VARARGS },
+		{ "RequestPostAddData",	compat_net_RequestPostAddData,	METH_VARARGS },
+		{ "RequestTargetInfo",	compat_net_RequestTargetInfo,	METH_VARARGS },
+		{ "SendAcceRefineAccept",	compat_net_SendAcceRefineAccept,	METH_VARARGS },
+		{ "SendAcceRefineCancel",	compat_net_SendAcceRefineCancel,	METH_VARARGS },
+		{ "SendAcceRefineCheckIn",	compat_net_SendAcceRefineCheckIn,	METH_VARARGS },
+		{ "SendAcceRefineCheckOut",	compat_net_SendAcceRefineCheckOut,	METH_VARARGS },
+		{ "SendAttr67AddPacket",	compat_net_SendAttr67AddPacket,	METH_VARARGS },
+		{ "SendAttr67ClosePacket",	compat_net_SendAttr67ClosePacket,	METH_VARARGS },
+		{ "SendAuraRefineAccept",	compat_net_SendAuraRefineAccept,	METH_VARARGS },
+		{ "SendAuraRefineCancel",	compat_net_SendAuraRefineCancel,	METH_VARARGS },
+		{ "SendAuraRefineCheckIn",	compat_net_SendAuraRefineCheckIn,	METH_VARARGS },
+		{ "SendAuraRefineCheckOut",	compat_net_SendAuraRefineCheckOut,	METH_VARARGS },
+		{ "SendChagedItemAttributePacket",	compat_net_SendChagedItemAttributePacket,	METH_VARARGS },
+		{ "SendChangeLookAccept",	compat_net_SendChangeLookAccept,	METH_VARARGS },
+		{ "SendChangeLookCancel",	compat_net_SendChangeLookCancel,	METH_VARARGS },
+		{ "SendChangeLookCheckIn",	compat_net_SendChangeLookCheckIn,	METH_VARARGS },
+		{ "SendChangeLookCheckInFreeYangItem",	compat_net_SendChangeLookCheckInFreeYangItem,	METH_VARARGS },
+		{ "SendChangeLookCheckOut",	compat_net_SendChangeLookCheckOut,	METH_VARARGS },
+		{ "SendChangeLookCheckOutFreeYangItem",	compat_net_SendChangeLookCheckOutFreeYangItem,	METH_VARARGS },
+		{ "SendCommandPacket",	compat_net_SendCommandPacket,	METH_VARARGS },
+		{ "SendCubeClose",	compat_net_SendCubeClose,	METH_VARARGS },
+		{ "SendCubeMake",	compat_net_SendCubeMake,	METH_VARARGS },
+		{ "SendExtendInvenButtonClick",	compat_net_SendExtendInvenButtonClick,	METH_VARARGS },
+		{ "SendExtendInvenUpgrade",	compat_net_SendExtendInvenUpgrade,	METH_VARARGS },
+		{ "SendFlowerEventExchange",	compat_net_SendFlowerEventExchange,	METH_VARARGS },
+		{ "SendFlowerEventRequestInfo",	compat_net_SendFlowerEventRequestInfo,	METH_VARARGS },
+		{ "SendGemShopBuy",	compat_net_SendGemShopBuy,	METH_VARARGS },
+		{ "SendGemShopClose",	compat_net_SendGemShopClose,	METH_VARARGS },
+		{ "SendGemShopRefresh",	compat_net_SendGemShopRefresh,	METH_VARARGS },
+		{ "SendGemShopSlotAdd",	compat_net_SendGemShopSlotAdd,	METH_VARARGS },
+		{ "SendGuildAttendancePacket",	compat_net_SendGuildAttendancePacket,	METH_VARARGS },
+		{ "SendGuildBankCheckOut",	compat_net_SendGuildBankCheckOut,	METH_VARARGS },
+		{ "SendGuildBankCheckin",	compat_net_SendGuildBankCheckin,	METH_VARARGS },
+		{ "SendGuildBankClose",	compat_net_SendGuildBankClose,	METH_VARARGS },
+		{ "SendGuildBankInfoOpen",	compat_net_SendGuildBankInfoOpen,	METH_VARARGS },
+		{ "SendGuildBankMove",	compat_net_SendGuildBankMove,	METH_VARARGS },
+		{ "SendGuildBankOpen",	compat_net_SendGuildBankOpen,	METH_VARARGS },
+		{ "SendGuildChangeMaster",	compat_net_SendGuildChangeMaster,	METH_VARARGS },
+		{ "SendGuildDonateClosePacket",	compat_net_SendGuildDonateClosePacket,	METH_VARARGS },
+		{ "SendGuildDonateOpenPacket",	compat_net_SendGuildDonateOpenPacket,	METH_VARARGS },
+		{ "SendGuildDonatePacket",	compat_net_SendGuildDonatePacket,	METH_VARARGS },
+		{ "SendGuildGoldInOut",	compat_net_SendGuildGoldInOut,	METH_VARARGS },
+		{ "SendGuildGoldInOutWindowOpen",	compat_net_SendGuildGoldInOutWindowOpen,	METH_VARARGS },
+		{ "SendGuildLandAbandon",	compat_net_SendGuildLandAbandon,	METH_VARARGS },
+		{ "SendGuildMemberOut",	compat_net_SendGuildMemberOut,	METH_VARARGS },
+		{ "SendItemCombinationPacket",	compat_net_SendItemCombinationPacket,	METH_VARARGS },
+		{ "SendItemCombinationPacketCancel",	compat_net_SendItemCombinationPacketCancel,	METH_VARARGS },
+		{ "SendItemDestroyPacket",	compat_net_SendItemDestroyPacket,	METH_VARARGS },
+		{ "SendLeftSeatOffPacket",	compat_net_SendLeftSeatOffPacket,	METH_VARARGS },
+		{ "SendLeftSeatWaitTimeIndexPacket",	compat_net_SendLeftSeatWaitTimeIndexPacket,	METH_VARARGS },
+		{ "SendLootingSettings",	compat_net_SendLootingSettings,	METH_VARARGS },
+		{ "SendMailBoxClose",	compat_net_SendMailBoxClose,	METH_VARARGS },
+		{ "SendMessengerBlockAddByNamePacket",	compat_net_SendMessengerBlockAddByNamePacket,	METH_VARARGS },
+		{ "SendMessengerBlockAddByVIDPacket",	compat_net_SendMessengerBlockAddByVIDPacket,	METH_VARARGS },
+		{ "SendMessengerBlockRemoveByVIDPacket",	compat_net_SendMessengerBlockRemoveByVIDPacket,	METH_VARARGS },
+		{ "SendMessengerBlockRemovePacket",	compat_net_SendMessengerBlockRemovePacket,	METH_VARARGS },
+		{ "SendMiniGameCatchKing",	compat_net_SendMiniGameCatchKing,	METH_VARARGS },
+		{ "SendMiniGameCatchKingRequestQuestFlag",	compat_net_SendMiniGameCatchKingRequestQuestFlag,	METH_VARARGS },
+		{ "SendMiniGameRouletteClose",	compat_net_SendMiniGameRouletteClose,	METH_VARARGS },
+		{ "SendMiniGameRouletteEnd",	compat_net_SendMiniGameRouletteEnd,	METH_VARARGS },
+		{ "SendMiniGameRouletteRequest",	compat_net_SendMiniGameRouletteRequest,	METH_VARARGS },
+		{ "SendMiniGameRouletteStart",	compat_net_SendMiniGameRouletteStart,	METH_VARARGS },
+		{ "SendMiniGameRumiDeckCardClick",	compat_net_SendMiniGameRumiDeckCardClick,	METH_VARARGS },
+		{ "SendMiniGameRumiExit",	compat_net_SendMiniGameRumiExit,	METH_VARARGS },
+		{ "SendMiniGameRumiFieldCardClick",	compat_net_SendMiniGameRumiFieldCardClick,	METH_VARARGS },
+		{ "SendMiniGameRumiHandCardClick",	compat_net_SendMiniGameRumiHandCardClick,	METH_VARARGS },
+		{ "SendMiniGameRumiRequestQuestFlag",	compat_net_SendMiniGameRumiRequestQuestFlag,	METH_VARARGS },
+		{ "SendMiniGameRumiStart",	compat_net_SendMiniGameRumiStart,	METH_VARARGS },
+		{ "SendMiniGameYutnoriCharClick",	compat_net_SendMiniGameYutnoriCharClick,	METH_VARARGS },
+		{ "SendMiniGameYutnoriGiveup",	compat_net_SendMiniGameYutnoriGiveup,	METH_VARARGS },
+		{ "SendMiniGameYutnoriMove",	compat_net_SendMiniGameYutnoriMove,	METH_VARARGS },
+		{ "SendMiniGameYutnoriProb",	compat_net_SendMiniGameYutnoriProb,	METH_VARARGS },
+		{ "SendMiniGameYutnoriRequestComAction",	compat_net_SendMiniGameYutnoriRequestComAction,	METH_VARARGS },
+		{ "SendMiniGameYutnoriRequestQuestFlag",	compat_net_SendMiniGameYutnoriRequestQuestFlag,	METH_VARARGS },
+		{ "SendMiniGameYutnoriReward",	compat_net_SendMiniGameYutnoriReward,	METH_VARARGS },
+		{ "SendMiniGameYutnoriStart",	compat_net_SendMiniGameYutnoriStart,	METH_VARARGS },
+		{ "SendMiniGameYutnoriThrow",	compat_net_SendMiniGameYutnoriThrow,	METH_VARARGS },
+		{ "SendMyShopDecoSet",	compat_net_SendMyShopDecoSet,	METH_VARARGS },
+		{ "SendMyShopDecoState",	compat_net_SendMyShopDecoState,	METH_VARARGS },
+		{ "SendPostAllDelete",	compat_net_SendPostAllDelete,	METH_VARARGS },
+		{ "SendPostAllGetItems",	compat_net_SendPostAllGetItems,	METH_VARARGS },
+		{ "SendPostDelete",	compat_net_SendPostDelete,	METH_VARARGS },
+		{ "SendPostGetItems",	compat_net_SendPostGetItems,	METH_VARARGS },
+		{ "SendPostWrite",	compat_net_SendPostWrite,	METH_VARARGS },
+		{ "SendPostWriteConfirm",	compat_net_SendPostWriteConfirm,	METH_VARARGS },
+		{ "SendPrivateShopSearchInfo",	compat_net_SendPrivateShopSearchInfo,	METH_VARARGS },
+		{ "SendPrivateShopSearchInfoSub",	compat_net_SendPrivateShopSearchInfoSub,	METH_VARARGS },
+		{ "SendPrivateShopSerchBuyItem",	compat_net_SendPrivateShopSerchBuyItem,	METH_VARARGS },
+		{ "SendQuestInputStringLongPacket",	compat_net_SendQuestInputStringLongPacket,	METH_VARARGS },
+		{ "SendRefineElementPacket",	compat_net_SendRefineElementPacket,	METH_VARARGS },
+		{ "SendRequestApplicant",	compat_net_SendRequestApplicant,	METH_VARARGS },
+		{ "SendRequestApplicantGuildList",	compat_net_SendRequestApplicantGuildList,	METH_VARARGS },
+		{ "SendRequestApplicantList",	compat_net_SendRequestApplicantList,	METH_VARARGS },
+		{ "SendRequestGuildInfos",	compat_net_SendRequestGuildInfos,	METH_VARARGS },
+		{ "SendRequestGuildList",	compat_net_SendRequestGuildList,	METH_VARARGS },
+		{ "SendRequestSearchGuild",	compat_net_SendRequestSearchGuild,	METH_VARARGS },
+		{ "SendSelectMetinStone",	compat_net_SendSelectMetinStone,	METH_VARARGS },
+		{ "SendSkillBookCombinationPacket",	compat_net_SendSkillBookCombinationPacket,	METH_VARARGS },
+		{ "SendSnowflakeStickEventRequestExchangeMount",	compat_net_SendSnowflakeStickEventRequestExchangeMount,	METH_VARARGS },
+		{ "SendSnowflakeStickEventRequestExchangePet",	compat_net_SendSnowflakeStickEventRequestExchangePet,	METH_VARARGS },
+		{ "SendSnowflakeStickEventRequestExchangeStick",	compat_net_SendSnowflakeStickEventRequestExchangeStick,	METH_VARARGS },
+		{ "SendSnowflakeStickEventRequestInfo",	compat_net_SendSnowflakeStickEventRequestInfo,	METH_VARARGS },
+		{ "SendStrangePacket",	compat_net_SendStrangePacket,	METH_VARARGS },
+		{ "SetChannelName",	compat_net_SetChannelName,	METH_VARARGS },
+		{ "SetMapIndex",	compat_net_SetMapIndex,	METH_VARARGS },
+		{ "SetServerName",	compat_net_SetServerName,	METH_VARARGS },
 		{ NULL,										NULL,										NULL },
 	};
 

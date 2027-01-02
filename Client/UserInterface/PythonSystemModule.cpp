@@ -509,6 +509,194 @@ PyObject * systemSetCameraMode(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_systemSetting_GetFOV(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.GetFOV"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_GetFogOnOff(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.GetFogOnOff"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_GetShadowQualityLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.GetShadowQualityLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_GetShadowTargetLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.GetShadowTargetLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_GetSlotCharEnlargeMode(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.GetSlotCharEnlargeMode"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_GetStructureViewMode(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.GetStructureViewMode"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_GetViewDistanceSet(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.GetViewDistanceSet"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_IsAlwaysShowCountry(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.IsAlwaysShowCountry"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_IsShowEmpireNameColor(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.IsShowEmpireNameColor"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_IsShowHpBar(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.IsShowHpBar"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_IsShowOtherCharAttacked(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.IsShowOtherCharAttacked"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_IsShowTargetBoard(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.IsShowTargetBoard"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_NeedEnlargeSlotChar(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.NeedEnlargeSlotChar"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SaveCharConfig(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SaveCharConfig"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetAlwaysShowCountryFlag(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetAlwaysShowCountryFlag"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetDefaultCharConfig(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetDefaultCharConfig"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetDefaultConfig(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetDefaultConfig"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetEmpireNameColor(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetEmpireNameColor"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetFOV(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetFOV"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetFogOnOff(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetFogOnOff"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetGameHandler(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetGameHandler"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetGameOptionHandler(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetGameOptionHandler"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetShadowQualityLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetShadowQualityLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetShadowTargetLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetShadowTargetLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetShowHpBar(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetShowHpBar"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetShowOtherCharAttacked(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetShowOtherCharAttacked"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetShowTargetBoard(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetShowTargetBoard"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetSlotCharEnlargeMode(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetSlotCharEnlargeMode"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetSoundVolume(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetSoundVolume"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetStructureViewMode(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetStructureViewMode"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_systemSetting_SetViewDistanceSet(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing systemSetting.SetViewDistanceSet"); }
+	Py_RETURN_NONE;
+}
+
 void initsystemSetting()
 {
 	static PyMethodDef s_methods[] =
@@ -587,6 +775,37 @@ void initsystemSetting()
 		{ "IsFogMode",					systemIsFogMode,				METH_VARARGS },
 #endif
 
+		{ "GetFOV",	compat_systemSetting_GetFOV,	METH_VARARGS },
+		{ "GetFogOnOff",	compat_systemSetting_GetFogOnOff,	METH_VARARGS },
+		{ "GetShadowQualityLevel",	compat_systemSetting_GetShadowQualityLevel,	METH_VARARGS },
+		{ "GetShadowTargetLevel",	compat_systemSetting_GetShadowTargetLevel,	METH_VARARGS },
+		{ "GetSlotCharEnlargeMode",	compat_systemSetting_GetSlotCharEnlargeMode,	METH_VARARGS },
+		{ "GetStructureViewMode",	compat_systemSetting_GetStructureViewMode,	METH_VARARGS },
+		{ "GetViewDistanceSet",	compat_systemSetting_GetViewDistanceSet,	METH_VARARGS },
+		{ "IsAlwaysShowCountry",	compat_systemSetting_IsAlwaysShowCountry,	METH_VARARGS },
+		{ "IsShowEmpireNameColor",	compat_systemSetting_IsShowEmpireNameColor,	METH_VARARGS },
+		{ "IsShowHpBar",	compat_systemSetting_IsShowHpBar,	METH_VARARGS },
+		{ "IsShowOtherCharAttacked",	compat_systemSetting_IsShowOtherCharAttacked,	METH_VARARGS },
+		{ "IsShowTargetBoard",	compat_systemSetting_IsShowTargetBoard,	METH_VARARGS },
+		{ "NeedEnlargeSlotChar",	compat_systemSetting_NeedEnlargeSlotChar,	METH_VARARGS },
+		{ "SaveCharConfig",	compat_systemSetting_SaveCharConfig,	METH_VARARGS },
+		{ "SetAlwaysShowCountryFlag",	compat_systemSetting_SetAlwaysShowCountryFlag,	METH_VARARGS },
+		{ "SetDefaultCharConfig",	compat_systemSetting_SetDefaultCharConfig,	METH_VARARGS },
+		{ "SetDefaultConfig",	compat_systemSetting_SetDefaultConfig,	METH_VARARGS },
+		{ "SetEmpireNameColor",	compat_systemSetting_SetEmpireNameColor,	METH_VARARGS },
+		{ "SetFOV",	compat_systemSetting_SetFOV,	METH_VARARGS },
+		{ "SetFogOnOff",	compat_systemSetting_SetFogOnOff,	METH_VARARGS },
+		{ "SetGameHandler",	compat_systemSetting_SetGameHandler,	METH_VARARGS },
+		{ "SetGameOptionHandler",	compat_systemSetting_SetGameOptionHandler,	METH_VARARGS },
+		{ "SetShadowQualityLevel",	compat_systemSetting_SetShadowQualityLevel,	METH_VARARGS },
+		{ "SetShadowTargetLevel",	compat_systemSetting_SetShadowTargetLevel,	METH_VARARGS },
+		{ "SetShowHpBar",	compat_systemSetting_SetShowHpBar,	METH_VARARGS },
+		{ "SetShowOtherCharAttacked",	compat_systemSetting_SetShowOtherCharAttacked,	METH_VARARGS },
+		{ "SetShowTargetBoard",	compat_systemSetting_SetShowTargetBoard,	METH_VARARGS },
+		{ "SetSlotCharEnlargeMode",	compat_systemSetting_SetSlotCharEnlargeMode,	METH_VARARGS },
+		{ "SetSoundVolume",	compat_systemSetting_SetSoundVolume,	METH_VARARGS },
+		{ "SetStructureViewMode",	compat_systemSetting_SetStructureViewMode,	METH_VARARGS },
+		{ "SetViewDistanceSet",	compat_systemSetting_SetViewDistanceSet,	METH_VARARGS },
 		{ NULL,							NULL,							NULL }
 	};
 

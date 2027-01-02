@@ -352,6 +352,62 @@ PyObject * safeboxGetMallItemTransmutation(PyObject * poSelf, PyObject * poArgs)
 }
 #endif
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_safebox_GetItemApplyRandom(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing safebox.GetItemApplyRandom"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_safebox_GetItemChangeLookVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing safebox.GetItemChangeLookVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_safebox_GetItemRefineElement(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing safebox.GetItemRefineElement"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_safebox_GetItemSetValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing safebox.GetItemSetValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_safebox_GetMallItemApplyRandom(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing safebox.GetMallItemApplyRandom"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_safebox_GetMallItemChangeLookVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing safebox.GetMallItemChangeLookVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_safebox_GetMallItemRefineElement(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing safebox.GetMallItemRefineElement"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_safebox_GetMallItemSetValue(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing safebox.GetMallItemSetValue"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_safebox_sub(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing safebox.sub"); }
+	Py_RETURN_NONE;
+}
+
 void initsafebox()
 {
 	static PyMethodDef s_methods[] =
@@ -380,6 +436,15 @@ void initsafebox()
 		{"GetMallItemTransmutation",   safeboxGetMallItemTransmutation,         METH_VARARGS },
 #endif
 	
+		{ "GetItemApplyRandom",	compat_safebox_GetItemApplyRandom,	METH_VARARGS },
+		{ "GetItemChangeLookVnum",	compat_safebox_GetItemChangeLookVnum,	METH_VARARGS },
+		{ "GetItemRefineElement",	compat_safebox_GetItemRefineElement,	METH_VARARGS },
+		{ "GetItemSetValue",	compat_safebox_GetItemSetValue,	METH_VARARGS },
+		{ "GetMallItemApplyRandom",	compat_safebox_GetMallItemApplyRandom,	METH_VARARGS },
+		{ "GetMallItemChangeLookVnum",	compat_safebox_GetMallItemChangeLookVnum,	METH_VARARGS },
+		{ "GetMallItemRefineElement",	compat_safebox_GetMallItemRefineElement,	METH_VARARGS },
+		{ "GetMallItemSetValue",	compat_safebox_GetMallItemSetValue,	METH_VARARGS },
+		{ "sub",	compat_safebox_sub,	METH_VARARGS },
 		{ NULL,							NULL,									NULL },
 	};
 

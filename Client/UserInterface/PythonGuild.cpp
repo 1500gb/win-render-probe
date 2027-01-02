@@ -732,6 +732,158 @@ PyObject * guildGetMarkIndexByMarkID(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildValue("i", markID % CGuildMarkImage::MARK_TOTAL_COUNT);
 }
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_guild_CheckDragonLairRanking(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.CheckDragonLairRanking"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_ClearApplicant(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.ClearApplicant"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_ClearApplicantGuild(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.ClearApplicantGuild"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_ClearDragonLairRanking(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.ClearDragonLairRanking"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_ClearGuildObjectList(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.ClearGuildObjectList"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_ClearGuildRanking(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.ClearGuildRanking"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetApplicantInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetApplicantInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetBaseInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetBaseInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetBaseInfoBankGold(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetBaseInfoBankGold"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetBuildingInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetBuildingInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetBuildingSize(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetBuildingSize"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetDonateCountByName(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetDonateCountByName"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetDragonLairRanking(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetDragonLairRanking"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetDragonLairRankingShowCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetDragonLairRankingShowCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetGuildLadderRanking(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetGuildLadderRanking"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetMyDragonLairRanking(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetMyDragonLairRanking"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetObjectVID(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetObjectVID"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetObjectXY(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetObjectXY"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetObjectZRot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetObjectZRot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetRankingInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetRankingInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetRankingPageInfo(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetRankingPageInfo"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_GetWarRecord(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.GetWarRecord"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_IsDragonLairClearGuild(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.IsDragonLairClearGuild"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_PushBackGuildObjectVnum(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.PushBackGuildObjectVnum"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_guild_SetWarType(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing guild.SetWarType"); }
+	Py_RETURN_NONE;
+}
+
 void initguild()
 {
 	static PyMethodDef s_methods[] =
@@ -787,6 +939,31 @@ void initguild()
 		// Guild
 		{ "Destroy",						guildDestroy,						METH_VARARGS },
 
+		{ "CheckDragonLairRanking",	compat_guild_CheckDragonLairRanking,	METH_VARARGS },
+		{ "ClearApplicant",	compat_guild_ClearApplicant,	METH_VARARGS },
+		{ "ClearApplicantGuild",	compat_guild_ClearApplicantGuild,	METH_VARARGS },
+		{ "ClearDragonLairRanking",	compat_guild_ClearDragonLairRanking,	METH_VARARGS },
+		{ "ClearGuildObjectList",	compat_guild_ClearGuildObjectList,	METH_VARARGS },
+		{ "ClearGuildRanking",	compat_guild_ClearGuildRanking,	METH_VARARGS },
+		{ "GetApplicantInfo",	compat_guild_GetApplicantInfo,	METH_VARARGS },
+		{ "GetBaseInfo",	compat_guild_GetBaseInfo,	METH_VARARGS },
+		{ "GetBaseInfoBankGold",	compat_guild_GetBaseInfoBankGold,	METH_VARARGS },
+		{ "GetBuildingInfo",	compat_guild_GetBuildingInfo,	METH_VARARGS },
+		{ "GetBuildingSize",	compat_guild_GetBuildingSize,	METH_VARARGS },
+		{ "GetDonateCountByName",	compat_guild_GetDonateCountByName,	METH_VARARGS },
+		{ "GetDragonLairRanking",	compat_guild_GetDragonLairRanking,	METH_VARARGS },
+		{ "GetDragonLairRankingShowCount",	compat_guild_GetDragonLairRankingShowCount,	METH_VARARGS },
+		{ "GetGuildLadderRanking",	compat_guild_GetGuildLadderRanking,	METH_VARARGS },
+		{ "GetMyDragonLairRanking",	compat_guild_GetMyDragonLairRanking,	METH_VARARGS },
+		{ "GetObjectVID",	compat_guild_GetObjectVID,	METH_VARARGS },
+		{ "GetObjectXY",	compat_guild_GetObjectXY,	METH_VARARGS },
+		{ "GetObjectZRot",	compat_guild_GetObjectZRot,	METH_VARARGS },
+		{ "GetRankingInfo",	compat_guild_GetRankingInfo,	METH_VARARGS },
+		{ "GetRankingPageInfo",	compat_guild_GetRankingPageInfo,	METH_VARARGS },
+		{ "GetWarRecord",	compat_guild_GetWarRecord,	METH_VARARGS },
+		{ "IsDragonLairClearGuild",	compat_guild_IsDragonLairClearGuild,	METH_VARARGS },
+		{ "PushBackGuildObjectVnum",	compat_guild_PushBackGuildObjectVnum,	METH_VARARGS },
+		{ "SetWarType",	compat_guild_SetWarType,	METH_VARARGS },
 		{ NULL,								NULL,								NULL },
 	};
 
@@ -796,4 +973,34 @@ void initguild()
 	PyModule_AddIntConstant(poModule, "AUTH_NOTICE", GUILD_AUTH_NOTICE);
 	PyModule_AddIntConstant(poModule, "AUTH_SKILL", GUILD_AUTH_SKILL);
 	PyModule_AddIntConstant(poModule, "ENEMY_GUILD_SLOT_MAX_COUNT", CPythonGuild::ENEMY_GUILD_SLOT_MAX_COUNT);
+	// BUILD-COMPAT (mirror only): names the shipped python reads that this build did not add.
+	PyModule_AddIntConstant(poModule, "AUTH_BANK", 0);
+	PyModule_AddIntConstant(poModule, "AUTH_WAR", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_DRAGONLAIR_TYPE_BLUE", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_DRAGONLAIR_TYPE_GREEN", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_DRAGONLAIR_TYPE_RED", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_CHANGE_BLACKSMITH", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_CHANGE_SMELTER", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_DRAGON_SP_RECOVER", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_IN", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_LAND_TAX", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_OBJECT_CHANGE", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_OBJECT_CREATE", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_OUT", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_PROMOTE", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_PROMOTE_UPDATE", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_UPGRADE_ALTEROFPOWER", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_GOLD_TYPE_UPGRADE_GUILDBANK", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_SUBHEADER_GC_ATTENDANCE_RESULT", 0);
+	PyModule_AddIntConstant(poModule, "GUILD_SUBHEADER_GC_DONATE_RESULT", 0);
+	PyModule_AddIntConstant(poModule, "RANKING_INFO_ALL", 0);
+	PyModule_AddIntConstant(poModule, "RANKING_INFO_APPLICANT", 0);
+	PyModule_AddIntConstant(poModule, "RANKING_INFO_APPLICANT_GUILD", 0);
+	PyModule_AddIntConstant(poModule, "RANKING_INFO_EMPIRE", 0);
+	PyModule_AddIntConstant(poModule, "RANKING_INFO_PROMOTE_ALL", 0);
+	PyModule_AddIntConstant(poModule, "RANKING_INFO_PROMOTE_EMPIRE", 0);
+	PyModule_AddIntConstant(poModule, "RANKING_INFO_SEARCH", 0);
+	PyModule_AddIntConstant(poModule, "REQUEST_TYPE_BUILDING_PAGE", 0);
+	PyModule_AddIntConstant(poModule, "REQUEST_TYPE_OPEN", 0);
+	PyModule_AddIntConstant(poModule, "REQUEST_TYPE_SKILL", 0);
 }

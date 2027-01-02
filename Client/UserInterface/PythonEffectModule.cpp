@@ -153,4 +153,10 @@ void initeffect()
 #ifdef ENABLE_QUIVER_SYSTEM
 	PyModule_AddIntConstant(poModule, "FLY_QUIVER_ATTACK_NORMAL",	FLY_QUIVER_ATTACK_NORMAL);
 #endif
+	// BUILD-COMPAT (mirror only): names the shipped python reads that this build did not add.
+	PyModule_AddIntConstant(poModule, "FLY_CONQUEROR_EXP", 0);
+	PyModule_AddIntConstant(poModule, "FLY_ILGWANGPYO_GRAND_MASTER", 0);
+	PyModule_AddIntConstant(poModule, "FLY_ILGWANGPYO_MASTER", 0);
+	PyModule_AddIntConstant(poModule, "FLY_ILGWANGPYO_NORMAL", 0);
+	PyModule_AddIntConstant(poModule, "FLY_ILGWANGPYO_PERFECT_MASTER", 0);
 }

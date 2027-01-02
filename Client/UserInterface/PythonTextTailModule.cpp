@@ -197,6 +197,14 @@ PyObject * textTailEnablePKTitle(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildNone();
 }
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_textTail_Initialize(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing textTail.Initialize"); }
+	Py_RETURN_NONE;
+}
+
 void initTextTail()
 {
 	static PyMethodDef s_methods[] =
@@ -228,6 +236,7 @@ void initTextTail()
 		{ "RegisterInfoTail",			textTailRegisterInfoTail,			METH_VARARGS },
 		{ "AttachTitle",				textTailAttachTitle,				METH_VARARGS },
 
+		{ "Initialize",	compat_textTail_Initialize,	METH_VARARGS },
 		{ NULL, NULL, NULL },
 	};
 

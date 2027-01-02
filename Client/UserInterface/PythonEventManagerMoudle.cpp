@@ -324,6 +324,32 @@ PyObject * eventSetFontColor(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_event_GetLineHeight(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing event.GetLineHeight"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_event_GetProcessedLineCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing event.GetProcessedLineCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_event_GetTotalLineCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing event.GetTotalLineCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_event_GetVisibleLineCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing event.GetVisibleLineCount"); }
+	Py_RETURN_NONE;
+}
+
 void initEvent()
 {
 	static PyMethodDef s_methods[] =
@@ -360,6 +386,10 @@ void initEvent()
 		{ "Destroy",					eventDestroy,						METH_VARARGS },
 		{ "SetVisibleLineCount",		eventSetVisibleLineCount,			METH_VARARGS },
 		{ "SetFontColor",				eventSetFontColor,					METH_VARARGS },
+		{ "GetLineHeight",	compat_event_GetLineHeight,	METH_VARARGS },
+		{ "GetProcessedLineCount",	compat_event_GetProcessedLineCount,	METH_VARARGS },
+		{ "GetTotalLineCount",	compat_event_GetTotalLineCount,	METH_VARARGS },
+		{ "GetVisibleLineCount",	compat_event_GetVisibleLineCount,	METH_VARARGS },
 		{ NULL,							NULL,								NULL         },
 	};
 

@@ -938,6 +938,80 @@ PyObject * grpGetTargetPosition(PyObject * poSelf, PyObject * poArgs)
 	return Py_BuildValue("fff", v3Target.x, v3Target.y, v3Target.z);
 }
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_grp_GetDropItemOnOffLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.GetDropItemOnOffLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_GetEffectOnOffLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.GetEffectOnOffLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_GetNPCNameOnOffStatus(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.GetNPCNameOnOffStatus"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_GetPetOnOffStatus(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.GetPetOnOffStatus"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_GetPrivateShopOnOffLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.GetPrivateShopOnOffLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_IsMonsterNameShow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.IsMonsterNameShow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_SetDropItemOnOffLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.SetDropItemOnOffLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_SetEffectOnOffLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.SetEffectOnOffLevel"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_SetMonsterNameShow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.SetMonsterNameShow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_SetNPCNameOnOffStatus(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.SetNPCNameOnOffStatus"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_SetPetOnOffStatus(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.SetPetOnOffStatus"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_grp_SetPrivateShopOnOffLevel(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing grp.SetPrivateShopOnOffLevel"); }
+	Py_RETURN_NONE;
+}
+
 void initgrp()
 {
 	static PyMethodDef s_methods[] =
@@ -998,6 +1072,18 @@ void initgrp()
 		{ "ClearTextBar",				grpClearTextBar,				METH_VARARGS },
 		{ "SetTextBarClipRect",			grpSetTextBarClipRect,			METH_VARARGS },
 
+		{ "GetDropItemOnOffLevel",	compat_grp_GetDropItemOnOffLevel,	METH_VARARGS },
+		{ "GetEffectOnOffLevel",	compat_grp_GetEffectOnOffLevel,	METH_VARARGS },
+		{ "GetNPCNameOnOffStatus",	compat_grp_GetNPCNameOnOffStatus,	METH_VARARGS },
+		{ "GetPetOnOffStatus",	compat_grp_GetPetOnOffStatus,	METH_VARARGS },
+		{ "GetPrivateShopOnOffLevel",	compat_grp_GetPrivateShopOnOffLevel,	METH_VARARGS },
+		{ "IsMonsterNameShow",	compat_grp_IsMonsterNameShow,	METH_VARARGS },
+		{ "SetDropItemOnOffLevel",	compat_grp_SetDropItemOnOffLevel,	METH_VARARGS },
+		{ "SetEffectOnOffLevel",	compat_grp_SetEffectOnOffLevel,	METH_VARARGS },
+		{ "SetMonsterNameShow",	compat_grp_SetMonsterNameShow,	METH_VARARGS },
+		{ "SetNPCNameOnOffStatus",	compat_grp_SetNPCNameOnOffStatus,	METH_VARARGS },
+		{ "SetPetOnOffStatus",	compat_grp_SetPetOnOffStatus,	METH_VARARGS },
+		{ "SetPrivateShopOnOffLevel",	compat_grp_SetPrivateShopOnOffLevel,	METH_VARARGS },
 		{ NULL,							NULL,							NULL		},
 	};
 

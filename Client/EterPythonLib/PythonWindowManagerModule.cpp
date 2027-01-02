@@ -2792,6 +2792,392 @@ PyObject * wndMgrSetStartCoolTimeImageBox(PyObject * poSelf, PyObject * poArgs)
 }
 #endif
 
+// BUILD-COMPAT (mirror only): the shipped python calls these; log once and return None.
+static PyObject* compat_wndMgr_AppendHighLightImage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.AppendHighLightImage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_ClearAniImages(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.ClearAniImages"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_ClearWheelTopWindow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.ClearWheelTopWindow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_DisableEnterToken(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.DisableEnterToken"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_DisableFlash(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.DisableFlash"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_DisableHighLightImage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.DisableHighLightImage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_DisableSlotHighlightedGreen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.DisableSlotHighlightedGreen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_EnableFlash(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.EnableFlash"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_EnableHighLightImage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.EnableHighLightImage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_EnableSecondSlotCoverImage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.EnableSecondSlotCoverImage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_EnableSlotCoverImage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.EnableSlotCoverImage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_GetButtonImageHeight(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.GetButtonImageHeight"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_GetButtonImageWidth(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.GetButtonImageWidth"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_GetImageName(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.GetImageName"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_GetLineHeight(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.GetLineHeight"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_GetMove(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.GetMove"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_GetSlotGlobalPosition(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.GetSlotGlobalPosition"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_GetSlotLocalPosition(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.GetSlotLocalPosition"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_GetTextLineCount(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.GetTextLineCount"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_HideSlotButton(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.HideSlotButton"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_IsActiveSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.IsActiveSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_IsDisable(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.IsDisable"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_IsLockSlot(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.IsLockSlot"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_IsRendering(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.IsRendering"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_LeftRightReverse(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.LeftRightReverse"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_LeftRightReverseImageBox(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.LeftRightReverseImageBox"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_MoveStart(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.MoveStart"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_MoveStop(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.MoveStop"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_Over(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.Over"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_RefreshSlotCharState(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RefreshSlotCharState"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_RegisterCircle(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterCircle"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_RegisterEditLine(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterEditLine"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_RegisterMoveImageBox(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterMoveImageBox"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_RegisterMoveScaleImageBox(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterMoveScaleImageBox"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_RegisterMoveTextLine(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterMoveTextLine"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_RegisterRenderTarget(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterRenderTarget"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetAlwaysToolTip(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetAlwaysToolTip"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetAniImgScale(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetAniImgScale"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetBaseImageScale(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetBaseImageScale"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetButtonDiffuseColor(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetButtonDiffuseColor"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetButtonScale(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetButtonScale"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetCanEnlarge(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetCanEnlarge"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetClippingMaskRect(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetClippingMaskRect"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetClippingMaskWindow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetClippingMaskWindow"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetCorverButtonScale(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetCorverButtonScale"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetFocusable(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetFocusable"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetHyperLinkImpossible(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetHyperLinkImpossible"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetLineHeight(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetLineHeight"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetMaxScale(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetMaxScale"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetMaxScaleRate(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetMaxScaleRate"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetMovePosition(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetMovePosition"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetMoveSpeed(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetMoveSpeed"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetRenderTarget(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetRenderTarget"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetRenderingRectWithScale(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetRenderingRectWithScale"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetScalePivotCenter(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetScalePivotCenter"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetSecondSlotCoverImage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetSecondSlotCoverImage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetSlotCoolTimeColor(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetSlotCoolTimeColor"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetSlotCoolTimeInverse(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetSlotCoolTimeInverse"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetSlotCoverImage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetSlotCoverImage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetSlotDiffuseColor(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetSlotDiffuseColor"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetSlotHighlightedGreeen(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetSlotHighlightedGreeen"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetSlotImage(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetSlotImage"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetSlotRealNumber(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetSlotRealNumber"); }
+	Py_RETURN_NONE;
+}
+static PyObject* compat_wndMgr_SetWheelTopWindow(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+{
+	static bool s_bReported = false;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.SetWheelTopWindow"); }
+	Py_RETURN_NONE;
+}
+
 void initwndMgr()
 {
 	static PyMethodDef s_methods[] =
@@ -3022,6 +3408,70 @@ void initwndMgr()
 		{ "SetStartCoolTimeImageBox",	wndMgrSetStartCoolTimeImageBox,		METH_VARARGS},
 #endif
 
+		{ "AppendHighLightImage",	compat_wndMgr_AppendHighLightImage,	METH_VARARGS },
+		{ "ClearAniImages",	compat_wndMgr_ClearAniImages,	METH_VARARGS },
+		{ "ClearWheelTopWindow",	compat_wndMgr_ClearWheelTopWindow,	METH_VARARGS },
+		{ "DisableEnterToken",	compat_wndMgr_DisableEnterToken,	METH_VARARGS },
+		{ "DisableFlash",	compat_wndMgr_DisableFlash,	METH_VARARGS },
+		{ "DisableHighLightImage",	compat_wndMgr_DisableHighLightImage,	METH_VARARGS },
+		{ "DisableSlotHighlightedGreen",	compat_wndMgr_DisableSlotHighlightedGreen,	METH_VARARGS },
+		{ "EnableFlash",	compat_wndMgr_EnableFlash,	METH_VARARGS },
+		{ "EnableHighLightImage",	compat_wndMgr_EnableHighLightImage,	METH_VARARGS },
+		{ "EnableSecondSlotCoverImage",	compat_wndMgr_EnableSecondSlotCoverImage,	METH_VARARGS },
+		{ "EnableSlotCoverImage",	compat_wndMgr_EnableSlotCoverImage,	METH_VARARGS },
+		{ "GetButtonImageHeight",	compat_wndMgr_GetButtonImageHeight,	METH_VARARGS },
+		{ "GetButtonImageWidth",	compat_wndMgr_GetButtonImageWidth,	METH_VARARGS },
+		{ "GetImageName",	compat_wndMgr_GetImageName,	METH_VARARGS },
+		{ "GetLineHeight",	compat_wndMgr_GetLineHeight,	METH_VARARGS },
+		{ "GetMove",	compat_wndMgr_GetMove,	METH_VARARGS },
+		{ "GetSlotGlobalPosition",	compat_wndMgr_GetSlotGlobalPosition,	METH_VARARGS },
+		{ "GetSlotLocalPosition",	compat_wndMgr_GetSlotLocalPosition,	METH_VARARGS },
+		{ "GetTextLineCount",	compat_wndMgr_GetTextLineCount,	METH_VARARGS },
+		{ "HideSlotButton",	compat_wndMgr_HideSlotButton,	METH_VARARGS },
+		{ "IsActiveSlot",	compat_wndMgr_IsActiveSlot,	METH_VARARGS },
+		{ "IsDisable",	compat_wndMgr_IsDisable,	METH_VARARGS },
+		{ "IsLockSlot",	compat_wndMgr_IsLockSlot,	METH_VARARGS },
+		{ "IsRendering",	compat_wndMgr_IsRendering,	METH_VARARGS },
+		{ "LeftRightReverse",	compat_wndMgr_LeftRightReverse,	METH_VARARGS },
+		{ "LeftRightReverseImageBox",	compat_wndMgr_LeftRightReverseImageBox,	METH_VARARGS },
+		{ "MoveStart",	compat_wndMgr_MoveStart,	METH_VARARGS },
+		{ "MoveStop",	compat_wndMgr_MoveStop,	METH_VARARGS },
+		{ "Over",	compat_wndMgr_Over,	METH_VARARGS },
+		{ "RefreshSlotCharState",	compat_wndMgr_RefreshSlotCharState,	METH_VARARGS },
+		{ "RegisterCircle",	compat_wndMgr_RegisterCircle,	METH_VARARGS },
+		{ "RegisterEditLine",	compat_wndMgr_RegisterEditLine,	METH_VARARGS },
+		{ "RegisterMoveImageBox",	compat_wndMgr_RegisterMoveImageBox,	METH_VARARGS },
+		{ "RegisterMoveScaleImageBox",	compat_wndMgr_RegisterMoveScaleImageBox,	METH_VARARGS },
+		{ "RegisterMoveTextLine",	compat_wndMgr_RegisterMoveTextLine,	METH_VARARGS },
+		{ "RegisterRenderTarget",	compat_wndMgr_RegisterRenderTarget,	METH_VARARGS },
+		{ "SetAlwaysToolTip",	compat_wndMgr_SetAlwaysToolTip,	METH_VARARGS },
+		{ "SetAniImgScale",	compat_wndMgr_SetAniImgScale,	METH_VARARGS },
+		{ "SetBaseImageScale",	compat_wndMgr_SetBaseImageScale,	METH_VARARGS },
+		{ "SetButtonDiffuseColor",	compat_wndMgr_SetButtonDiffuseColor,	METH_VARARGS },
+		{ "SetButtonScale",	compat_wndMgr_SetButtonScale,	METH_VARARGS },
+		{ "SetCanEnlarge",	compat_wndMgr_SetCanEnlarge,	METH_VARARGS },
+		{ "SetClippingMaskRect",	compat_wndMgr_SetClippingMaskRect,	METH_VARARGS },
+		{ "SetClippingMaskWindow",	compat_wndMgr_SetClippingMaskWindow,	METH_VARARGS },
+		{ "SetCorverButtonScale",	compat_wndMgr_SetCorverButtonScale,	METH_VARARGS },
+		{ "SetFocusable",	compat_wndMgr_SetFocusable,	METH_VARARGS },
+		{ "SetHyperLinkImpossible",	compat_wndMgr_SetHyperLinkImpossible,	METH_VARARGS },
+		{ "SetLineHeight",	compat_wndMgr_SetLineHeight,	METH_VARARGS },
+		{ "SetMaxScale",	compat_wndMgr_SetMaxScale,	METH_VARARGS },
+		{ "SetMaxScaleRate",	compat_wndMgr_SetMaxScaleRate,	METH_VARARGS },
+		{ "SetMovePosition",	compat_wndMgr_SetMovePosition,	METH_VARARGS },
+		{ "SetMoveSpeed",	compat_wndMgr_SetMoveSpeed,	METH_VARARGS },
+		{ "SetRenderTarget",	compat_wndMgr_SetRenderTarget,	METH_VARARGS },
+		{ "SetRenderingRectWithScale",	compat_wndMgr_SetRenderingRectWithScale,	METH_VARARGS },
+		{ "SetScalePivotCenter",	compat_wndMgr_SetScalePivotCenter,	METH_VARARGS },
+		{ "SetSecondSlotCoverImage",	compat_wndMgr_SetSecondSlotCoverImage,	METH_VARARGS },
+		{ "SetSlotCoolTimeColor",	compat_wndMgr_SetSlotCoolTimeColor,	METH_VARARGS },
+		{ "SetSlotCoolTimeInverse",	compat_wndMgr_SetSlotCoolTimeInverse,	METH_VARARGS },
+		{ "SetSlotCoverImage",	compat_wndMgr_SetSlotCoverImage,	METH_VARARGS },
+		{ "SetSlotDiffuseColor",	compat_wndMgr_SetSlotDiffuseColor,	METH_VARARGS },
+		{ "SetSlotHighlightedGreeen",	compat_wndMgr_SetSlotHighlightedGreeen,	METH_VARARGS },
+		{ "SetSlotImage",	compat_wndMgr_SetSlotImage,	METH_VARARGS },
+		{ "SetSlotRealNumber",	compat_wndMgr_SetSlotRealNumber,	METH_VARARGS },
+		{ "SetWheelTopWindow",	compat_wndMgr_SetWheelTopWindow,	METH_VARARGS },
 		{ NULL,							NULL,								NULL },
 	};
 
@@ -3051,4 +3501,14 @@ void initwndMgr()
 	PyModule_AddIntConstant(poModule, "VERTICAL_ALIGN_BOTTOM",			UI::CWindow::VERTICAL_ALIGN_BOTTOM);
 
 	PyModule_AddIntConstant(poModule, "RENDERING_MODE_MODULATE",		CGraphicExpandedImageInstance::RENDERING_MODE_MODULATE);
+	// BUILD-COMPAT (mirror only): names the shipped python reads that this build did not add.
+	PyModule_AddIntConstant(poModule, "COLOR_TYPE_GREEN", 0);
+	PyModule_AddIntConstant(poModule, "COLOR_TYPE_MAX", 0);
+	PyModule_AddIntConstant(poModule, "COLOR_TYPE_RED", 0);
+	PyModule_AddIntConstant(poModule, "HILIGHTSLOT_ACCE", 0);
+	PyModule_AddIntConstant(poModule, "HILIGHTSLOT_AURA", 0);
+	PyModule_AddIntConstant(poModule, "HILIGHTSLOT_CHANGE_LOOK", 0);
+	PyModule_AddIntConstant(poModule, "HILIGHTSLOT_CUBE", 0);
+	PyModule_AddIntConstant(poModule, "HILIGHTSLOT_MAX", 0);
+	PyModule_AddIntConstant(poModule, "TEXT_HORIZONTAL_ALIGN_ARABIC", 0);
 }
