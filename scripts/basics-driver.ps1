@@ -123,6 +123,14 @@ if ($Steps -match '(?:^|;)\s*dump:pml\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pml\s*(?=;|$)', '').Trim(';')
   L "dump:pml requested from steps"
 }
+# dump:pysrc prints the client python around the line that raised, and every place the missing
+# function name appears, so the C++ side can be given the function the shipped scripts expect.
+$DumpPySrc = $false
+if ($Steps -match '(?:^|;)\s*dump:pysrc\s*(?:;|$)') {
+  $DumpPySrc = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*dump:pysrc\s*(?=;|$)', '').Trim(';')
+  L "dump:pysrc requested from steps"
+}
 # nopair keeps the archive's own root.eix/root.epk instead of installing the configured pair,
 # so a run can tell whether the client reads the shipped packs or only our rebuilt pair.
 $NoPair = $false
@@ -1231,6 +1239,32 @@ if ($DumpPackkeys) {
     } else { L ("dump: " + $rel + " missing") }
   }
   L "dump:packkeys done"
+  exit 0
+}
+
+if ($DumpPySrc) {
+  Step "dump:pysrc - the shipped python around the failing line, and where the missing name is used"
+  $ci = @(Get-ChildItem -Recurse -File $clientRoot -Filter 'constInfo.py' -ErrorAction SilentlyContinue) | Select-Object -First 3
+  foreach ($f in $ci) {
+    L ("--- " + $f.FullName.Replace($clientRoot,'') + " " + $f.Length)
+    $lines = Get-Content $f.FullName -ErrorAction SilentlyContinue
+    for ($i = 100; $i -le [Math]::Min(130, $lines.Count); $i++) { L ("  ci|" + $i + " " + $lines[$i-1]) }
+  }
+  $pyHits = @(Get-ChildItem -Recurse -File $clientRoot -Include *.py -ErrorAction SilentlyContinue | Where-Object { $_.Length -lt 3000000 } | Select-String -Pattern 'GetCameraMode' -ErrorAction SilentlyContinue)
+  L ("dump: GetCameraMode python hits=" + $pyHits.Count)
+  $i2 = 0
+  foreach ($h in $pyHits) { if ($i2 -ge 15) { break }; L ("  py| " + $h.Path.Replace($clientRoot,'') + ":" + $h.LineNumber + " " + $h.Line.Trim()); $i2++ }
+  $cpHits = @(Get-ChildItem -Recurse -File $clientRoot -Include *.cpp,*.h -ErrorAction SilentlyContinue | Where-Object { $_.Length -lt 3000000 } | Select-String -Pattern 'GetCameraMode' -ErrorAction SilentlyContinue)
+  L ("dump: GetCameraMode C++ hits=" + $cpHits.Count)
+  $i3 = 0
+  foreach ($h in $cpHits) {
+    if ($i3 -ge 12) { break }
+    L ("  cpp| " + $h.Path.Replace($clientRoot,'') + ":" + $h.LineNumber + " " + $h.Line.Trim())
+    $arr = Get-Content $h.Path -ErrorAction SilentlyContinue
+    for ($j = $h.LineNumber; $j -lt [Math]::Min($h.LineNumber + 6, $arr.Count); $j++) { L ("    ctx| " + $arr[$j].TrimEnd()) }
+    $i3++
+  }
+  L "dump:pysrc done"
   exit 0
 }
 
