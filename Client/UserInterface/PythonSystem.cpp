@@ -307,6 +307,7 @@ void CPythonSystem::SetDefaultConfig()
 	m_Config.bAlwaysShowName	= DEFAULT_VALUE_ALWAYS_SHOW_NAME;
 	m_Config.bShowDamage		= true;
 	m_Config.bShowSalesText		= true;
+	m_Config.bCameraMode		= 0;
 #if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
 	m_Config.bShowMobAIFlag		= true;
 #endif
@@ -366,6 +367,16 @@ bool CPythonSystem::IsShowSalesText()
 void CPythonSystem::SetShowSalesTextFlag(int iFlag)
 {
 	m_Config.bShowSalesText = iFlag == 1 ? true : false;
+}
+
+BYTE CPythonSystem::GetCameraMode() const
+{
+	return m_Config.bCameraMode;
+}
+
+void CPythonSystem::SetCameraMode(BYTE bMode)
+{
+	m_Config.bCameraMode = bMode;
 }
 
 #if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
@@ -602,6 +613,8 @@ bool CPythonSystem::LoadConfig()
 			m_Config.bShowDamage = atoi(value) == 1 ? true : false;
 		else if (!stricmp(command, "SHOW_SALESTEXT"))
 			m_Config.bShowSalesText = atoi(value) == 1 ? true : false;
+		else if (!stricmp(command, "CAMERA_MODE"))
+			m_Config.bCameraMode = (BYTE)atoi(value);
 #if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
 		else if (!stricmp(command, "SHOW_MOBAIFLAG"))
 			m_Config.bShowMobAIFlag = atoi(value) == 1 ? true : false;
@@ -702,6 +715,8 @@ bool CPythonSystem::SaveConfig()
 		fprintf(fp, "SHOW_DAMAGE		%d\n", m_Config.bShowDamage);
 	if (m_Config.bShowSalesText == 0)
 		fprintf(fp, "SHOW_SALESTEXT		%d\n", m_Config.bShowSalesText);
+	if (m_Config.bCameraMode != 0)
+		fprintf(fp, "CAMERA_MODE		%d\n", m_Config.bCameraMode);
 #if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
 	if (m_Config.bShowMobAIFlag == 0)
 		fprintf(fp, "SHOW_MOBAIFLAG		%d\n", m_Config.bShowMobAIFlag);

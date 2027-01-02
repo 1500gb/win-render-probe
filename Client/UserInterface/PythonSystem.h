@@ -75,6 +75,7 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 			bool			bAlwaysShowName;
 			bool			bShowDamage;
 			bool			bShowSalesText;
+			BYTE			bCameraMode;
 #if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
 			bool			bShowMobAIFlag;
 #endif
@@ -133,6 +134,8 @@ class CPythonSystem : public CSingleton<CPythonSystem>
 		void							SetAlwaysShowNameFlag(int iFlag);
 		void							SetShowDamageFlag(int iFlag);
 		void							SetShowSalesTextFlag(int iFlag);
+		BYTE							GetCameraMode() const;
+		void							SetCameraMode(BYTE bMode);
 #if defined(WJ_SHOW_MOB_INFO) && defined(ENABLE_SHOW_MOBAIFLAG)
 		bool							IsShowMobAIFlag();
 		void							SetShowMobAIFlagFlag(int iFlag);

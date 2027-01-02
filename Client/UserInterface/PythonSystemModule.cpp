@@ -495,11 +495,27 @@ PyObject * systemIsFogMode(PyObject * poSelf, PyObject * poArgs)
 }
 #endif
 
+PyObject * systemGetCameraMode(PyObject* poSelf, PyObject* poArgs)
+{
+	return Py_BuildValue("i", CPythonSystem::Instance().GetCameraMode());
+}
+
+PyObject * systemSetCameraMode(PyObject* poSelf, PyObject* poArgs)
+{
+	int iMode;
+	if (!PyTuple_GetInteger(poArgs, 0, &iMode))
+		return Py_BuildException();
+	CPythonSystem::Instance().SetCameraMode((BYTE)iMode);
+	return Py_BuildNone();
+}
+
 void initsystemSetting()
 {
 	static PyMethodDef s_methods[] =
 	{
 		{ "GetWidth",					systemGetWidth,					METH_VARARGS },
+		{ "GetCameraMode",				systemGetCameraMode,				METH_VARARGS },
+		{ "SetCameraMode",				systemSetCameraMode,				METH_VARARGS },
 		{ "GetHeight",					systemGetHeight,				METH_VARARGS },
 
 		{ "SetInterfaceHandler",		systemSetInterfaceHandler,		METH_VARARGS },
