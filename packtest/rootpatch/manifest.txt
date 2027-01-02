@@ -7,3 +7,4 @@ game.py
 interfacemodule.py
 uizodiacwindow.py
 uicombatzone.py
+networkmodule.py
