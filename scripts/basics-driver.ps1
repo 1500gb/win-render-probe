@@ -1427,9 +1427,23 @@ if ($PairRepack) {
     New-Item -ItemType Directory -Force -Path $tree | Out-Null
     Copy-Item -Path (Join-Path $srcRoot.FullName '*') -Destination $tree -Recurse -Force
     L ("pair:repack source=" + $srcRoot.FullName)
-    # overlay the patched scripts from this repository
+    # Overlay the patched pack scripts from this repository. The list comes from
+    # packtest/rootpatch/manifest.txt (one filename per line, '#' comments), so adding a
+    # patched script needs no edit here. Names are the archive's own, e.g. game.py,
+    # interfacemodule.py, uizodiacwindow.py.
     $patchUrl = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/rootpatch/'
-    foreach ($name in @('utils.py','uiscriptlocale.py')) {
+    $overlayNames = @('utils.py','uiscriptlocale.py')
+    try {
+      $manifest = (Invoke-WebRequest -Uri ($patchUrl + 'manifest.txt') -UseBasicParsing -TimeoutSec 60).Content
+      $parsed = @()
+      foreach ($line in ($manifest -split "`r?`n")) {
+        $n = $line.Trim()
+        if ($n -and -not $n.StartsWith('#')) { $parsed += $n }
+      }
+      if ($parsed.Count -gt 0) { $overlayNames = $parsed; L ("pair:repack manifest names=" + $parsed.Count) }
+      else { L "pair:repack manifest empty, using built-in names" }
+    } catch { L ("pair:repack manifest unavailable (" + $_.Exception.Message + "), using built-in names") }
+    foreach ($name in $overlayNames) {
       try {
         Invoke-WebRequest -Uri ($patchUrl + $name) -OutFile (Join-Path $tree $name) -UseBasicParsing -TimeoutSec 120
         L ("pair:repack overlay " + $name + " bytes=" + (Get-Item (Join-Path $tree $name)).Length)

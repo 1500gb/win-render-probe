@@ -1,0 +1,5 @@
+# pack scripts overlaid onto the archive's loose pack/root before repacking.
+# One filename per line, using the archive's own names. Adding a line is all a new patched
+# script needs: pair:repack fetches every name here from this directory.
+utils.py
+uiscriptlocale.py
