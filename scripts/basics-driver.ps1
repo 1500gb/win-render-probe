@@ -1367,7 +1367,6 @@ if ($DumpPyConsts) {
     }
   }
   L "dump:pyconsts done"
-  exit 0
 }
 
 if ($DumpPyFile) {
