@@ -123,6 +123,15 @@ if ($Steps -match '(?:^|;)\s*dump:pml\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pml\s*(?=;|$)', '').Trim(';')
   L "dump:pml requested from steps"
 }
+# dump:pytree copies every python file the archive ships (loose Pack tree and the source Binary
+# tree) into the evidence folder, so the scripts can be read and diffed offline instead of one
+# dump run per file.
+$DumpPyTree = $false
+if ($Steps -match '(?:^|;)\s*dump:pytree\s*(?:;|$)') {
+  $DumpPyTree = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*dump:pytree\s*(?=;|$)', '').Trim(';')
+  L "dump:pytree requested from steps"
+}
 # dump:py:<file.py> prints that shipped python file from the pack tree (whole file, up to 400 lines)
 # and exits, so a traceback line can be read instead of guessed at.
 $DumpPyFile = $null
@@ -1342,6 +1351,32 @@ if ($DumpPyFile) {
     } else { L "dump: file not found" }
   }
   L "dump:py done"
+  exit 0
+}
+
+if ($DumpPyTree) {
+  Step "dump:pytree - every python file the archive ships"
+  $dst = Join-Path $shotDir 'pytree'
+  New-Item -ItemType Directory -Force -Path $dst | Out-Null
+  $roots = @()
+  foreach ($pat in @('\\Pack$', '\\pack$')) {
+    foreach ($d in (Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match $pat })) { $roots += $d.FullName }
+  }
+  $roots = $roots | Sort-Object -Unique
+  L ("dump: roots=" + ($roots -join "; "))
+  $n = 0
+  foreach ($r in $roots) {
+    foreach ($f in (Get-ChildItem -Recurse -File $r -Filter *.py -ErrorAction SilentlyContinue)) {
+      $rel = $f.FullName.Substring($r.Length).TrimStart('\')
+      $out = Join-Path $dst $rel
+      $dir = Split-Path $out -Parent
+      if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+      if (-not (Test-Path $out)) { Copy-Item $f.FullName $out -Force; $n++ }
+    }
+  }
+  L ("dump: python files copied=" + $n)
+  Get-ChildItem -Recurse -File $dst | Measure-Object -Property Length -Sum | ForEach-Object { L ("dump: pytree bytes=" + $_.Sum + " files=" + $_.Count) }
+  L "dump:pytree done"
   exit 0
 }
 
