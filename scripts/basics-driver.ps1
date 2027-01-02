@@ -1739,6 +1739,15 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   # place as the Turkish ones (measured on itb45 03a: id field centre 410,251), so the
   # field click is the same for both languages.
   if ($Lang -eq 'ae') { $okX = 284; $okY = 519; $idX = 405; $idY = 249 }
+  # The server board refuses OK until a channel is picked: run 53300820557 clicked OK on a
+  # fresh board and the client answered with a "Choose the channel" popup instead of the login
+  # board. Click the first channel row (CH1, measured 525,209 on the 816x639 window at 0,0)
+  # before OK; clicking an already-selected channel is harmless.
+  $chanX = 525
+  if ($Lang -eq 'ae') { $chanX = 505 }
+  ClickAt $chanX 209
+  Start-Sleep -Milliseconds 700
+  Shot "03z-after-channel-pick"
   ClickAt $okX $okY
   Start-Sleep -Seconds 6
   Shot "03a-after-server-ok"
@@ -1759,6 +1768,12 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
   [Kbd]::Type($AccountPw)
   Start-Sleep -Milliseconds 500
   Shot "04-typed-credentials"
+  # Enter inside the password field did not fire Login on this client (run 53300820557: no
+  # socket opened, screen unchanged), so press the board's own Connect button too. Measured
+  # 376,308 on the 816x639 window at 0,0.
+  ClickAt 376 308
+  Start-Sleep -Milliseconds 800
+  Shot "04a-after-connect-click"
   [Kbd]::Key(0x0D)
   Start-Sleep -Milliseconds 800
   Start-Sleep -Seconds 2
