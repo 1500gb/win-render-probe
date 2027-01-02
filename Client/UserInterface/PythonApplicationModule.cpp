@@ -1194,6 +1194,18 @@ PyObject* appLogoClose(PyObject* poSelf, PyObject* poArgs)
 	return Py_BuildNone();
 }
 
+PyObject * appGetReloadLocale(PyObject * poSelf, PyObject * poArgs)
+{
+	return Py_BuildValue("i", 0);
+}
+
+PyObject * appSetReloadLocale(PyObject * poSelf, PyObject * poArgs)
+{
+	int iFlag = 0;
+	PyTuple_GetInteger(poArgs, 0, &iFlag);
+	return Py_BuildNone();
+}
+
 void initapp()
 {
 	static PyMethodDef s_methods[] =
@@ -1282,6 +1294,8 @@ void initapp()
 		{ "GetDegreeDifference",		appGetDegreeDifference,			METH_VARARGS },
 		{ "Sleep",						appSleep,						METH_VARARGS },
 		{ "SetDefaultFontName",			appSetDefaultFontName,			METH_VARARGS },
+		{ "GetReloadLocale",			appGetReloadLocale,			METH_VARARGS },
+		{ "SetReloadLocale",			appSetReloadLocale,			METH_VARARGS },
 		{ "SetGuildSymbolPath",			appSetGuildSymbolPath,			METH_VARARGS },
 
 		{ "EnableSpecialCameraMode",	appEnableSpecialCameraMode,		METH_VARARGS },
@@ -1891,7 +1905,7 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_LEFT_SEAT", 0);
 	PyModule_AddIntConstant(poModule, "ENABLE_LEVELUP_QUEST_IMPROVE", 0);
 	PyModule_AddIntConstant(poModule, "ENABLE_LOADING_TIP", 0);
-	PyModule_AddIntConstant(poModule, "ENABLE_LOCALE_CLIENT", 0);
+	PyModule_AddIntConstant(poModule, "ENABLE_LOCALE_CLIENT", 1);
 	PyModule_AddIntConstant(poModule, "ENABLE_LOOTING_SYSTEM", 0);
 	PyModule_AddIntConstant(poModule, "ENABLE_LUCKY_BOX", 0);
 	PyModule_AddIntConstant(poModule, "ENABLE_MAGIC_REDUCTION", 0);
