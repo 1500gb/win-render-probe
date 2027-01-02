@@ -1969,4 +1969,39 @@ void initapp()
 	PyModule_AddIntConstant(poModule, "ENABLE_WRONG_SKILL_COOLTIME_SLOT", 0);
 	PyModule_AddIntConstant(poModule, "ENABLE_YUTNORI_EVENT_FLAG_RENEWAL", 0);
 
+
+
+	// BUILD-FIX (mirror only): names the shipped python reads that this build did not add.
+	// literal values come from the archive's own module; the rest are 0 (feature off).
+	PyModule_AddIntConstant(poModule, "CHEQUE_INPUT_LIMIT", 4);
+	PyModule_AddIntConstant(poModule, "DEFAULT_CAMERA_PERSPECTIVE", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_ATTR67", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_GUILD_BANK_USE", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_GUILD_MASTER", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_GUILD_MEMBER", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_HAVE_SEALED_ITEM", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_LAST_CHAR_SAFEBOX", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_LIMITE_LEVEL_HIGHER", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_LIMITE_LEVEL_LOWER", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_MARRIAGE", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_PREMIUM_PRIVATE_SHOP", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_PRIVATE_CODE_ERROR", 0);
+	PyModule_AddIntConstant(poModule, "DELETE_FAILURE_REMAIN_TIME", 0);
+	PyModule_AddIntConstant(poModule, "EXCHANGE_CHEQUE_DIGIT_LIMIT", 3);
+	PyModule_AddIntConstant(poModule, "EXCHANGE_CHEQUE_MAX", 0);
+	PyModule_AddIntConstant(poModule, "EXCHANGE_YANG_MAX", 0);
+	PyModule_AddIntConstant(poModule, "FISH", 0);
+	PyModule_AddIntConstant(poModule, "LOGIN_COUNT_DOWN_UI_MODIFY", 0);
+	PyModule_AddIntConstant(poModule, "LOGIN_TYPE_NONE", 0);
+	PyModule_AddIntConstant(poModule, "MAX_CAMERA_PERSPECTIVE", 0);
+	PyModule_AddIntConstant(poModule, "RENDER_TARGET", 0);
+	PyModule_AddIntConstant(poModule, "RENDER_TARGET_INDEX_MYSHOPDECO", 0);
+	PyModule_AddIntConstant(poModule, "RENDER_TARGET_INDEX_YUTNORI", 0);
+	PyModule_AddIntConstant(poModule, "SPECIAL_ACTION_START_INDEX", 0);
+	PyModule_AddStringConstant(poModule, "VERSION", "0.0.0-mirror");
+	PyModule_AddIntConstant(poModule, "WJ_ENABLE_PICKUP_ITEM_EFFECT", 0);
+	PyModule_AddIntConstant(poModule, "WJ_MULTI_TEXTLINE", 0);
+	PyModule_AddIntConstant(poModule, "WJ_SHOW_PARTY_ON_MINIMAP", 0);
+	PyModule_AddIntConstant(poModule, "YANG_PICKUP_INPUT_DIGIT_LIMIT", 8);
+
 }

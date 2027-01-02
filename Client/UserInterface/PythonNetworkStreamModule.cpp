@@ -2033,4 +2033,28 @@ void initnet()
 	PyModule_AddIntConstant(poModule, "DS_SUB_HEADER_REFINE_FAIL_NOT_ENOUGH_MATERIAL", DS_SUB_HEADER_REFINE_FAIL_NOT_ENOUGH_MATERIAL);
 	PyModule_AddIntConstant(poModule, "DS_SUB_HEADER_REFINE_FAIL_TOO_MUCH_MATERIAL", DS_SUB_HEADER_REFINE_FAIL_TOO_MUCH_MATERIAL);
 	PyModule_AddIntConstant(poModule, "DS_SUB_HEADER_REFINE_SUCCEED", DS_SUB_HEADER_REFINE_SUCCEED);
+
+
+	// BUILD-FIX (mirror only): names the shipped python reads that this build did not add.
+	// literal values come from the archive's own module; the rest are 0 (feature off).
+	PyModule_AddIntConstant(poModule, "ACCOUNT_CHARACTER_SLOT_CONQUEROR_LEVEL", 0);
+	PyModule_AddIntConstant(poModule, "ACCOUNT_CHARACTER_SLOT_LAST_PLAYTIME", 0);
+	PyModule_AddIntConstant(poModule, "ACCOUNT_CHARACTER_SLOT_SUNGMA_HP", 0);
+	PyModule_AddIntConstant(poModule, "ACCOUNT_CHARACTER_SLOT_SUNGMA_IMMUNE", 0);
+	PyModule_AddIntConstant(poModule, "ACCOUNT_CHARACTER_SLOT_SUNGMA_MOVE", 0);
+	PyModule_AddIntConstant(poModule, "ACCOUNT_CHARACTER_SLOT_SUNGMA_STR", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_SUBHEADER_GC_GET_INFO", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_SUBHEADER_GC_INFO_ALL", 0);
+	PyModule_AddIntConstant(poModule, "FLOWER_EVENT_SUBHEADER_GC_UPDATE_INFO", 0);
+	PyModule_AddIntConstant(poModule, "PLAYER_CMD_SELECT_REWARD_BOX", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT_GC_SUBHEADER_ADD_SNOW_BALL", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT_GC_SUBHEADER_ADD_TREE_BRANCH", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT_GC_SUBHEADER_ENABLE", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT_GC_SUBHEADER_EVENT_INFO", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT_GC_SUBHEADER_MESSAGE_GET_RANK_BUFF", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT_GC_SUBHEADER_MESSAGE_GET_SNOWFLAKE_BUFF", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT_GC_SUBHEADER_MESSAGE_SNOW_BALL_MAX", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT_GC_SUBHEADER_MESSAGE_TREE_BRANCH_MAX", 0);
+	PyModule_AddIntConstant(poModule, "SNOWFLAKE_STICK_EVENT_GC_SUBHEADER_MESSAGE_USE_STICK_FAILED", 0);
+
 }

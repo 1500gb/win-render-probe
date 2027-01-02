@@ -668,4 +668,19 @@ void initBackground()
 
 	PyModule_AddIntConstant(poModule, "DISTANCE_SORT", CMapOutdoor::DISTANCE_SORT);
 	PyModule_AddIntConstant(poModule, "TEXTURE_SORT", CMapOutdoor::TEXTURE_SORT);
+
+
+	// BUILD-FIX (mirror only): names the shipped python reads that this build did not add.
+	// literal values come from the archive's own module; the rest are 0 (feature off).
+	PyModule_AddIntConstant(poModule, "DAY_MODE_DARK", 0);
+	PyModule_AddIntConstant(poModule, "DAY_MODE_LIGHT", 0);
+	PyModule_AddIntConstant(poModule, "SHADOW_QUALITY_AVERAGE", 0);
+	PyModule_AddIntConstant(poModule, "SHADOW_QUALITY_BAD", 0);
+	PyModule_AddIntConstant(poModule, "SHADOW_QUALITY_GOOD", 0);
+	PyModule_AddIntConstant(poModule, "SHADOW_TARGET_ALL", 0);
+	PyModule_AddIntConstant(poModule, "SHADOW_TARGET_GROUND", 0);
+	PyModule_AddIntConstant(poModule, "SHADOW_TARGET_GROUND_AND_SOLO", 0);
+	PyModule_AddIntConstant(poModule, "SHADOW_TARGET_NONE", 0);
+	PyModule_AddIntConstant(poModule, "VIEW_DISTANCE_MAX", 0);
+
 }

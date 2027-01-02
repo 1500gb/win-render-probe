@@ -603,4 +603,12 @@ void initsystemSetting()
 	PyModule_AddIntConstant(poModule, "WINDOW_GAUGE",		CPythonSystem::WINDOW_GAUGE);
 	PyModule_AddIntConstant(poModule, "WINDOW_MINIMAP",		CPythonSystem::WINDOW_MINIMAP);
 	PyModule_AddIntConstant(poModule, "WINDOW_CHAT",		CPythonSystem::WINDOW_CHAT);
+
+
+	// BUILD-FIX (mirror only): names the shipped python reads that this build did not add.
+	// literal values come from the archive's own module; the rest are 0 (feature off).
+	PyModule_AddIntConstant(poModule, "SLOT_CHAR_ENLARGE_MODE_KEY", 0);
+	PyModule_AddIntConstant(poModule, "SLOT_CHAR_ENLARGE_MODE_OFF", 0);
+	PyModule_AddIntConstant(poModule, "SLOT_CHAR_ENLARGE_MODE_ON", 0);
+
 }
