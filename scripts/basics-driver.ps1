@@ -1296,7 +1296,7 @@ if ($AuditPyApi) {
   Step "audit:pyapi - module functions the shipped python calls"
   $pys = @(Get-ChildItem -Recurse -File $clientRoot -Include *.py -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match '\\pack\\' -and $_.Length -lt 3000000 })
   L ("audit: python files=" + $pys.Count)
-  foreach ($mod in @('systemSetting','app','chr','player','net','ui','wndMgr','eventMgr','grp','background','snd','music','ime','localeInfo','constInfo','mouseModule')) {
+  foreach ($mod in @('app','net','chr','player','ui','systemSetting','wndMgr','grp','snd','event','eventMgr','mouseModule','ime','console','background','colorInfo','localeInfo','constInfo','networkModule','music','pack','dbg','grp','guild','exchange','shop','skill','item','chat','effect','quest','minimap','rank','safebox','mall','emotion','textTail','uiScriptLocale')) {
     $names = @{}
     foreach ($f in $pys) {
       $t = Get-Content $f.FullName -Raw -ErrorAction SilentlyContinue
