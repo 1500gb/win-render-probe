@@ -2979,29 +2979,69 @@ static PyObject* compat_wndMgr_RegisterCircle(PyObject* /*poSelf*/, PyObject* /*
 	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterCircle"); }
 	Py_RETURN_NONE;
 }
-static PyObject* compat_wndMgr_RegisterEditLine(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+static PyObject* compat_wndMgr_RegisterEditLine(PyObject* poSelf, PyObject* poArgs)
 {
+	PyObject * po;
+	if (!PyTuple_GetObject(poArgs, 0, &po))
+		return Py_BuildException();
+	char * szLayer;
+	if (!PyTuple_GetString(poArgs, 1, &szLayer))
+		return Py_BuildException();
+
 	static bool s_bReported = false;
-	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterEditLine"); }
-	Py_RETURN_NONE;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: wndMgr.RegisterEditLine -> CTextLine"); }
+	UI::CWindow * pWindow = UI::CWindowManager::Instance().RegisterTextLine(po, szLayer);
+	if (!pWindow)
+		return Py_BuildException();
+	return Py_BuildValue("i", pWindow);
 }
-static PyObject* compat_wndMgr_RegisterMoveImageBox(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+static PyObject* compat_wndMgr_RegisterMoveImageBox(PyObject* poSelf, PyObject* poArgs)
 {
+	PyObject * po;
+	if (!PyTuple_GetObject(poArgs, 0, &po))
+		return Py_BuildException();
+	char * szLayer;
+	if (!PyTuple_GetString(poArgs, 1, &szLayer))
+		return Py_BuildException();
+
 	static bool s_bReported = false;
-	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterMoveImageBox"); }
-	Py_RETURN_NONE;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: wndMgr.RegisterMoveImageBox -> CImageBox"); }
+	UI::CWindow * pWindow = UI::CWindowManager::Instance().RegisterImageBox(po, szLayer);
+	if (!pWindow)
+		return Py_BuildException();
+	return Py_BuildValue("i", pWindow);
 }
-static PyObject* compat_wndMgr_RegisterMoveScaleImageBox(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+static PyObject* compat_wndMgr_RegisterMoveScaleImageBox(PyObject* poSelf, PyObject* poArgs)
 {
+	PyObject * po;
+	if (!PyTuple_GetObject(poArgs, 0, &po))
+		return Py_BuildException();
+	char * szLayer;
+	if (!PyTuple_GetString(poArgs, 1, &szLayer))
+		return Py_BuildException();
+
 	static bool s_bReported = false;
-	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterMoveScaleImageBox"); }
-	Py_RETURN_NONE;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: wndMgr.RegisterMoveScaleImageBox -> CImageBox"); }
+	UI::CWindow * pWindow = UI::CWindowManager::Instance().RegisterImageBox(po, szLayer);
+	if (!pWindow)
+		return Py_BuildException();
+	return Py_BuildValue("i", pWindow);
 }
-static PyObject* compat_wndMgr_RegisterMoveTextLine(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
+static PyObject* compat_wndMgr_RegisterMoveTextLine(PyObject* poSelf, PyObject* poArgs)
 {
+	PyObject * po;
+	if (!PyTuple_GetObject(poArgs, 0, &po))
+		return Py_BuildException();
+	char * szLayer;
+	if (!PyTuple_GetString(poArgs, 1, &szLayer))
+		return Py_BuildException();
+
 	static bool s_bReported = false;
-	if (!s_bReported) { s_bReported = true; TraceError("python-compat: missing wndMgr.RegisterMoveTextLine"); }
-	Py_RETURN_NONE;
+	if (!s_bReported) { s_bReported = true; TraceError("python-compat: wndMgr.RegisterMoveTextLine -> CTextLine"); }
+	UI::CWindow * pWindow = UI::CWindowManager::Instance().RegisterTextLine(po, szLayer);
+	if (!pWindow)
+		return Py_BuildException();
+	return Py_BuildValue("i", pWindow);
 }
 static PyObject* compat_wndMgr_RegisterRenderTarget(PyObject* /*poSelf*/, PyObject* /*poArgs*/)
 {
