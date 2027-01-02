@@ -164,6 +164,14 @@ if ($Steps -match '(?:^|;)\s*dump:pysrc\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pysrc\s*(?=;|$)', '').Trim(';')
   L "dump:pysrc requested from steps"
 }
+# pair:repack rebuilds the root pack from the archive's loose root tree, overlays packtest/rootpatch
+# on top of it and installs the result, so a python fix can ship without the archive's own key.
+$PairRepack = $false
+if ($Steps -match '(?:^|;)\s*pair:repack\s*(?:;|$)') {
+  $PairRepack = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*pair:repack\s*(?=;|$)', '').Trim(';')
+  L "pair:repack requested from steps"
+}
 # nopair keeps the archive's own root.eix/root.epk instead of installing the configured pair,
 # so a run can tell whether the client reads the shipped packs or only our rebuilt pair.
 $NoPair = $false
@@ -1378,6 +1386,50 @@ if ($DumpPyTree) {
   Get-ChildItem -Recurse -File $dst | Measure-Object -Property Length -Sum | ForEach-Object { L ("dump: pytree bytes=" + $_.Sum + " files=" + $_.Count) }
   L "dump:pytree done"
   exit 0
+}
+
+if ($PairRepack) {
+  Step "pair:repack - rebuild the root pack from the loose tree with packtest/rootpatch on top"
+  $srcRoot = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match '\\Pack\\root$' } | Select-Object -First 1
+  if (-not $srcRoot) { L "pair:repack: loose Pack\\root not found" }
+  else {
+    $work = Join-Path $env:RUNNER_TEMP 'repackroot'
+    if (Test-Path $work) { Remove-Item -Recurse -Force $work }
+    New-Item -ItemType Directory -Force -Path $work | Out-Null
+    Copy-Item -Path (Join-Path $srcRoot.FullName '*') -Destination $work -Recurse -Force
+    L ("pair:repack source=" + $srcRoot.FullName)
+    # overlay the patched scripts from this repository
+    $patchUrl = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/rootpatch/'
+    foreach ($name in @('utils.py')) {
+      try {
+        Invoke-WebRequest -Uri ($patchUrl + $name) -OutFile (Join-Path $work $name) -UseBasicParsing -TimeoutSec 120
+        L ("pair:repack overlay " + $name + " bytes=" + (Get-Item (Join-Path $work $name)).Length)
+      } catch { L ("pair:repack overlay failed for " + $name + ": " + $_.Exception.Message) }
+    }
+    # the packer, its config and the tree it expects
+    $pml = Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+    $pmlJson = Get-ChildItem -Recurse -File $clientRoot -Filter 'PackMakerLite.json' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $pml) { L "pair:repack: PackMakerLite.exe not found" }
+    else {
+      Copy-Item $pml.FullName (Join-Path $work 'PackMakerLite.exe') -Force
+      if ($pmlJson) { Copy-Item $pmlJson.FullName (Join-Path $work 'PackMakerLite.json') -Force }
+      Push-Location $work
+      try { $out = (& (Join-Path $work 'PackMakerLite.exe') --parallel --nolog -p root 2>&1 | Out-String); $rc = $LASTEXITCODE } finally { Pop-Location }
+      L ("pair:repack rc=" + $rc)
+      ($out -split "`n" | Select-Object -Last 10) | ForEach-Object { L ("  repack| " + $_) }
+      $newEix = Join-Path $work 'root.eix'
+      $newEpk = Join-Path $work 'root.epk'
+      if ((Test-Path $newEix) -and (Test-Path $newEpk)) {
+        $packDir = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'full_client\\pack$' } | Select-Object -First 1
+        if (-not $packDir) { $packDir = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'pack' } | Select-Object -First 1 }
+        Copy-Item $newEix (Join-Path $packDir.FullName 'root.eix') -Force
+        Copy-Item $newEpk (Join-Path $packDir.FullName 'root.epk') -Force
+        L ("pair:repack installed eix=" + (Get-Item (Join-Path $packDir.FullName 'root.eix')).Length + " epk=" + (Get-Item (Join-Path $packDir.FullName 'root.epk')).Length + " into " + $packDir.FullName)
+        $hex = [System.IO.File]::ReadAllBytes($newEix)[0..15] | ForEach-Object { $_.ToString('x2') }
+        L ("pair:repack eix head=" + ($hex -join ''))
+      } else { L "pair:repack produced no root pair" }
+    }
+  }
 }
 
 Step "launch"
