@@ -2507,6 +2507,24 @@ static PyObject* compat_net_SetServerName(PyObject* /*poSelf*/, PyObject* /*poAr
 
 void initnet()
 {
+	// The modern tree never starts Winsock: WSAStartup exists only in EterLib/NetDevice.cpp and
+	// nothing calls it, so the first socket() returns INVALID_SOCKET and every connect fails
+	// silently (no socket is ever created, no error is logged). Run 53305353644 proved it: the
+	// client called ConnectToAccountServer with the right address and ports, the trace showed
+	// keep=1, and not one socket appeared in ten seconds of sampling. Start it here, before any
+	// stream can be opened.
+	{
+		static bool s_bWSAStarted = false;
+		if (!s_bWSAStarted)
+		{
+			WSADATA wsaData;
+			if (WSAStartup(MAKEWORD(1, 1), &wsaData) != 0)
+				TraceError("initnet: WSAStartup failed");
+			else
+				s_bWSAStarted = true;
+		}
+	}
+
 	static PyMethodDef s_methods[] =
 	{
 		{ "GetBettingGuildWarValue",			netGetBettingGuildWarValue,				METH_VARARGS },
