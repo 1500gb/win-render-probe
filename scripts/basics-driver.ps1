@@ -164,6 +164,14 @@ if ($Steps -match '(?:^|;)\s*dump:pysrc\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pysrc\s*(?=;|$)', '').Trim(';')
   L "dump:pysrc requested from steps"
 }
+# probe:paths prints whether the candidate login/UI script paths exist, loose and packed, so a
+# missing-file guess becomes a fact.
+$ProbePaths = $false
+if ($Steps -match '(?:^|;)\s*probe:paths\s*(?:;|$)') {
+  $ProbePaths = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*probe:paths\s*(?=;|$)', '').Trim(';')
+  L "probe:paths requested from steps"
+}
 # pair:repack rebuilds the root pack from the archive's loose root tree, overlays packtest/rootpatch
 # on top of it and installs the result, so a python fix can ship without the archive's own key.
 $PairRepack = $false
@@ -1390,20 +1398,23 @@ if ($DumpPyTree) {
 
 if ($PairRepack) {
   Step "pair:repack - rebuild the root pack from the loose tree with packtest/rootpatch on top"
-  $srcRoot = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match '\\Pack\\root$' } | Select-Object -First 1
+  $srcRoot = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match '\\pack\\root$' } | Select-Object -First 1
+  if (-not $srcRoot) { $srcRoot = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match '\\Pack\\root$' } | Select-Object -First 1 }
   if (-not $srcRoot) { L "pair:repack: loose Pack\\root not found" }
   else {
     $work = Join-Path $env:RUNNER_TEMP 'repackroot'
     if (Test-Path $work) { Remove-Item -Recurse -Force $work }
     New-Item -ItemType Directory -Force -Path $work | Out-Null
-    Copy-Item -Path (Join-Path $srcRoot.FullName '*') -Destination $work -Recurse -Force
+    $tree = Join-Path $work 'root'
+    New-Item -ItemType Directory -Force -Path $tree | Out-Null
+    Copy-Item -Path (Join-Path $srcRoot.FullName '*') -Destination $tree -Recurse -Force
     L ("pair:repack source=" + $srcRoot.FullName)
     # overlay the patched scripts from this repository
     $patchUrl = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/rootpatch/'
     foreach ($name in @('utils.py')) {
       try {
-        Invoke-WebRequest -Uri ($patchUrl + $name) -OutFile (Join-Path $work $name) -UseBasicParsing -TimeoutSec 120
-        L ("pair:repack overlay " + $name + " bytes=" + (Get-Item (Join-Path $work $name)).Length)
+        Invoke-WebRequest -Uri ($patchUrl + $name) -OutFile (Join-Path $tree $name) -UseBasicParsing -TimeoutSec 120
+        L ("pair:repack overlay " + $name + " bytes=" + (Get-Item (Join-Path $tree $name)).Length)
       } catch { L ("pair:repack overlay failed for " + $name + ": " + $_.Exception.Message) }
     }
     # the packer, its config and the tree it expects
@@ -1430,6 +1441,27 @@ if ($PairRepack) {
       } else { L "pair:repack produced no root pair" }
     }
   }
+}
+
+if ($ProbePaths) {
+  Step "probe:paths - do the login window scripts exist, loose and packed"
+  $gameRoot = $gameDir.FullName
+  $packDir = Join-Path $gameRoot 'pack'
+  L ("probe: packDir=" + $packDir + " exists=" + (Test-Path $packDir))
+  foreach ($rel in @('root\uiscript\loginwindow.py','uiscript\loginwindow.py','locale\tr\ui\loginwindow.py','locale\common\ui\loginwindow.py','locale\tr\ui\LoginWindow.py','patch\locale\common\ui\loginwindow.py','root\locale\tr\ui\loginwindow.py')) {
+    $p1 = Join-Path $packDir $rel
+    L ("probe: pack/" + $rel + " -> " + (Test-Path $p1))
+  }
+  foreach ($d in @(Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'locale' } | Select-Object -First 6)) {
+    $kids = @(Get-ChildItem -Directory $d.FullName -ErrorAction SilentlyContinue | Select-Object -First 12 | ForEach-Object { $_.Name })
+    L ("probe: dir " + $d.FullName.Replace($clientRoot,'') + " children=" + ($kids -join ","))
+    $ui = Join-Path $d.FullName 'tr\ui'
+    L ("probe:   tr\ui exists=" + (Test-Path $ui))
+    if (Test-Path $ui) { $f = @(Get-ChildItem -File $ui -ErrorAction SilentlyContinue | Select-Object -First 8 | ForEach-Object { $_.Name }); L ("probe:   tr\ui files=" + ($f -join ",")) }
+  }
+  $lw = @(Get-ChildItem -Recurse -File $clientRoot -Filter 'loginwindow.py' -ErrorAction SilentlyContinue | Select-Object -First 10)
+  foreach ($x in $lw) { L ("probe: loginwindow.py at " + $x.FullName.Replace($clientRoot,'') + " " + $x.Length) }
+  L "probe:paths done"
 }
 
 Step "launch"
