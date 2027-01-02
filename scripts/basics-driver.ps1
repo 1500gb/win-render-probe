@@ -123,6 +123,14 @@ if ($Steps -match '(?:^|;)\s*dump:pml\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pml\s*(?=;|$)', '').Trim(';')
   L "dump:pml requested from steps"
 }
+# dump:pyconsts prints every constant the archive's own client modules add to python, so the
+# mirror can expose the same names with the same values instead of guessing.
+$DumpPyConsts = $false
+if ($Steps -match '(?:^|;)\s*dump:pyconsts\s*(?:;|$)') {
+  $DumpPyConsts = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*dump:pyconsts\s*(?=;|$)', '').Trim(';')
+  L "dump:pyconsts requested from steps"
+}
 # audit:pyapi lists the module functions the shipped python calls on the client modules, so the
 # built exe can be checked for the ones it does not export.
 $AuditPyApi = $false
@@ -1290,6 +1298,25 @@ if ($AuditPyApi) {
     if ($names.Count -gt 0) { L ("audit: " + $mod + " = " + (($names.Keys | Sort-Object) -join ", ")) }
   }
   L "audit:pyapi done"
+}
+
+if ($DumpPyConsts) {
+  Step "dump:pyconsts - constants the archive's client modules add to python"
+  $ui = Get-ChildItem -Recurse -Directory $clientRoot -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Srcs\\Client\\UserInterface$' } | Select-Object -First 1
+  if (-not $ui) { L "dump: UserInterface source not found" } else {
+    L ("dump: source=" + $ui.FullName)
+    $files = Get-ChildItem -File $ui.FullName -Filter *.cpp -ErrorAction SilentlyContinue
+    L ("dump: cpp files=" + $files.Count)
+    foreach ($f in $files) {
+      $n = 0
+      foreach ($line in (Get-Content $f.FullName -ErrorAction SilentlyContinue)) {
+        if ($line -match 'PyModule_AddIntConstant|PyModule_AddStringConstant') { L ("c| " + $f.Name + "| " + $line.Trim()); $n++ }
+      }
+      if ($n -gt 0) { L ("dump: " + $f.Name + " constants=" + $n) }
+    }
+  }
+  L "dump:pyconsts done"
+  exit 0
 }
 
 Step "launch"
