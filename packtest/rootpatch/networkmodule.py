@@ -356,6 +356,18 @@ class MainStream(object):
 		import constInfo
 		import sys
 		sys.stderr.write("DBG Connect addr=%s port=%s acct=%s/%s keep=%s cd=%s\n" % (str(self.addr), str(self.port), str(self.account_addr), str(self.account_port), str(constInfo.KEEP_ACCOUNT_CONNETION_ENABLE), str(app.LOGIN_COUNT_DOWN_UI_MODIFY)))
+		try:
+			import serverInfo, localeInfo
+			sys.stderr.write("DBG authdict=%s\n" % (repr(serverInfo.REGION_AUTH_SERVER_DICT)))
+			sys.stderr.write("DBG regiondict_keys=%s\n" % (repr(serverInfo.REGION_DICT.keys())))
+			sys.stderr.write("DBG region_name=%s\n" % (repr(getattr(localeInfo, "REGION_NAME", None))))
+		except Exception, e:
+			sys.stderr.write("DBG dict probe failed: %s\n" % (str(e)))
+		try:
+			_loca = open("loca.cfg", "r").read()
+			sys.stderr.write("DBG loca.cfg=%s\n" % (repr(_loca[:200])))
+		except Exception, e:
+			sys.stderr.write("DBG loca.cfg unreadable: %s\n" % (str(e)))
 		if app.LOGIN_COUNT_DOWN_UI_MODIFY:
 			result = False
 			if constInfo.KEEP_ACCOUNT_CONNETION_ENABLE:
