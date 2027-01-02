@@ -1782,6 +1782,16 @@ if ($Mode -eq 'login' -and $AccountId -ne "") {
     if ($conns) { $conns | ForEach-Object { L ("client socket: dials_our_address=" + ($_.RemoteAddress -eq $ServerIp) + " port_offset_from_login=" + ([int]$_.RemotePort - [int]$LoginPort) + " state=" + $_.State) } }
     else { L "client opened no TCP connection after clicking connect" }
   } catch { L ("socket check failed: " + $_.Exception.Message) }
+  # Sample the client's own sockets for 10s: a refused connect closes the socket before the
+  # single check above runs, so the attempt is invisible unless it is watched.
+  for ($si = 1; $si -le 10; $si++) {
+    try {
+      $sc2 = Get-NetTCPConnection -OwningProcess $proc.Id -ErrorAction SilentlyContinue | Where-Object { $_.RemoteAddress -ne '0.0.0.0' }
+      if ($sc2) { $sc2 | ForEach-Object { L ("socket sample " + $si + "s: " + $_.RemoteAddress + ":" + $_.RemotePort + " state=" + $_.State) } }
+      else { L ("socket sample " + $si + "s: none") }
+    } catch { L ("socket sample " + $si + "s failed: " + $_.Exception.Message) }
+    Start-Sleep -Milliseconds 1000
+  }
   Start-Sleep -Seconds 1
   Shot "05a-connecting-3s"
   Start-Sleep -Seconds 3
