@@ -123,6 +123,14 @@ if ($Steps -match '(?:^|;)\s*dump:pml\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pml\s*(?=;|$)', '').Trim(';')
   L "dump:pml requested from steps"
 }
+# dump:py:<file.py> prints that shipped python file from the pack tree (whole file, up to 400 lines)
+# and exits, so a traceback line can be read instead of guessed at.
+$DumpPyFile = $null
+if ($Steps -match '(?:^|;)\s*dump:py:([A-Za-z0-9_.]+)\s*(?:;|$)') {
+  $DumpPyFile = $Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*dump:py:[A-Za-z0-9_.]+\s*(?=;|$)', '').Trim(';')
+  L ("dump:py requested from steps: " + $DumpPyFile)
+}
 # dump:pyconsts prints every constant the archive's own client modules add to python, so the
 # mirror can expose the same names with the same values instead of guessing.
 $DumpPyConsts = $false
@@ -1316,6 +1324,22 @@ if ($DumpPyConsts) {
     }
   }
   L "dump:pyconsts done"
+  exit 0
+}
+
+if ($DumpPyFile) {
+  Step ("dump:py - " + $DumpPyFile)
+  $found = @(Get-ChildItem -Recurse -File $clientRoot -Filter $DumpPyFile -ErrorAction SilentlyContinue)
+  L ("dump: matches=" + $found.Count)
+  $f = $found | Where-Object { $_.FullName -match '\\pack\\' } | Select-Object -First 1
+  if (-not $f) { $f = $found | Select-Object -First 1 }
+  if ($f) {
+    L ("--- " + $f.FullName.Replace($clientRoot,'') + " " + $f.Length)
+    $lines = Get-Content $f.FullName -ErrorAction SilentlyContinue
+    L ("dump: lines=" + $lines.Count)
+    for ($i = 1; $i -le [Math]::Min(400, $lines.Count); $i++) { L ("py|" + $i + " " + $lines[$i-1]) }
+  } else { L "dump: file not found" }
+  L "dump:py done"
   exit 0
 }
 
