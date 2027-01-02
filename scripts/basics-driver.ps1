@@ -1411,7 +1411,7 @@ if ($PairRepack) {
     L ("pair:repack source=" + $srcRoot.FullName)
     # overlay the patched scripts from this repository
     $patchUrl = 'https://raw.githubusercontent.com/1500gb/win-render-probe/main/packtest/rootpatch/'
-    foreach ($name in @('utils.py')) {
+    foreach ($name in @('utils.py','uiscriptlocale.py')) {
       try {
         Invoke-WebRequest -Uri ($patchUrl + $name) -OutFile (Join-Path $tree $name) -UseBasicParsing -TimeoutSec 120
         L ("pair:repack overlay " + $name + " bytes=" + (Get-Item (Join-Path $tree $name)).Length)
