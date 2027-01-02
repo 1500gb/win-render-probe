@@ -361,8 +361,10 @@ PyObject* netConnectToAccountServer(PyObject* poSelf, PyObject* poArgs)
 	if (!PyTuple_GetInteger(poArgs, 3, &account_port))
 		return Py_BuildException();
 
+	TraceError("DBG cpp ConnectToAccountServer addr=%s port=%d acct=%s/%d", addr, port, account_addr, account_port);
 	CAccountConnector & rkAccountConnector = CAccountConnector::Instance();
-	rkAccountConnector.Connect(addr, port, account_addr, account_port);
+	bool bDbgRc = rkAccountConnector.Connect(addr, port, account_addr, account_port);
+	TraceError("DBG cpp ConnectToAccountServer returned %d", (int)bDbgRc);
 	return Py_BuildNone();
 }
 
@@ -2519,9 +2521,12 @@ void initnet()
 		{
 			WSADATA wsaData;
 			if (WSAStartup(MAKEWORD(1, 1), &wsaData) != 0)
-				TraceError("initnet: WSAStartup failed");
+				TraceError("initnet: WSAStartup failed err=%d", WSAGetLastError());
 			else
+			{
 				s_bWSAStarted = true;
+				TraceError("DBG initnet: WSAStartup ok, winsock=%d.%d", (int)LOBYTE(wsaData.wVersion), (int)HIBYTE(wsaData.wVersion));
+			}
 		}
 	}
 

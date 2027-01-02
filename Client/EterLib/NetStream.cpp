@@ -405,6 +405,11 @@ bool CNetworkStream::Connect(const CNetworkAddress& c_rkNetAddr, int limitSec)
 	m_addr = c_rkNetAddr;
 
 	m_sock = socket(AF_INET, SOCK_STREAM, 0);
+	{
+		char szDbgIP[64]; szDbgIP[0] = 0;
+		m_addr.GetIP(szDbgIP, sizeof(szDbgIP));
+		TraceError("DBG netconnect: socket=%d err=%d target=%s:%d", (int)m_sock, WSAGetLastError(), szDbgIP, m_addr.GetPort());
+	}
 
 	if (m_sock == INVALID_SOCKET)
 	{
@@ -416,9 +421,11 @@ bool CNetworkStream::Connect(const CNetworkAddress& c_rkNetAddr, int limitSec)
 	DWORD arg = 1;
 	ioctlsocket(m_sock, FIONBIO, &arg);	// Non-blocking mode
 
-	if (connect(m_sock, (PSOCKADDR)&m_addr, m_addr.GetSize()) == SOCKET_ERROR)
+	int iConnectRc = connect(m_sock, (PSOCKADDR)&m_addr, m_addr.GetSize());
+	if (iConnectRc == SOCKET_ERROR)
 	{
 		int error = WSAGetLastError();
+		TraceError("DBG netconnect: connect failed err=%d", error);
 
 		if (error != WSAEWOULDBLOCK)
 		{
@@ -427,6 +434,10 @@ bool CNetworkStream::Connect(const CNetworkAddress& c_rkNetAddr, int limitSec)
 			OnConnectFailure();
 			return false;
 		}
+	}
+	else
+	{
+		TraceError("DBG netconnect: connect returned 0 (immediate)");
 	}
 
 	m_connectLimitTime = time(NULL) + limitSec;
