@@ -3,3 +3,6 @@
 # script needs: pair:repack fetches every name here from this directory.
 utils.py
 uiscriptlocale.py
+game.py
+interfacemodule.py
+uizodiacwindow.py
