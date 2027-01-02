@@ -131,6 +131,16 @@ if ($Steps -match '(?:^|;)\s*dump:pack:([A-Za-z0-9_]+)\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pack:[A-Za-z0-9_]+\s*(?=;|$)', '').Trim(';')
   L ("dump:pack requested from steps: " + $DumpPackName)
 }
+# dump:packindex:<name> copies only pack/<name>.eix (a few KB) into the evidence folder and keeps
+# going, so a run that is doing real work can also hand back a pack's own file list. The .eix index
+# is read offline (packtest/eix.py: TEA with the EIX key + LZO1X), so the pack itself never has to
+# be copied to answer "what is inside this pack".
+$DumpPackIndexName = $null
+if ($Steps -match '(?:^|;)\s*dump:packindex:([A-Za-z0-9_]+)\s*(?:;|$)') {
+  $DumpPackIndexName = $Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*dump:packindex:[A-Za-z0-9_]+\s*(?=;|$)', '').Trim(';')
+  L ("dump:packindex requested from steps: " + $DumpPackIndexName)
+}
 # dump:pytree copies every python file the archive ships (loose Pack tree and the source Binary
 # tree) into the evidence folder, so the scripts can be read and diffed offline instead of one
 # dump run per file.
@@ -1484,6 +1494,17 @@ if ($DumpPackName) {
   }
   L "dump:pack done"
   exit 0
+}
+
+if ($DumpPackIndexName) {
+  Step ("dump:packindex - " + $DumpPackIndexName)
+  $pd = Join-Path $gameDir.FullName 'pack'
+  $f = Join-Path $pd ($DumpPackIndexName + '.eix')
+  if (Test-Path $f) {
+    Copy-Item $f (Join-Path $shotDir ($DumpPackIndexName + '.eix')) -Force
+    L ("dump:packindex copied " + $f + " bytes=" + (Get-Item $f).Length)
+  } else { L ("dump:packindex missing " + $f) }
+  L "dump:packindex done"
 }
 
 Step "launch"
