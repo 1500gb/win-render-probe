@@ -123,6 +123,14 @@ if ($Steps -match '(?:^|;)\s*dump:pml\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pml\s*(?=;|$)', '').Trim(';')
   L "dump:pml requested from steps"
 }
+# dump:pack:<name> copies pack/<name>.eix and pack/<name>.epk into the evidence folder so the
+# pack's own file list can be read offline instead of guessed.
+$DumpPackName = $null
+if ($Steps -match '(?:^|;)\s*dump:pack:([A-Za-z0-9_]+)\s*(?:;|$)') {
+  $DumpPackName = $Matches[1]
+  $Steps = ($Steps -replace '(?:^|;)\s*dump:pack:[A-Za-z0-9_]+\s*(?=;|$)', '').Trim(';')
+  L ("dump:pack requested from steps: " + $DumpPackName)
+}
 # dump:pytree copies every python file the archive ships (loose Pack tree and the source Binary
 # tree) into the evidence folder, so the scripts can be read and diffed offline instead of one
 # dump run per file.
@@ -1462,6 +1470,20 @@ if ($ProbePaths) {
   $lw = @(Get-ChildItem -Recurse -File $clientRoot -Filter 'loginwindow.py' -ErrorAction SilentlyContinue | Select-Object -First 10)
   foreach ($x in $lw) { L ("probe: loginwindow.py at " + $x.FullName.Replace($clientRoot,'') + " " + $x.Length) }
   L "probe:paths done"
+}
+
+if ($DumpPackName) {
+  Step ("dump:pack - " + $DumpPackName)
+  $pd = Join-Path $gameDir.FullName 'pack'
+  foreach ($ext in @('eix','epk')) {
+    $f = Join-Path $pd ($DumpPackName + '.' + $ext)
+    if (Test-Path $f) {
+      Copy-Item $f (Join-Path $shotDir ($DumpPackName + '.' + $ext)) -Force
+      L ("dump:pack copied " + $f + " bytes=" + (Get-Item $f).Length)
+    } else { L ("dump:pack missing " + $f) }
+  }
+  L "dump:pack done"
+  exit 0
 }
 
 Step "launch"
