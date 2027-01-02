@@ -123,6 +123,14 @@ if ($Steps -match '(?:^|;)\s*dump:pml\s*(?:;|$)') {
   $Steps = ($Steps -replace '(?:^|;)\s*dump:pml\s*(?=;|$)', '').Trim(';')
   L "dump:pml requested from steps"
 }
+# audit:pyapi lists the module functions the shipped python calls on the client modules, so the
+# built exe can be checked for the ones it does not export.
+$AuditPyApi = $false
+if ($Steps -match '(?:^|;)\s*audit:pyapi\s*(?:;|$)') {
+  $AuditPyApi = $true
+  $Steps = ($Steps -replace '(?:^|;)\s*audit:pyapi\s*(?=;|$)', '').Trim(';')
+  L "audit:pyapi requested from steps"
+}
 # dump:pysrc prints the client python around the line that raised, and every place the missing
 # function name appears, so the C++ side can be given the function the shipped scripts expect.
 $DumpPySrc = $false
@@ -1266,6 +1274,22 @@ if ($DumpPySrc) {
   }
   L "dump:pysrc done"
   exit 0
+}
+
+if ($AuditPyApi) {
+  Step "audit:pyapi - module functions the shipped python calls"
+  $pys = @(Get-ChildItem -Recurse -File $clientRoot -Include *.py -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match '\\pack\\' -and $_.Length -lt 3000000 })
+  L ("audit: python files=" + $pys.Count)
+  foreach ($mod in @('systemSetting','app','chr','player','net','ui','wndMgr','eventMgr','grp','background','snd','music','ime','localeInfo','constInfo','mouseModule')) {
+    $names = @{}
+    foreach ($f in $pys) {
+      $t = Get-Content $f.FullName -Raw -ErrorAction SilentlyContinue
+      if (-not $t) { continue }
+      foreach ($m in [regex]::Matches($t, '\b' + $mod + '\.([A-Za-z_][A-Za-z0-9_]*)')) { $names[$m.Groups[1].Value] = 1 }
+    }
+    if ($names.Count -gt 0) { L ("audit: " + $mod + " = " + (($names.Keys | Sort-Object) -join ", ")) }
+  }
+  L "audit:pyapi done"
 }
 
 Step "launch"
