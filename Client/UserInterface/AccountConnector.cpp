@@ -55,7 +55,19 @@ bool CAccountConnector::Connect(const char * c_szAddr, int iPort, const char * c
 	}
 	// END_OF_CHINA_CRYPT_KEY
 
-	return CNetworkStream::Connect(c_szAccountAddr, iAccountPort);
+	bool bDbgConnected = CNetworkStream::Connect(c_szAccountAddr, iAccountPort);
+
+	// The connector leaves the state at STATE_OFFLINE, but only STATE_HANDSHAKE and STATE_AUTH
+	// read packets: __StateProcess() has no OFFLINE case, so the server's first PHASE packet is
+	// never consumed, the stream sits until the connect limit expires and the login window gets
+	// OnConnectFailure (run 53310953041: socket 1744 to :11150 opened, connect returned 1, and
+	// the client went back to an empty login board with no error). Enter the handshake state as
+	// soon as the socket is on its way up.
+	if (bDbgConnected)
+		__HandshakeState_Set();
+
+	TraceError("DBG connector: connect=%d state=%d", (int)bDbgConnected, (int)m_eState);
+	return bDbgConnected;
 }
 
 void CAccountConnector::Disconnect()
@@ -679,6 +691,7 @@ void CAccountConnector::__AuthState_Set()
 
 void CAccountConnector::OnConnectFailure()
 {
+	TraceError("DBG connector: OnConnectFailure (state=%d)", (int)m_eState);
 	if (m_poHandler)
 		PyCallClassMemberFunc(m_poHandler, "OnConnectFailure", Py_BuildValue("()"));
 
@@ -687,6 +700,7 @@ void CAccountConnector::OnConnectFailure()
 
 void CAccountConnector::OnConnectSuccess()
 {
+	TraceError("DBG connector: OnConnectSuccess (state=%d)", (int)m_eState);
 	m_eState = STATE_HANDSHAKE;
 }
 
