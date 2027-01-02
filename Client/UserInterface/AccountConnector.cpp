@@ -246,6 +246,8 @@ bool CAccountConnector::__AuthState_RecvPhase()
 	if (!Recv(sizeof(kPacketPhase), &kPacketPhase))
 		return false;
 
+	TraceError("DBG connector: recv PHASE phase=%d (state=%d)", (int)kPacketPhase.phase, (int)m_eState);
+
 	if (kPacketPhase.phase == PHASE_HANDSHAKE)
 	{
 		__HandshakeState_Set();
@@ -368,6 +370,8 @@ bool CAccountConnector::__AuthState_RecvHandshake()
 	if (!Recv(sizeof(kPacketHandshake), &kPacketHandshake))
 		return false;
 
+	TraceError("DBG connector: recv HANDSHAKE dwTime=%u lDelta=%d", (unsigned int)kPacketHandshake.dwTime, (int)kPacketHandshake.lDelta);
+
 	// HandShake
 	{
 		Tracenf("HANDSHAKE RECV %u %d", kPacketHandshake.dwTime, kPacketHandshake.lDelta);
@@ -387,6 +391,7 @@ bool CAccountConnector::__AuthState_RecvHandshake()
 			Tracen(" CAccountConnector::__AuthState_RecvHandshake - SendHandshake Error");
 			return false;
 		}
+		TraceError("DBG connector: sent handshake reply");
 	}
 
 	return true;
